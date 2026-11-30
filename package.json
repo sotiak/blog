@@ -48,13 +48,13 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "rehype-external-links": "^3.0.0",
     "tailwindcss": "^4.3.5",
-    "textlint": "^16.1.1",
+    "textlint": "^16.1.3",
     "textlint-filter-rule-allowlist": "^4.0.0",
-    "textlint-rule-preset-ja-technical-writing": "^12.0.2",
+    "textlint-rule-preset-ja-technical-writing": "^12.1.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.73.0",
     "unified": "^11.0.5",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.166.0"
   }
 }
