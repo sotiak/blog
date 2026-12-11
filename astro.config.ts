@@ -15,6 +15,7 @@ export default defineConfig({
     format: "file",
   },
   output: "server",
+  session: false,
   integrations: [sitemap(), createPagefindIndex()],
   markdown: {
     shikiConfig: {

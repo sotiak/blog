@@ -6,11 +6,7 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig([
   {
-    ignores: [
-      "dist/**",
-      ".astro/**",
-      "src/worker-configuration.d.ts",
-    ],
+    ignores: ["dist/**", ".astro/**", ".cloudflare/**"],
   },
   {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts,astro}"],

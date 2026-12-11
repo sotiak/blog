@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    env:
+      CF_SEND_TELEMETRY: "false"
     steps:
       - name: Checkout repo using git
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,3 +42,6 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+      - name: Validate Worker build
+        run: pnpm exec cf deploy --prebuilt --dry-run

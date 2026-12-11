@@ -8,15 +8,15 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "pnpm run typecheck && astro check && astro build",
+    "dev": "cf dev",
+    "build": "pnpm run typecheck && astro check && cf build",
     "check:all": "pnpm run lint && pnpm run typecheck && pnpm run astro -- check && pnpm run textlint",
     "preview": "astro preview",
-    "deploy": "pnpm run build && wrangler deploy",
+    "deploy": "pnpm run build && cf deploy --prebuilt",
     "astro": "astro",
     "lint": "eslint .",
-    "typecheck": "tsc --NoEmit",
-    "cf-typegen": "wrangler types --path ./src/worker-configuration.d.ts",
+    "typecheck": "pnpm run cf-typegen && tsc --NoEmit",
+    "cf-typegen": "cf workers types",
     "textlint": "textlint \"src/content/posts/**/*.md\" \"src/content/posts/**/*.mdx\"",
     "textlint:checkstyle": "textlint \"src/content/posts/**/*.md\" \"src/content/posts/**/*.mdx\" -f checkstyle",
     "fmt": "prettier --write .",
@@ -26,10 +26,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/cloudflare": "15.0.0-beta.6",
     "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@eslint/js": "^10.0.1",
     "@pagefind/default-ui": "^1.6.0",
     "@playwright/test": "^1.65.2",
@@ -38,6 +39,7 @@
     "@types/mdast": "^4.0.4",
     "@types/node": "^24.13.3",
     "astro": "^7.4.14",
+    "cf": "^1.1.0",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
@@ -55,6 +57,6 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "unified": "^11.0.5",
-    "wrangler": "^4.171.0"
+    "vite": "^8.4.1"
   }
 }

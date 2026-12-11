@@ -15,7 +15,7 @@
 
 **Deploy**
 
-- Cloudflare wrangler
+- Cloudflare `cf` CLI
 
 ## Code Style
 
