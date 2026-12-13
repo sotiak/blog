@@ -9,17 +9,46 @@ export const prerender = true;
 <Layout title="Search" description="Search for blog.736b.moe">
   <Container>
     <h1 class="sr-only">Search</h1>
-    <div id="search" class="search-container" transition:persist></div>
+    <div id="search" class="search-container" transition:persist>
+      <p
+        data-search-unavailable
+        class="text-foreground-muted mt-4 text-sm"
+        hidden
+      >
+        検索インデックスが見つかりません。<code>pnpm build:web</code>{" "}
+        を実行すると検索できるようになります。
+      </p>
+    </div>
   </Container>
 </Layout>
 
 <script>
+  const hasSearchIndex = async (): Promise<boolean> => {
+    try {
+      const response = await fetch("/pagefind/pagefind.js", {
+        method: "HEAD",
+        cache: "no-store",
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  };
+
   const initSearch = async () => {
     const container = document.querySelector<HTMLElement>("#search");
 
     if (!container || container.dataset.pagefindReady) return;
 
     container.dataset.pagefindReady = "true";
+
+    if (!(await hasSearchIndex())) {
+      container
+        .querySelector<HTMLElement>("[data-search-unavailable]")
+        ?.removeAttribute("hidden");
+      return;
+    }
+
     const { PagefindUI } = await import("@pagefind/default-ui");
     new PagefindUI({ element: container, showSubResults: true });
   };
