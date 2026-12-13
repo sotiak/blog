@@ -179,6 +179,34 @@ test.describe("site structure", () => {
       .toBeGreaterThan(before);
   });
 
+  test("upvote count loads after client-side navigation", async ({ page }) => {
+    await page.goto("/");
+
+    const firstLoaded = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/upvote?") &&
+        response.request().method() === "GET",
+    );
+    await page.locator("#entry-list a").first().click();
+    await firstLoaded;
+
+    await page.goBack();
+    await page.waitForURL(/\/$/);
+
+    const secondLoaded = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/upvote?") &&
+        response.request().method() === "GET",
+    );
+    await page.locator("#entry-list a").nth(1).click();
+    await secondLoaded;
+
+    const count = page.locator("upvote-button .count");
+    await expect
+      .poll(async () => Number(await count.textContent()))
+      .toBeGreaterThan(0);
+  });
+
   test("serves the RSS feed and records upvotes through the API", async ({
     page,
     request,
