@@ -9,7 +9,7 @@ import { defineConfig, devices } from "@playwright/test";
  * GitHub credentials, so publication actions must fail safely.
  */
 export default defineConfig({
-  testDir: "./tests/e2e",
+  testDir: "./e2e",
   fullyParallel: false,
   workers: 1,
   forbidOnly: !!process.env.CI,
@@ -32,7 +32,7 @@ export default defineConfig({
       : {}),
   },
   webServer: {
-    command: "node tests/e2e/serve.mjs",
+    command: "node e2e/serve.mjs",
     url: "http://127.0.0.1:5173/api/health",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

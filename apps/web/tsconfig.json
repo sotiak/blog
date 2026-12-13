@@ -14,7 +14,7 @@
   "include": [
     ".astro/types.d.ts",
     "src/**/*",
-    "tests/**/*",
+    "e2e/**/*",
     "astro.config.ts",
     "playwright.config.ts",
     "cloudflare.config.ts"

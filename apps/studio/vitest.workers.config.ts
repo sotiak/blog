@@ -30,8 +30,8 @@ export default defineConfig({
   ],
   test: {
     name: "studio-integration",
-    include: ["tests/integration/**/*.test.ts"],
-    setupFiles: ["./tests/integration/setup.ts"],
+    include: ["src/**/*.integration.test.ts"],
+    setupFiles: ["./src/server/testing/setup.ts"],
     passWithNoTests: true,
   },
 });

@@ -12,6 +12,7 @@ export default defineConfig({
   test: {
     name: "studio-unit",
     environment: "node",
-    include: ["tests/unit/**/*.test.ts"],
+    include: ["src/**/*.test.ts"],
+    exclude: ["src/**/*.integration.test.ts"],
   },
 });
