@@ -10,9 +10,9 @@
 
 ## Typography
 
-- UI and body text use Noto Sans for Latin and BIZ UDPGothic for Japanese, self-hosted through Fontsource. Code uses Recursive Mono Linear.
+- UI and body text use Noto Sans for Latin and Noto Sans JP Variable for Japanese, self-hosted through Fontsource. Noto Sans JP is the Google release of Source Han Sans. Code uses Recursive Mono Linear.
 - Recursive Mono Linear is self-hosted from `apps/blog/src/assets/fonts/recursive/` (Regular / Medium / Bold) with its OFL license. Keep the license file next to the font files.
-- Noto Sans covers Latin glyphs and BIZ UDPGothic covers Japanese; the platform UI font remains the final fallback.
+- Noto Sans covers Latin glyphs and Noto Sans JP Variable covers Japanese; the platform UI font remains the final fallback.
 - Body text enables `text-autospace: normal`, so CJK and half-width characters get an automatic quarter-em gap. Code blocks (`pre`) and `<time>` reset it with `no-autospace`; inline code keeps the gap against the surrounding Japanese.
 - Code blocks and inline code are flat inverse blocks with square corners: no border and no radius. Inline code keeps a transparent border so the link-hover outline does not shift layout.
 - Inline code inverts on link hover/focus: the default inverse block flips to the opposite surface (dark to light in light mode, light to dark in dark mode) with a matching border.

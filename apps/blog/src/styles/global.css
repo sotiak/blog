@@ -3,12 +3,13 @@
 /* Keep tokens close so new styles extend the system before adding one-offs. */
 @theme {
   /*
-   * Noto Sans covers Latin UI/body text; BIZ UDPGothic supplies the Japanese
-   * glyphs. Both are self-hosted through Fontsource. Code uses Recursive Mono.
+   * Noto Sans covers Latin UI/body text; Noto Sans JP Variable covers Japanese
+   * with the same Source Han Sans design. Both are self-hosted through
+   * Fontsource. Code uses Recursive Mono.
    */
   --font-sans:
-    "Noto Sans Variable", "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP",
-    system-ui, sans-serif;
+    "Noto Sans Variable", "Noto Sans JP Variable", "Hiragino Sans",
+    "Noto Sans JP", system-ui, sans-serif;
   --font-mono: var(
     --font-recursive,
     ui-monospace,
