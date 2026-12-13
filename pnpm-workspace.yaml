@@ -1,6 +1,7 @@
-# Single-package project: `packages` is intentionally omitted so the Cloudflare
-# CLI detects Astro. With `packages: ["."]`, cf treats the root as a workspace
-# and falls back to a bare `vite build` instead of `astro build`.
+packages:
+  - apps/*
+  - packages/*
+
 allowBuilds:
   esbuild: true
   sharp: true

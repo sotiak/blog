@@ -1,0 +1,122 @@
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  block-size: var(--control-size);
+  min-block-size: var(--control-size);
+  padding-inline: 0.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-clip: padding-box;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    color 150ms var(--ease-out, ease-out),
+    background-color 150ms var(--ease-out, ease-out),
+    border-color 150ms var(--ease-out, ease-out),
+    box-shadow 150ms var(--ease-out, ease-out),
+    translate 150ms var(--ease-out, ease-out);
+  outline: none;
+}
+.button svg {
+  flex-shrink: 0;
+  inline-size: var(--control-icon-size);
+  block-size: var(--control-icon-size);
+  pointer-events: none;
+}
+.button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.button:active:not([aria-haspopup]) {
+  translate: 0 1px;
+}
+.button:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.button[data-full-width="true"] {
+  inline-size: 100%;
+}
+.button[data-variant="default"] {
+  background: var(--brand);
+  color: var(--brand-foreground);
+}
+.button[data-variant="default"]:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--brand) 84%, transparent);
+}
+.button[data-variant="outline"],
+.button[data-variant="secondary"] {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.button[data-variant="outline"]:hover:not(:disabled),
+.button[data-variant="secondary"]:hover:not(:disabled),
+.button[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.button[data-variant="ghost"] {
+  color: inherit;
+}
+.button[data-variant="ghost"]:hover:not(:disabled),
+.button[data-variant="ghost"][aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.button[data-variant="destructive"] {
+  background: color-mix(in oklab, var(--destructive) 12%, transparent);
+  color: var(--destructive);
+}
+.button[data-variant="destructive"]:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--destructive) 22%, transparent);
+}
+.button[data-variant="link"] {
+  block-size: auto;
+  min-block-size: 0;
+  padding-inline: 0;
+  color: var(--brand);
+  text-underline-offset: 4px;
+}
+.button[data-variant="link"]:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.button[data-size="xs"] {
+  gap: 0.25rem;
+  block-size: calc(var(--control-size) - 0.5rem);
+  min-block-size: calc(var(--control-size) - 0.5rem);
+  padding-inline: 0.5rem;
+  font-size: var(--text-xs);
+}
+.button[data-size="sm"] {
+  block-size: calc(var(--control-size) - 0.25rem);
+  min-block-size: calc(var(--control-size) - 0.25rem);
+  padding-inline: 0.625rem;
+}
+.button[data-size="lg"] {
+  padding-inline: 0.875rem;
+}
+.button[data-size="icon"],
+.button[data-size="icon-sm"] {
+  inline-size: var(--control-size);
+  min-inline-size: var(--control-size);
+  border-radius: 9999px;
+  padding-inline: 0;
+}
+.button[data-size="icon-sm"] {
+  inline-size: calc(var(--control-size) - 0.25rem);
+  min-inline-size: calc(var(--control-size) - 0.25rem);
+  block-size: calc(var(--control-size) - 0.25rem);
+  min-block-size: calc(var(--control-size) - 0.25rem);
+}
+.button[data-size="xs"] svg,
+.button[data-size="icon-sm"] svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}

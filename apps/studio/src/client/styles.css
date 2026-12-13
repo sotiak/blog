@@ -1,0 +1,720 @@
+@import "tailwindcss";
+
+/*
+ * Studio styles — Base UI + CSS Modules (light only).
+ *
+ * Global tokens, reset and the sizu writing surface live here; component
+ * styling lives in CSS Modules next to each primitive.
+ */
+
+html {
+  color-scheme: light;
+  /* Linear UI base (13px body / 12px labels); editor typography is explicit px. */
+  font-size: 16px;
+}
+
+:root {
+  /* Reader-style gray page; cards/menus/dialogs stay white. */
+  --background: oklch(0.9824 0.0013 286.4);
+  --surface: #ffffff;
+  --surface-secondary: oklch(0.9524 0.0013 286.4);
+  --surface-tertiary: oklch(0.9373 0.0013 286.4);
+  --overlay: #ffffff;
+  --overlay-foreground: #17171b;
+  --foreground: #17171b;
+  --muted: #6b6b76;
+  --border: #e5e5e8;
+  --separator: #ededf0;
+  --default: #f2f2f4;
+  --default-foreground: #17171b;
+  --accent: #4f46e5;
+  --accent-foreground: #ffffff;
+  --field-background: #ffffff;
+  --field-foreground: #17171b;
+  --field-placeholder: #8b8b95;
+  --focus: #4f46e5;
+  --radius: 0.5rem;
+}
+
+@theme {
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+}
+
+/* Studio design tokens (rss-reader light theme, gray reader background). */
+:root {
+  --background: #f9f9fa;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --foreground: lch(19.588% 1.25 282);
+  --heading: lch(9.794% 0 282);
+  --card-foreground: lch(19.588% 1.25 282);
+  --popover-foreground: lch(19.588% 1.25 282);
+  --muted: lch(39.176% 1.25 282);
+  --muted-foreground: lch(39.176% 1.25 282);
+  --border: lch(90.55% 0 282);
+  --separator: lch(95.24% 0 282);
+  --brand: oklch(0.6204 0.195 253.83);
+  --brand-foreground: #ffffff;
+  --accent: oklch(0.6204 0.195 253.83);
+  --accent-foreground: #ffffff;
+  --destructive: oklch(0.6532 0.2328 25.74);
+  --hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --ring: var(--brand);
+  --control-size: 2rem;
+  --control-icon-size: 1rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  /* Linear-style layered overlay shadow. */
+  --overlay-shadow:
+    0 6px 18px rgb(0 0 0 / 2%), 0 3px 9px rgb(0 0 0 / 4%),
+    0 1px 1px rgb(0 0 0 / 4%);
+  --popup-shadow:
+    0 6px 18px rgb(0 0 0 / 2%), 0 3px 9px rgb(0 0 0 / 4%),
+    0 1px 1px rgb(0 0 0 / 4%);
+  --surface-ring: 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent);
+  --scrim: rgb(0 0 0 / 40%);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Back-compat aliases used by the writing surface and older modules. */
+  --surface: var(--card);
+  --overlay: var(--popover);
+  --overlay-foreground: var(--popover-foreground);
+  --surface-secondary: oklch(0.9524 0.0013 286.4);
+  --surface-tertiary: oklch(0.9373 0.0013 286.4);
+  --field-background: var(--card);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--muted);
+  --focus: var(--brand);
+  --default: oklch(0.94 0.001 286.375);
+  --radius: 0.5rem;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family:
+    "Inter Variable",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    "Open Sans",
+    "Helvetica Neue",
+    sans-serif;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Safety net: every lucide icon has an explicit size, but never render at 24px. */
+svg.lucide:not([class*="size-"]) {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.skip-link {
+  position: fixed;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 100;
+  border-radius: var(--radius-md);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.skip-link:focus-visible {
+  top: 0.5rem;
+}
+
+/* Writing surface follows sizu.me: 16.1px / line-height 2 / 0.03em tracking. */
+/*
+ * Radius policy: card-like surfaces (callouts, blockquotes, code blocks,
+ * images, overlays, dialogs) share the `--radius-lg` token; controls
+ * (inputs, buttons, inline code) use `--radius-md`; pills are `rounded-full`.
+ */
+/* sizu.me writing surface: 17.066px / 1.85 prose, 0.483px tracking. */
+.prose-editor {
+  color: var(--foreground);
+  font-family:
+    -apple-system, BlinkMacSystemFont, Inter, "Hiragino Kaku Gothic Pro",
+    "Noto Sans JP", "BIZ UDPGothic", sans-serif;
+  font-size: 17.066px;
+  font-weight: 400;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+}
+
+.prose-editor :where(h1, h2, h3, h4) {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+.prose-editor h1 {
+  font-size: 24px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 0 16px;
+}
+
+.prose-editor h2 {
+  font-size: 19px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 32px 16px;
+}
+
+.prose-editor h3 {
+  font-size: 17px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 24px 12px;
+}
+
+.prose-editor h4 {
+  font-size: 17.066px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 20px 8px;
+}
+
+.prose-editor p {
+  margin-block: 0 17.066px;
+}
+
+.document-title-input {
+  color: var(--heading);
+  font-family:
+    -apple-system, BlinkMacSystemFont, Inter, "Hiragino Kaku Gothic Pro",
+    "Noto Sans JP", "BIZ UDPGothic", sans-serif;
+  font-size: 20.286px;
+  font-weight: 400;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+}
+
+.prose-editor > :first-child {
+  margin-block-start: 0;
+}
+
+.prose-editor > :last-child {
+  margin-block-end: 0;
+}
+
+.prose-editor ul,
+.prose-editor ol {
+  margin-block: 0.75em;
+  padding-inline-start: 1.5em;
+}
+
+.prose-editor ul {
+  list-style: disc;
+}
+
+.prose-editor ol {
+  list-style: decimal;
+}
+
+.prose-editor li {
+  margin-block: 0.25em;
+}
+
+.prose-editor li > p {
+  margin-block: 0;
+}
+
+.prose-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.prose-editor ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.prose-editor ul[data-type="taskList"] li > label {
+  margin-top: 0.3em;
+}
+
+.prose-editor blockquote {
+  background: var(--surface-secondary);
+  border-radius: var(--radius-lg);
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  font-size: 0.95em;
+  line-height: 1.9;
+  margin-block: 1em;
+  margin-inline: 0;
+  padding: 1.2em;
+}
+
+.prose-editor blockquote p {
+  margin-block: 0.7em;
+}
+
+.prose-editor blockquote > :first-child {
+  margin-block-start: 0;
+}
+
+.prose-editor blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+.prose-editor pre {
+  background: #1e1e22;
+  color: #f5f5f7;
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-block: 1em;
+  overflow-x: auto;
+  padding: 1rem;
+}
+
+.prose-editor code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+}
+
+.prose-editor :not(pre) > code {
+  background: var(--surface-secondary);
+  border-radius: var(--radius-md);
+  padding: 0.1em 0.3em;
+}
+
+.prose-editor table {
+  border-collapse: collapse;
+  margin-block: 1em;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.prose-editor th,
+.prose-editor td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.625rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.prose-editor th {
+  background: var(--surface-secondary);
+  font-weight: 600;
+}
+
+.prose-editor img {
+  border-radius: var(--radius-lg);
+  max-width: 100%;
+}
+
+.prose-editor hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 1.5em;
+}
+
+.prose-editor a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.prose-editor .callout {
+  border-radius: var(--radius-lg);
+  margin-block: 1em;
+  padding: 0.75rem 1rem;
+}
+
+.prose-editor .callout-title {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.prose-editor .callout[data-callout-type="note"],
+.prose-editor .callout[data-callout-type="tip"] {
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+}
+
+.prose-editor .callout[data-callout-type="important"],
+.prose-editor .callout[data-callout-type="warning"] {
+  background: color-mix(in oklab, var(--warning) 14%, transparent);
+}
+
+.prose-editor .callout[data-callout-type="caution"] {
+  background: color-mix(in oklab, var(--danger) 8%, transparent);
+}
+
+.prose-editor .is-editor-empty::before,
+.prose-editor .is-empty::before {
+  color: var(--field-placeholder);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.prose-editor .ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.prose-editor table .selectedCell {
+  background: color-mix(in oklab, var(--accent) 15%, transparent);
+}
+
+/* Syntax highlighting colors that stay readable on the dark code block. */
+.prose-editor .hljs-comment,
+.prose-editor .hljs-quote,
+.prose-editor .hljs-meta {
+  color: color-mix(in oklab, #f5f5f7 55%, transparent);
+}
+
+.prose-editor .hljs-keyword,
+.prose-editor .hljs-selector-tag,
+.prose-editor .hljs-literal {
+  color: oklch(80% 0.12 250);
+}
+
+.prose-editor .hljs-string,
+.prose-editor .hljs-attr {
+  color: oklch(82% 0.13 140);
+}
+
+.prose-editor .hljs-number,
+.prose-editor .hljs-built_in {
+  color: oklch(84% 0.12 70);
+}
+
+.prose-editor .hljs-title,
+.prose-editor .hljs-function {
+  color: oklch(84% 0.1 300);
+}
+
+.prose-editor .hljs-variable,
+.prose-editor .hljs-template-variable {
+  color: oklch(84% 0.1 25);
+}
+
+/* Safety net: every lucide icon has an explicit size, but never render at 24px. */
+svg.lucide:not([class*="size-"]) {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.skip-link {
+  position: fixed;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 100;
+  border-radius: var(--radius-md);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.skip-link:focus-visible {
+  top: 0.5rem;
+}
+
+/* Writing surface follows sizu.me: 16.1px / line-height 2 / 0.03em tracking. */
+/*
+ * Radius policy: card-like surfaces (callouts, blockquotes, code blocks,
+ * images, overlays, dialogs) share the `--radius-lg` token; controls
+ * (inputs, buttons, inline code) use `--radius-md`; pills are `rounded-full`.
+ */
+/* sizu.me writing surface: 17.066px / 1.85 prose, 0.483px tracking. */
+.prose-editor {
+  color: var(--foreground);
+  font-family:
+    -apple-system, BlinkMacSystemFont, Inter, "Hiragino Kaku Gothic Pro",
+    "Noto Sans JP", "BIZ UDPGothic", sans-serif;
+  font-size: 17.066px;
+  font-weight: 400;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+}
+
+.prose-editor :where(h1, h2, h3, h4) {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+.prose-editor h1 {
+  font-size: 24px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 0 16px;
+}
+
+.prose-editor h2 {
+  font-size: 19px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 32px 16px;
+}
+
+.prose-editor h3 {
+  font-size: 17px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 24px 12px;
+}
+
+.prose-editor h4 {
+  font-size: 17.066px;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+  margin-block: 20px 8px;
+}
+
+.prose-editor p {
+  margin-block: 0 17.066px;
+}
+
+.document-title-input {
+  color: var(--heading);
+  font-family:
+    -apple-system, BlinkMacSystemFont, Inter, "Hiragino Kaku Gothic Pro",
+    "Noto Sans JP", "BIZ UDPGothic", sans-serif;
+  font-size: 20.286px;
+  font-weight: 400;
+  letter-spacing: 0.483px;
+  line-height: 1.85;
+}
+
+.prose-editor > :first-child {
+  margin-block-start: 0;
+}
+
+.prose-editor > :last-child {
+  margin-block-end: 0;
+}
+
+.prose-editor ul,
+.prose-editor ol {
+  margin-block: 0.75em;
+  padding-inline-start: 1.5em;
+}
+
+.prose-editor ul {
+  list-style: disc;
+}
+
+.prose-editor ol {
+  list-style: decimal;
+}
+
+.prose-editor li {
+  margin-block: 0.25em;
+}
+
+.prose-editor li > p {
+  margin-block: 0;
+}
+
+.prose-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.prose-editor ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.prose-editor ul[data-type="taskList"] li > label {
+  margin-top: 0.3em;
+}
+
+.prose-editor blockquote {
+  background: var(--surface-secondary);
+  border-radius: var(--radius-lg);
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  font-size: 0.95em;
+  line-height: 1.9;
+  margin-block: 1em;
+  margin-inline: 0;
+  padding: 1.2em;
+}
+
+.prose-editor blockquote p {
+  margin-block: 0.7em;
+}
+
+.prose-editor blockquote > :first-child {
+  margin-block-start: 0;
+}
+
+.prose-editor blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+.prose-editor pre {
+  background: #1e1e22;
+  color: #f5f5f7;
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-block: 1em;
+  overflow-x: auto;
+  padding: 1rem;
+}
+
+.prose-editor code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+}
+
+.prose-editor :not(pre) > code {
+  background: var(--surface-secondary);
+  border-radius: var(--radius-md);
+  padding: 0.1em 0.3em;
+}
+
+.prose-editor table {
+  border-collapse: collapse;
+  margin-block: 1em;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.prose-editor th,
+.prose-editor td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.625rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.prose-editor th {
+  background: var(--surface-secondary);
+  font-weight: 600;
+}
+
+.prose-editor img {
+  border-radius: var(--radius-lg);
+  max-width: 100%;
+}
+
+.prose-editor hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 1.5em;
+}
+
+.prose-editor a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.prose-editor .callout {
+  border-radius: var(--radius-lg);
+  margin-block: 1em;
+  padding: 0.75rem 1rem;
+}
+
+.prose-editor .callout-title {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.prose-editor .callout[data-callout-type="note"],
+.prose-editor .callout[data-callout-type="tip"] {
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+}
+
+.prose-editor .callout[data-callout-type="important"],
+.prose-editor .callout[data-callout-type="warning"] {
+  background: color-mix(in oklab, var(--warning) 14%, transparent);
+}
+
+.prose-editor .callout[data-callout-type="caution"] {
+  background: color-mix(in oklab, var(--danger) 8%, transparent);
+}
+
+.prose-editor .is-editor-empty::before,
+.prose-editor .is-empty::before {
+  color: var(--field-placeholder);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.prose-editor .ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.prose-editor table .selectedCell {
+  background: color-mix(in oklab, var(--accent) 15%, transparent);
+}
+
+/* Syntax highlighting colors that stay readable on the dark code block. */
+.prose-editor .hljs-comment,
+.prose-editor .hljs-quote,
+.prose-editor .hljs-meta {
+  color: color-mix(in oklab, #f5f5f7 55%, transparent);
+}
+
+.prose-editor .hljs-keyword,
+.prose-editor .hljs-selector-tag,
+.prose-editor .hljs-literal {
+  color: oklch(80% 0.12 250);
+}
+
+.prose-editor .hljs-string,
+.prose-editor .hljs-attr {
+  color: oklch(82% 0.13 140);
+}
+
+.prose-editor .hljs-number,
+.prose-editor .hljs-built_in {
+  color: oklch(84% 0.12 70);
+}
+
+.prose-editor .hljs-title,
+.prose-editor .hljs-function {
+  color: oklch(84% 0.1 300);
+}
+
+.prose-editor .hljs-variable,
+.prose-editor .hljs-template-variable {
+  color: oklch(84% 0.1 25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

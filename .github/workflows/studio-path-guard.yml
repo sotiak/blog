@@ -1,0 +1,69 @@
+name: Studio Path Guard
+
+# Validates that pull requests opened from Studio branches only touch
+# publishable post content. The workflow runs from the trusted base branch via
+# `pull_request_target` and never checks out or executes PR code.
+#
+# This complements the Worker-side path allowlist. It must be configured as a
+# required status check in the master branch protection rules in addition to
+# the "Required checks" aggregation job.
+
+on:
+  pull_request_target:
+    branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  guard:
+    name: Studio Path Guard
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'studio/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate changed paths
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" \
+            --jq '.[].filename' > changed-files.txt
+
+          node - <<'NODE'
+          const fs = require("node:fs");
+
+          const files = fs
+            .readFileSync("changed-files.txt", "utf8")
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+          // Only Markdown post bodies and raster images inside a post
+          // directory are writable by Studio.
+          const allowed =
+            /^content\/posts\/(?!_)[A-Za-z0-9][A-Za-z0-9._-]*\/(?:index\.md|(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(?:png|jpe?g|webp|gif|avif))$/;
+
+          const invalid = files.filter((file) => !allowed.test(file));
+
+          if (invalid.length > 0) {
+            console.error("Studio pull requests may only modify:");
+            console.error("  content/posts/<post>/index.md");
+            console.error("  content/posts/<post>/**/*.{png,jpg,jpeg,webp,gif,avif}");
+            console.error("\nDisallowed paths:");
+            for (const file of invalid) {
+              console.error(`  ${file}`);
+            }
+            process.exit(1);
+          }
+
+          console.log(`Validated ${files.length} changed path(s).`);
+          NODE

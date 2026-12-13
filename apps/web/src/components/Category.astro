@@ -1,0 +1,20 @@
+---
+import { getCategoryLabel } from "@blog/content";
+
+type Props = {
+  category: string;
+  count?: number;
+};
+
+const { category, count } = Astro.props;
+const displayName = getCategoryLabel(category);
+---
+
+<a
+  href={`/categories/${category}`}
+  class="ui-badge"
+  aria-label={`category: ${displayName}`}
+>
+  {displayName}
+  {count !== undefined && ` (${count})`}
+</a>

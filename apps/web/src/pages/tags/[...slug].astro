@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import EntryList from "@components/EntryList.astro";
+import { getTagLabel } from "@blog/content";
+
+export const prerender = true;
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = (await getCollection("posts")).filter(
+    (post) => !post.data.draft,
+  );
+  const tagIds = new Set(posts.flatMap((post) => post.data.tags));
+  return [...tagIds].map((tag) => ({ params: { slug: tag } }));
+};
+
+const { slug } = Astro.params as { slug: string };
+const posts = (await getCollection("posts"))
+  .filter((post) => !post.data.draft)
+  .filter((post) => post.data.tags.includes(slug));
+
+const tagDisplayName = getTagLabel(slug);
+const meta = {
+  description: `Posts tagged with ${tagDisplayName}`,
+  title: `tag: ${tagDisplayName}`,
+};
+---
+
+<Layout title={meta.title} description={meta.description}>
+  <EntryList entries={posts}>
+    <h1 slot="header" class="sr-only">
+      {tagDisplayName}
+    </h1>
+  </EntryList>
+</Layout>

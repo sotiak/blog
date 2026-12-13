@@ -1,0 +1,46 @@
+.surface {
+  transform-origin: var(--transform-origin);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--popup-shadow);
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 100ms var(--ease-out),
+    scale 100ms var(--ease-out),
+    translate 100ms var(--ease-out);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.95;
+  }
+
+  &[data-side="top"][data-starting-style],
+  &[data-side="top"][data-ending-style] {
+    translate: 0 0.5rem;
+  }
+
+  &[data-side="bottom"][data-starting-style],
+  &[data-side="bottom"][data-ending-style] {
+    translate: 0 -0.5rem;
+  }
+
+  &[data-side="left"][data-starting-style],
+  &[data-side="left"][data-ending-style] {
+    translate: 0.5rem 0;
+  }
+
+  &[data-side="right"][data-starting-style],
+  &[data-side="right"][data-ending-style] {
+    translate: -0.5rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface {
+    transition: none;
+  }
+}

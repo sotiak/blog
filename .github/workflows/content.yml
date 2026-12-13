@@ -4,17 +4,21 @@ on:
   pull_request:
     branches: [master]
     paths:
-      - "src/content/posts/**"
+      - "content/posts/**"
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  CF_SEND_TELEMETRY: "false"
 
 jobs:
   content:
     runs-on: ubuntu-latest
-    name: Content Check
+    name: Content Lint
     timeout-minutes: 20
-    permissions:
-      contents: read
-      pull-requests: write
     steps:
       - name: Checkout repo using git
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,5 +51,5 @@ jobs:
           pnpm run textlint:checkstyle \
             | reviewdog -name="textlint" -f=checkstyle -reporter=github-pr-review -filter-mode=added -fail-level=error
 
-      - name: Astro check
-        run: pnpm run astro -- check
+      - name: Validate content
+        run: pnpm run check:content

@@ -1,0 +1,39 @@
+{
+  "name": "@blog/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "pnpm run typecheck && astro check && cf build",
+    "preview": "cf dev",
+    "deploy": "pnpm run build && cf deploy --prebuilt",
+    "astro": "astro",
+    "typecheck": "cf workers types && tsc --NoEmit",
+    "typegen": "cf workers types",
+    "check": "astro check",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "15.0.0-beta.6",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@blog/content": "workspace:*",
+    "@pagefind/default-ui": "^1.6.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "pagefind": "^1.6.0",
+    "rehype-external-links": "^3.0.0",
+    "tailwindcss": "^4.3.5",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.13.3",
+    "typescript": "^6.0.3"
+  }
+}

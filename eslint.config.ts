@@ -6,10 +6,18 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig([
   {
-    ignores: ["dist/**", ".astro/**", ".cloudflare/**"],
+    ignores: [
+      "**/dist/**",
+      "**/.astro/**",
+      "**/.cloudflare/**",
+      "**/node_modules/**",
+      "apps/web/public/**",
+      "content/**",
+      "docs/**",
+    ],
   },
   {
-    files: ["**/*.{js,mjs,cjs,ts,mts,cts,astro}"],
+    files: ["**/*.{js,mjs,cjs,ts,mts,cts,tsx,astro}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

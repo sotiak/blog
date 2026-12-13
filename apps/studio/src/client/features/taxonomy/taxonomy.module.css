@@ -1,0 +1,177 @@
+.trigger {
+  display: flex;
+  min-block-size: 2.25rem;
+  inline-size: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  text-align: start;
+  cursor: pointer;
+}
+.trigger[data-invalid="true"] {
+  border-color: var(--destructive);
+}
+.trigger[data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.placeholder {
+  color: var(--muted);
+  padding-inline: 0.25rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-sm);
+  padding: 0.0625rem 0.125rem;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.chipDot {
+  inline-size: 9px;
+  block-size: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+.chipLabel {
+  max-inline-size: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chipRemove {
+  display: inline-flex;
+  inline-size: 1rem;
+  block-size: 1rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.5625rem;
+  cursor: pointer;
+}
+.chipRemove:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.chevron {
+  margin-inline-start: auto;
+  color: var(--muted);
+  flex: none;
+}
+.search {
+  position: relative;
+  padding: 0.125rem;
+}
+.searchIcon {
+  position: absolute;
+  inset-inline-start: 0.625rem;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.searchInput {
+  inline-size: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  padding: 0.375rem 0.5rem 0.375rem 2rem;
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  outline: none;
+}
+.item {
+  display: flex;
+  min-block-size: 1.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-md);
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  cursor: default;
+}
+.item[data-highlighted] {
+  background: var(--surface-secondary);
+  color: var(--foreground);
+}
+.itemIcon {
+  flex: none;
+}
+.itemDot {
+  inline-size: 9px;
+  block-size: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+.itemLabel {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.itemCount {
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.item[data-highlighted] .itemCount {
+  color: var(--muted);
+}
+.indicator {
+  margin-inline-start: auto;
+}
+.empty {
+  padding: 0.75rem 0.5rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.searchInput {
+  min-inline-size: 6rem;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 0.125rem 0.25rem;
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  outline: none;
+}
+.searchInput::placeholder {
+  color: var(--muted);
+}
+.popupHint {
+  padding-inline-start: 2rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.label {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.labelDot {
+  inline-size: 9px;
+  block-size: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+.labelText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

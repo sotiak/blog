@@ -1,0 +1,59 @@
+{
+  "name": "@blog/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./paths": {
+      "types": "./src/paths.ts",
+      "default": "./src/paths.ts"
+    },
+    "./taxonomy": {
+      "types": "./src/taxonomy.ts",
+      "default": "./src/taxonomy.ts"
+    },
+    "./post": {
+      "types": "./src/post.ts",
+      "default": "./src/post.ts"
+    },
+    "./frontmatter": {
+      "types": "./src/frontmatter.ts",
+      "default": "./src/frontmatter.ts"
+    },
+    "./schema": {
+      "types": "./src/schema.ts",
+      "default": "./src/schema.ts"
+    },
+    "./markdown/validate": {
+      "types": "./src/markdown/validate.ts",
+      "default": "./src/markdown/validate.ts"
+    },
+    "./markdown/callout": {
+      "types": "./src/markdown/callout.ts",
+      "default": "./src/markdown/callout.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/unist": "^3.0.3",
+    "remark-stringify": "^11.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "sideEffects": false
+}

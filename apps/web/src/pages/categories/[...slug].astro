@@ -1,0 +1,40 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import EntryList from "@components/EntryList.astro";
+import { getCategoryLabel } from "@blog/content";
+
+export const prerender = true;
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = (await getCollection("posts")).filter(
+    (post) => !post.data.draft,
+  );
+  const categories = new Set(posts.flatMap((post) => post.data.categories));
+
+  return [...categories].map((category) => ({
+    params: { slug: category },
+  }));
+};
+
+const { slug } = Astro.params as { slug: string };
+
+const posts = (await getCollection("posts"))
+  .filter((post) => !post.data.draft)
+  .filter((post) => post.data.categories.includes(slug));
+
+const categoryDisplayName = getCategoryLabel(slug);
+const meta = {
+  description: `Posts in category ${categoryDisplayName}`,
+  title: `category: ${categoryDisplayName}`,
+};
+---
+
+<Layout title={meta.title} description={meta.description}>
+  <EntryList entries={posts}>
+    <h1 slot="header" class="sr-only">
+      {categoryDisplayName}
+    </h1>
+  </EntryList>
+</Layout>

@@ -1,0 +1,31 @@
+---
+import Container from "@components/Container.astro";
+import EntryCard from "@components/EntryCard.astro";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  entries: CollectionEntry<"posts">[];
+}
+
+const { entries } = Astro.props;
+const hasHeader = Astro.slots.has("header");
+---
+
+<Container>
+  <div class="mt-10" data-pagefind-ignore="all">
+    {hasHeader && (
+      <div class="mb-4">
+        <slot name="header" />
+      </div>
+    )}
+    <ul id="entry-list" class="not-prose flex flex-col gap-2" data-entry-list>
+      {entries.map((entry) => {
+        return (
+          <li data-entry data-categories={entry.data.categories.join(",")}>
+            <EntryCard entry={entry} />
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Container>

@@ -3,21 +3,95 @@ name: CI
 on:
   pull_request:
     branches: [master]
-    paths-ignore:
-      - "src/content/posts/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
 jobs:
-  build:
+  changes:
     runs-on: ubuntu-latest
-    name: Build Check
-    timeout-minutes: 20
+    timeout-minutes: 5
     permissions:
       contents: read
-    env:
-      CF_SEND_TELEMETRY: "false"
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      studio: ${{ steps.filter.outputs.studio }}
+      content: ${{ steps.filter.outputs.content }}
     steps:
-      - name: Checkout repo using git
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect changed areas
+        id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          web=false
+          studio=false
+          content=false
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            web=true
+            studio=true
+            content=true
+          else
+            base="origin/${{ github.base_ref }}"
+            changed="$(git diff --name-only "${base}...HEAD")"
+
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+
+              case "$file" in
+                apps/web/* | content/* | packages/content/* | scripts/* | \
+                package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
+                tsconfig.base.json | eslint.config.ts | flake.nix | flake.lock | \
+                .github/workflows/*)
+                  web=true
+                  ;;
+              esac
+
+              case "$file" in
+                apps/studio/* | packages/content/* | scripts/* | \
+                package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
+                tsconfig.base.json | eslint.config.ts | flake.nix | flake.lock | \
+                .github/workflows/*)
+                  studio=true
+                  ;;
+              esac
+
+              case "$file" in
+                content/* | packages/content/* | scripts/* | \
+                package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
+                tsconfig.base.json)
+                  content=true
+                  ;;
+              esac
+            done <<< "$changed"
+          fi
+
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "studio=$studio" >> "$GITHUB_OUTPUT"
+          echo "content=$content" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Checks
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -40,8 +114,175 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
-      - name: Build
-        run: pnpm run build
+      - name: Typecheck
+        run: pnpm run typecheck
 
-      - name: Validate Worker build
-        run: pnpm exec cf deploy --prebuilt --dry-run
+      - name: Unit and integration tests
+        run: pnpm run test
+
+  web:
+    name: Web Build
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.33.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        run: pnpm run build:web
+
+      - name: Install Playwright browser
+        run: pnpm --filter @blog/web exec playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: pnpm run test:e2e
+
+  studio:
+    name: Studio Build
+    needs: changes
+    if: needs.changes.outputs.studio == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.33.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build studio
+        run: pnpm run build:studio
+
+      - name: Install Playwright browser
+        run: pnpm --filter @blog/studio exec playwright install --with-deps chromium
+
+      - name: Studio E2E tests
+        run: pnpm run test:e2e:studio
+
+  content:
+    name: Content Check
+    needs: changes
+    if: needs.changes.outputs.content == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.33.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate content
+        run: pnpm run check:content
+
+      - name: Content package tests
+        run: pnpm --filter @blog/content test
+
+      - name: Textlint
+        run: pnpm run check:textlint
+
+  audit:
+    name: Security Audit
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.33.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: pnpm audit --audit-level=high --prod
+
+  required:
+    name: Required checks
+    if: always()
+    needs:
+      - changes
+      - checks
+      - web
+      - studio
+      - content
+      - audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify required jobs
+        shell: bash
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+
+          failed="$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key)=\(.value.result)"')"
+
+          if [ -n "$failed" ]; then
+            echo "Required jobs did not succeed:"
+            echo "$failed"
+            exit 1
+          fi
+
+          echo "All required jobs succeeded or were skipped."

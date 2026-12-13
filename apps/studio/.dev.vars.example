@@ -1,0 +1,10 @@
+# Local development bindings for `cf dev`.
+#
+# The development environment enables the local auth bypass
+# (STUDIO_DEV_AUTH=true is derived from the development mode), so these values
+# do not need to be real. Never commit real secrets.
+ACCESS_TEAM_DOMAIN=example.cloudflareaccess.com
+ACCESS_AUD=development
+GITHUB_APP_ID=
+GITHUB_APP_PRIVATE_KEY=
+GITHUB_INSTALLATION_ID=

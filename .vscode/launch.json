@@ -2,8 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "command": "./node_modules/.bin/cf dev",
-      "name": "Development server",
+      "command": "pnpm --filter @blog/web exec cf dev",
+      "name": "Web dev server",
+      "request": "launch",
+      "type": "node-terminal"
+    },
+    {
+      "command": "pnpm --filter @blog/studio exec cf dev",
+      "name": "Studio dev server",
       "request": "launch",
       "type": "node-terminal"
     }

@@ -1,0 +1,95 @@
+.plus {
+  display: inline-flex;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.plus:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+.dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background: var(--brand);
+  flex: none;
+}
+.currentLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+}
+
+.value {
+  display: inline-flex;
+  min-block-size: 1.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  padding: 0 0.625rem 0 0.375rem;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.value:hover,
+.value[aria-expanded="true"] {
+  background: var(--surface-secondary);
+}
+.value :global(.lucide) {
+  flex: none;
+  color: var(--muted);
+}
+
+.popover {
+  inline-size: 18rem;
+  max-inline-size: calc(100vw - 2rem);
+  overflow: hidden;
+  padding: 0;
+}
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-block-end: 1px solid var(--separator);
+  padding: 0.5rem 0.75rem;
+}
+.searchIcon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  flex: none;
+  color: var(--muted);
+}
+.searchInput {
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  outline: none;
+}
+.searchInput::placeholder {
+  color: var(--muted);
+}
+.options {
+  padding: 0.375rem;
+}
