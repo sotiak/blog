@@ -14,26 +14,16 @@ const created = entry.data.created.toLocaleDateString("ja-JP", {
   month: "long",
   day: "numeric",
 });
-const rawDescription = entry.data.description.trim();
-const description =
-  rawDescription && !/^(?:-|blank)$/i.test(rawDescription)
-    ? rawDescription
-    : null;
 const href = getPostHref(entry);
 ---
 
-<div class="space-y-2">
+<div class="space-y-1">
   <time datetime={isoDateTime} class="text-foreground-body block text-sm">
     {created}
   </time>
-  <h2 class="text-xl leading-snug font-semibold tracking-tight">
+  <h2 class="text-lg leading-snug font-semibold tracking-tight">
     <a href={href} class="text-link">
       {entry.data.title}
     </a>
   </h2>
-  {description && (
-    <p class="text-foreground-body text-pretty text-sm leading-relaxed">
-      {description}
-    </p>
-  )}
 </div>
