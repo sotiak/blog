@@ -7,8 +7,7 @@ type FooterLink = {
   href: string;
   label: string;
   external: boolean;
-  emoji?: string;
-  icon?: "bluesky";
+  emoji: string;
 };
 
 export const FOOTER_LINKS: readonly FooterLink[] = [
@@ -16,7 +15,7 @@ export const FOOTER_LINKS: readonly FooterLink[] = [
   {
     href: "https://bsky.app/profile/736b.moe",
     label: "Bluesky",
-    icon: "bluesky",
+    emoji: "🦋",
     external: true,
   },
   {
