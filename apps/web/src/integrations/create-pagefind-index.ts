@@ -65,8 +65,7 @@ const createPagefindIndex = (): AstroIntegration => {
 
         const { index } = await createIndex();
         if (!index) {
-          logger.error("Failed to create pagefind index");
-          return;
+          throw new Error("Failed to create the Pagefind index");
         }
 
         const outputDir = path.join(fileURLToPath(dir), "pagefind");

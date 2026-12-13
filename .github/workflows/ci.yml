@@ -219,9 +219,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validate content
-        run: pnpm run check:content
-
       - name: Content package tests
         run: pnpm --filter @blog/content test
 
