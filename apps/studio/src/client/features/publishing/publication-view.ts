@@ -25,7 +25,7 @@ import type { LocalDraft } from "../../storage/draft-model";
  * they never perform I/O and never enable an action automatically.
  */
 
-/** Public site origin (apps/web `site`). */
+/** Public site origin (apps/blog `site`). */
 export const PUBLIC_SITE_ORIGIN = "https://blog.736b.moe";
 
 /** Maximum title length used by the server for commit headlines. */

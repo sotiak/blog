@@ -19,17 +19,17 @@
     "textlint": "textlint \"content/posts/**/*.md\"",
     "textlint:checkstyle": "textlint \"content/posts/**/*.md\" -f checkstyle",
     "test": "pnpm -r --if-present run test",
-    "test:e2e": "pnpm --filter @blog/web test:e2e",
+    "test:e2e": "pnpm --filter @blog/blog test:e2e",
     "test:e2e:studio": "pnpm --filter @blog/studio test:e2e",
     "new": "tsx scripts/new.ts",
     "fmt": "prettier --write .",
     "jobs:typegen": "pnpm -r --if-present run typegen",
     "db:migrate:studio": "tsx scripts/migrate-local.ts",
     "dev:studio:reset": "tsx scripts/reset-studio-dev.ts",
-    "dev:blog": "pnpm --filter @blog/web dev",
-    "build:blog": "pnpm --filter @blog/web build",
-    "deploy:blog": "pnpm --filter @blog/web run deploy",
-    "check:blog": "pnpm --filter @blog/web run check"
+    "dev:blog": "pnpm --filter @blog/blog dev",
+    "build:blog": "pnpm --filter @blog/blog build",
+    "deploy:blog": "pnpm --filter @blog/blog run deploy",
+    "check:blog": "pnpm --filter @blog/blog run check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

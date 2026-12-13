@@ -53,7 +53,7 @@ describe("publication snapshots", () => {
         action: "commit",
         files: [
           {
-            path: "apps/web/package.json",
+            path: "apps/blog/package.json",
             bytes: new TextEncoder().encode("{}"),
           },
         ],

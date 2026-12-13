@@ -2,8 +2,8 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "command": "pnpm --filter @blog/web exec cf dev",
-      "name": "Web dev server",
+      "command": "pnpm --filter @blog/blog exec cf dev",
+      "name": "Blog dev server",
       "request": "launch",
       "type": "node-terminal"
     },

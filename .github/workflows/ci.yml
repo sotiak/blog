@@ -54,7 +54,7 @@ jobs:
               [ -z "$file" ] && continue
 
               case "$file" in
-                apps/web/* | content/* | packages/content/* | scripts/* | \
+                apps/blog/* | content/* | packages/content/* | scripts/* | \
                 package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
                 tsconfig.base.json | eslint.config.ts | flake.nix | flake.lock | \
                 .github/workflows/*)
@@ -151,7 +151,7 @@ jobs:
         run: pnpm run build:blog
 
       - name: Install Playwright browser
-        run: pnpm --filter @blog/web exec playwright install --with-deps chromium
+        run: pnpm --filter @blog/blog exec playwright install --with-deps chromium
 
       - name: E2E tests
         run: pnpm run test:e2e

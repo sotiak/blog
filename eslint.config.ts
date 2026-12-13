@@ -11,7 +11,7 @@ export default defineConfig([
       "**/.astro/**",
       "**/.cloudflare/**",
       "**/node_modules/**",
-      "apps/web/public/**",
+      "apps/blog/public/**",
       "content/**",
       "docs/**",
     ],
