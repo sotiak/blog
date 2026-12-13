@@ -4,9 +4,6 @@ created: 2025-04-01T02:44:01.686Z
 draft: false
 description: ""
 id: 01JQQKR00P3C9WXBWSZABXKKVN
-tags:
-  - browser
-  - rfc
 categories: [tech]
 ---
 

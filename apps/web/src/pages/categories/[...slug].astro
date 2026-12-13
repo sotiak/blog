@@ -1,14 +1,13 @@
 ---
 import type { GetStaticPaths } from "astro";
-import TaxonomyEntriesPage from "@components/taxonomy/TaxonomyEntriesPage.astro";
-import { getTaxonomyStaticPaths } from "@lib/taxonomy";
+import CategoryEntriesPage from "@components/categories/CategoryEntriesPage.astro";
+import { getCategoryStaticPaths } from "@lib/categories";
 
 export const prerender = true;
 
-export const getStaticPaths: GetStaticPaths = () =>
-  getTaxonomyStaticPaths("category");
+export const getStaticPaths: GetStaticPaths = getCategoryStaticPaths;
 
 const { slug } = Astro.params as { slug: string };
 ---
 
-<TaxonomyEntriesPage kind="category" id={slug} />
+<CategoryEntriesPage id={slug} />

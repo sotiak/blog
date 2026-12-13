@@ -64,6 +64,155 @@ export const prerender = true;
   :root {
     --pagefind-ui-scale: 0.75;
     --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 2px;
+    --pagefind-ui-border-radius: 0;
+    --pagefind-ui-image-border-radius: 0;
+    --pagefind-ui-primary: var(--color-foreground);
+    --pagefind-ui-text: var(--color-foreground);
+    --pagefind-ui-background: var(--color-surface-primary);
+    --pagefind-ui-border: var(--color-border-subtle);
+    --pagefind-ui-tag: var(--color-surface-muted);
+    --pagefind-ui-font: var(--font-sans);
+  }
+</style>
+
+<style is:global>
+  #search .pagefind-ui__search-input {
+    height: 2.5rem;
+    padding: 0 2.25rem 0 2.25rem;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    outline: none;
+  }
+
+  #search .pagefind-ui__search-input::placeholder {
+    color: var(--color-foreground-muted);
+    opacity: 1;
+  }
+
+  #search .pagefind-ui__search-input:focus {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  #search .pagefind-ui__form::before {
+    top: 0.75rem;
+    left: 0.75rem;
+    width: 1rem;
+    height: 1rem;
+    opacity: 0.5;
+  }
+
+  #search .pagefind-ui__search-clear {
+    top: 0;
+    right: 0;
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-foreground-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  #search .pagefind-ui__search-clear:hover {
+    color: var(--color-foreground);
+  }
+
+  #search .pagefind-ui__results-area {
+    margin-top: 0.5rem;
+  }
+
+  #search .pagefind-ui__message {
+    height: auto;
+    padding: 0.75rem 0 0.5rem;
+    color: var(--color-foreground-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  #search .pagefind-ui__result {
+    display: block;
+    padding: 1rem 0;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  #search .pagefind-ui__result:last-of-type {
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  #search .pagefind-ui__result-thumb {
+    display: none;
+  }
+
+  #search .pagefind-ui__result-inner {
+    display: block;
+    margin-top: 0;
+  }
+
+  #search .pagefind-ui__result-title {
+    display: block;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+
+  #search .pagefind-ui__result-link {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: var(--component-link-underline-offset);
+  }
+
+  #search .pagefind-ui__result-link:hover {
+    color: var(--color-link-hover-foreground);
+    background-color: var(--color-link-hover);
+  }
+
+  #search .pagefind-ui__result-excerpt {
+    display: block;
+    min-width: 0;
+    margin-top: 0.25rem;
+    color: var(--color-foreground-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  #search .pagefind-ui__result-nested {
+    padding-left: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  #search .pagefind-ui__result-nested:first-of-type {
+    padding-top: 0;
+  }
+
+  #search .pagefind-ui__result-nested .pagefind-ui__result-title {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+  }
+
+  #search .pagefind-ui__result-nested .pagefind-ui__result-link {
+    font-size: inherit;
+  }
+
+  #search .pagefind-ui__result-nested .pagefind-ui__result-excerpt {
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+  }
+
+  #search mark {
+    padding: 0 0.08em;
+    background-color: var(--color-surface-muted);
+    color: var(--color-foreground);
   }
 </style>

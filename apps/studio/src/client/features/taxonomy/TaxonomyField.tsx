@@ -12,7 +12,7 @@ import {
 import styles from "./taxonomy.module.css";
 import { taxonomyColor } from "./TaxonomyLabel";
 
-/** Searchable multi-select for open-ended categories and tags (Base UI). */
+/** Searchable multi-select for open-ended categories (Base UI). */
 export type TaxonomyFieldProps = {
   label: string;
   values: readonly string[];

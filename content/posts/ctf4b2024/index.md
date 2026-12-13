@@ -4,9 +4,6 @@ created: "2024-06-16T22:00:00+09:00"
 draft: false
 description: ""
 id: 01J0GJ4540APFMGEGP7VG5H2Z3
-tags:
-  - security
-  - random
 categories: [tech]
 ---
 

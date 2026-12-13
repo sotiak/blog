@@ -6,7 +6,7 @@ import { log } from "../lib/logger";
  *
  * Studio's Worker cannot read the repository filesystem at runtime, and local
  * development has no GitHub App credentials. Bundling just the frontmatter of
- * `content/posts/**\/index.md` keeps the tag/category suggestions in sync with
+ * `content/posts/**\/index.md` keeps the category suggestions in sync with
  * the Content Collections source without shipping post bodies or images.
  *
  * Production still prefers the live GitHub listing; this snapshot is the
@@ -15,7 +15,6 @@ import { log } from "../lib/logger";
 
 type ContentPostTaxonomy = {
   categories: string[];
-  tags: string[];
 };
 
 export type BundledContentTaxonomy = {
@@ -46,7 +45,6 @@ const parseSources = (): BundledContentTaxonomy => {
 
     posts.push({
       categories: parsed.value.frontmatter.categories,
-      tags: parsed.value.frontmatter.tags,
     });
   }
 

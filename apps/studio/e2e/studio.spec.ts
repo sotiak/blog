@@ -376,39 +376,6 @@ test("fails publication safely when GitHub is not configured", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("adds and removes tags from the property zone", async ({ page }) => {
-  await createDraft(page, { title: "Tag 記事", slug: "tag-post" });
-  const aside = page.locator('aside[aria-label="プロパティ"]');
-  await expect(aside).toBeVisible();
-
-  const openTags = async () => {
-    await aside.getByRole("button", { name: /Tagsを変更|タグを追加/ }).click();
-    const search = page.getByRole("textbox", { name: "Tagsを検索" });
-    await expect(search).toBeVisible();
-    return search;
-  };
-
-  // Add an existing tag.
-  let search = await openTags();
-  await search.fill("TypeScript");
-  await page.getByRole("option", { name: /TypeScript/ }).click();
-  await expect(aside.getByText("TypeScript", { exact: true })).toBeVisible();
-
-  // Remove it again.
-  await page.keyboard.press("Escape");
-  await openTags();
-  await page.getByRole("option", { name: /TypeScript/ }).click();
-  await expect(aside.getByText("TypeScript", { exact: true })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-
-  // Add a custom value.
-  search = await openTags();
-  await search.fill("desig");
-  await page.getByRole("option", { name: "「desig」を追加" }).click();
-  await expect(aside.getByText("desig", { exact: true })).toBeVisible();
-  await page.keyboard.press("Escape");
-});
-
 test("formats blocks and links from the Linear-style selection toolbar", async ({
   page,
   request,
@@ -489,7 +456,6 @@ test("sorts the home list from the sort dropdown", async ({
         slug,
         description: "",
         categories: ["tech"],
-        tags: [],
         markdown: "",
       },
     });

@@ -1,0 +1,27 @@
+---
+import EntryList from "@components/EntryList.astro";
+import Layout from "@layouts/Layout.astro";
+import {
+  CATEGORY_TITLE,
+  categoryEntryDescription,
+  getCategoryEntries,
+} from "@lib/categories";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const { label, posts } = await getCategoryEntries(id);
+---
+
+<Layout
+  title={`${CATEGORY_TITLE}: ${label}`}
+  description={categoryEntryDescription(label)}
+>
+  <EntryList entries={posts}>
+    <h1 slot="header" class="sr-only">
+      {label}
+    </h1>
+  </EntryList>
+</Layout>

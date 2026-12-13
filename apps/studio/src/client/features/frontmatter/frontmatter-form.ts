@@ -3,15 +3,15 @@ import {
   serializedFrontmatterSchema,
   type SerializedFrontmatter,
 } from "../../../shared/contracts";
-import { MAX_TAGS, validateTaxonomyValue } from "../taxonomy/taxonomy-logic";
+import { validateTaxonomyValue } from "../taxonomy/taxonomy-logic";
 
 /**
  * Frontmatter form values and validation.
  *
  * The form is a flat view of `SerializedFrontmatter` (`created` as a
- * `datetime-local` string, `categories`/`tags` as chip arrays). Categories and
- * tags are open-ended: any URL-safe value is accepted, including values that
- * are not in the curated label maps.
+ * `datetime-local` string, `categories` as a chip array). Categories are
+ * open-ended: any URL-safe value is accepted, including values that are not in
+ * the curated label map.
  */
 
 export type FrontmatterFormValues = {
@@ -21,7 +21,6 @@ export type FrontmatterFormValues = {
   draft: boolean;
   id: string;
   categories: string[];
-  tags: string[];
 };
 
 export type FrontmatterField = keyof FrontmatterFormValues;
@@ -61,7 +60,6 @@ export const formValuesFromFrontmatter = (
   draft: frontmatter.draft,
   id: frontmatter.id,
   categories: [...frontmatter.categories],
-  tags: [...frontmatter.tags],
 });
 
 const fieldMessages: Readonly<Record<string, string>> = {
@@ -70,36 +68,20 @@ const fieldMessages: Readonly<Record<string, string>> = {
   created: "作成日時を正しい形式で入力してください。",
   id: "ID は必須です。",
   categories: "カテゴリを 1 つ以上選択してください。",
-  tags: "タグは 50 個以内にしてください。",
 };
 
-const taxonomyLabel: Readonly<Record<string, string>> = {
-  categories: "カテゴリ",
-  tags: "タグ",
-};
-
-const taxonomyFieldError = (
-  field: "categories" | "tags",
-  values: readonly string[],
-  maxCount: number | null,
-): string | null => {
-  const label = taxonomyLabel[field] ?? field;
-
-  if (values.length === 0 && field === "categories") {
+const categoryFieldError = (values: readonly string[]): string | null => {
+  if (values.length === 0) {
     return "カテゴリを 1 つ以上選択してください。";
-  }
-
-  if (maxCount !== null && values.length > maxCount) {
-    return `${label}は ${maxCount} 個以内にしてください。`;
   }
 
   const invalid = values.find((value) => !isValidTaxonomyId(value));
   if (invalid !== undefined) {
-    return `${label}「${invalid}」は使用できません。${validateTaxonomyValue(invalid) ?? ""}`;
+    return `カテゴリ「${invalid}」は使用できません。${validateTaxonomyValue(invalid) ?? ""}`;
   }
 
   if (new Set(values).size !== values.length) {
-    return `${label}が重複しています。`;
+    return "カテゴリが重複しています。";
   }
 
   return null;
@@ -116,8 +98,7 @@ const mapSchemaIssue = (
     field === "created" ||
     field === "draft" ||
     field === "id" ||
-    field === "categories" ||
-    field === "tags"
+    field === "categories"
   ) {
     return {
       field,
@@ -138,15 +119,8 @@ export const validateFrontmatterForm = (
     errors.created = "作成日時を正しい形式で入力してください。";
   }
 
-  const categoryError = taxonomyFieldError(
-    "categories",
-    values.categories,
-    null,
-  );
+  const categoryError = categoryFieldError(values.categories);
   if (categoryError) errors.categories = categoryError;
-
-  const tagError = taxonomyFieldError("tags", values.tags, MAX_TAGS);
-  if (tagError) errors.tags = tagError;
 
   const candidate = {
     title: values.title,
@@ -155,7 +129,6 @@ export const validateFrontmatterForm = (
     draft: values.draft,
     id: values.id,
     categories: [...values.categories],
-    tags: [...values.tags],
   };
 
   const parsed = serializedFrontmatterSchema.safeParse(candidate);

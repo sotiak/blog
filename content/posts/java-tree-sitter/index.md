@@ -4,8 +4,6 @@ created: "2024-07-18T00:00:00+09:00"
 draft: false
 description: ""
 id: 01J31J6Y00V5MVQVXPHETYGBE8
-tags:
-  - tree-sitter
 categories: [tech]
 ---
 

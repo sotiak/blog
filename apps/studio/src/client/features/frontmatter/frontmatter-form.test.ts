@@ -14,7 +14,6 @@ const frontmatter: SerializedFrontmatter = {
   draft: true,
   id: "post-id",
   categories: ["tech"],
-  tags: ["typescript"],
 };
 
 describe("frontmatter form", () => {
@@ -24,17 +23,12 @@ describe("frontmatter form", () => {
     expect(fromDateTimeLocalValue(local)).toBe(new Date(local).toISOString());
   });
 
-  it("keeps tag arrays intact in the form values", () => {
-    expect(formValuesFromFrontmatter(frontmatter).tags).toEqual(["typescript"]);
-  });
-
   it("validates a complete form", () => {
     const values = formValuesFromFrontmatter(frontmatter);
     const result = validateFrontmatterForm(values);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.frontmatter.title).toBe("テスト記事");
-      expect(result.frontmatter.tags).toEqual(["typescript"]);
     }
   });
 
@@ -58,21 +52,15 @@ describe("frontmatter form", () => {
     if (!result.ok) expect(result.errors.categories).toMatch(/カテゴリ/);
   });
 
-  it("accepts arbitrary URL-safe categories and tags", () => {
+  it("accepts arbitrary URL-safe categories", () => {
     const values = {
       ...formValuesFromFrontmatter(frontmatter),
       categories: ["papercraft"],
-      tags: ["Nix", "my-tag.v2", "2026-review"],
     };
     const result = validateFrontmatterForm(values);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.frontmatter.categories).toEqual(["papercraft"]);
-      expect(result.frontmatter.tags).toEqual([
-        "Nix",
-        "my-tag.v2",
-        "2026-review",
-      ]);
     }
   });
 
@@ -88,16 +76,6 @@ describe("frontmatter form", () => {
     }
   });
 
-  it("rejects tag values that are not URL-safe", () => {
-    const values = {
-      ...formValuesFromFrontmatter(frontmatter),
-      tags: ["日本語"],
-    };
-    const result = validateFrontmatterForm(values);
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.tags).toMatch(/使用できません/);
-  });
-
   it("rejects duplicate categories", () => {
     const values = {
       ...formValuesFromFrontmatter(frontmatter),
@@ -106,15 +84,5 @@ describe("frontmatter form", () => {
     const result = validateFrontmatterForm(values);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.errors.categories).toMatch(/重複/);
-  });
-
-  it("rejects more than 50 tags", () => {
-    const values = {
-      ...formValuesFromFrontmatter(frontmatter),
-      tags: Array.from({ length: 51 }, (_, index) => `tag-${index}`),
-    };
-    const result = validateFrontmatterForm(values);
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.tags).toMatch(/50/);
   });
 });

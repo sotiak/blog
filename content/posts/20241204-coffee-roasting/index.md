@@ -4,8 +4,6 @@ created: "2024-12-04T00:00:00+09:00"
 draft: false
 description: ""
 id: 01JE7FEV00Z816DJYP48CZDPMF
-tags:
-  - raspberry-pi
 categories: [tech]
 ---
 

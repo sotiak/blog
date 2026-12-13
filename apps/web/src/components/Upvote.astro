@@ -10,10 +10,11 @@ const { postId } = Astro.props;
   <template shadowrootmode="open">
     <style>
       :host {
-        display: inline-block;
+        display: block;
+        width: fit-content;
         --upvote-background: var(--color-surface-primary, #fafafa);
         --upvote-background-hover: var(--color-surface-hover, #ededed);
-        --upvote-background-active: var(--color-neutral-300, #dddddd);
+        --upvote-background-active: var(--color-surface-active, #dddddd);
         --upvote-foreground: var(--color-foreground, #111111);
         --upvote-border: var(--color-border-subtle, #d4d4d8);
         --upvote-focus: var(--color-surface-inverse, #111111);
@@ -28,15 +29,15 @@ const { postId } = Astro.props;
         align-items: center;
         background: var(--upvote-background);
         border: 1px solid var(--upvote-border);
-        border-radius: 0.5rem;
+        border-radius: 0;
         color: var(--upvote-foreground);
         cursor: pointer;
         display: inline-flex;
-        gap: 0.35rem;
+        gap: 0.3rem;
         justify-content: center;
         line-height: 1;
-        min-height: 2.25rem;
-        padding: 0.5rem 0.75rem;
+        min-height: 1.5rem;
+        padding: 0.125rem 0.5rem;
         transition:
           background-color 120ms ease,
           border-color 120ms ease,
@@ -70,9 +71,9 @@ const { postId } = Astro.props;
 
       .count {
         border-left: 1px solid var(--upvote-border);
-        margin-left: 0.15rem;
+        margin-left: 0.1rem;
         min-width: 2ch;
-        padding-left: 0.5rem;
+        padding-left: 0.4rem;
         text-align: right;
       }
 
@@ -88,15 +89,14 @@ const { postId } = Astro.props;
 
       .icon {
         flex: none;
-        font-size: 14px;
+        font-size: 12px;
         line-height: 1;
       }
     </style>
-    <button class="upvote-button" type="button">
+    <button class="upvote-button" type="button" aria-label="Upvote">
       <span class="icon" aria-hidden="true">
         👍
       </span>
-      <span>Upvote</span>
       <span class="count" aria-live="polite">
         0
       </span>

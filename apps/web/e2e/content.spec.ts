@@ -21,7 +21,6 @@ type Post = {
   draft: boolean;
   id: string;
   categories: string[];
-  tags: string[];
 };
 
 const posts: Post[] = readdirSync(postsRoot, { withFileTypes: true })
@@ -37,15 +36,14 @@ const posts: Post[] = readdirSync(postsRoot, { withFileTypes: true })
       throw new Error(`${entry.name}: ${parsed.error}`);
     }
 
-    const { draft, id, categories, tags } = parsed.value.frontmatter;
-    return { dirName: entry.name, draft, id, categories, tags };
+    const { draft, id, categories } = parsed.value.frontmatter;
+    return { dirName: entry.name, draft, id, categories };
   });
 
 const published = posts.filter((post) => !post.draft);
 const drafts = posts.filter((post) => post.draft);
 
 const categories = [...new Set(published.flatMap((post) => post.categories))];
-const tags = [...new Set(published.flatMap((post) => post.tags))];
 
 for (const post of published) {
   test(`renders published post ${post.dirName}`, async ({ page }) => {
@@ -68,15 +66,10 @@ for (const post of drafts) {
   });
 }
 
-test("renders every category and tag page", async ({ request }) => {
+test("renders every category page", async ({ request }) => {
   for (const category of categories) {
     const response = await request.get(`/categories/${category}`);
     expect(response.status(), `category: ${category}`).toBe(200);
-  }
-
-  for (const tag of tags) {
-    const response = await request.get(`/tags/${tag}`);
-    expect(response.status(), `tag: ${tag}`).toBe(200);
   }
 });
 

@@ -8,7 +8,6 @@ const validFrontmatter = {
   draft: false,
   id: "01J8RCDZ00264V21QGG4B6AYFB",
   categories: ["scrap-notes"],
-  tags: ["random"],
 };
 
 describe("postSchema", () => {
@@ -24,7 +23,7 @@ describe("postSchema", () => {
     });
   });
 
-  it("defaults missing tags to an empty array and draft to true", () => {
+  it("defaults draft to true", () => {
     const withoutOptional = {
       title: validFrontmatter.title,
       description: validFrontmatter.description,
@@ -34,7 +33,6 @@ describe("postSchema", () => {
     };
     const parsed = postSchema.parse(withoutOptional);
 
-    expect(parsed.tags).toEqual([]);
     expect(parsed.draft).toBe(true);
   });
 
@@ -71,39 +69,19 @@ describe("postSchema", () => {
     ).toThrow("URL-safe characters");
   });
 
-  it("accepts arbitrary URL-safe tags", () => {
-    expect(
-      postSchema.parse({ ...validFrontmatter, tags: ["Nix", "my-tag", "v1.2"] })
-        .tags,
-    ).toEqual(["Nix", "my-tag", "v1.2"]);
-  });
-
   it("requires at least one category", () => {
     expect(() =>
       postSchema.parse({ ...validFrontmatter, categories: [] }),
     ).toThrow("At least one category is required.");
   });
 
-  it("rejects duplicate categories and tags", () => {
+  it("rejects duplicate categories", () => {
     expect(() =>
       postSchema.parse({
         ...validFrontmatter,
         categories: ["tech", "tech"],
       }),
     ).toThrow("Duplicate categories are not allowed.");
-
-    expect(() =>
-      postSchema.parse({ ...validFrontmatter, tags: ["a", "a"] }),
-    ).toThrow("Duplicate tags are not allowed.");
-  });
-
-  it("rejects tag values that are not URL-safe", () => {
-    expect(() => postSchema.parse({ ...validFrontmatter, tags: [""] })).toThrow(
-      "URL-safe characters",
-    );
-    expect(() =>
-      postSchema.parse({ ...validFrontmatter, tags: ["hello world"] }),
-    ).toThrow("URL-safe characters");
   });
 
   it("rejects an invalid date", () => {

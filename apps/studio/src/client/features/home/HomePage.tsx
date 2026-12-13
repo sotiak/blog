@@ -40,7 +40,6 @@ const matchesQuery = (draft: LocalDraft, query: string): boolean => {
   const haystack = [
     draft.frontmatter.title,
     draft.slug,
-    ...draft.frontmatter.tags,
     ...draft.frontmatter.categories,
   ]
     .join(" ")

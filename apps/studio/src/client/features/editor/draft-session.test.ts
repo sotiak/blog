@@ -41,7 +41,6 @@ const frontmatter = (
   draft: true,
   id: "post-id",
   categories: ["tech"],
-  tags: ["typescript"],
   ...overrides,
 });
 
@@ -285,8 +284,8 @@ describe("local draft record transitions", () => {
     expect(frontmattersEqual(frontmatter(), frontmatter())).toBe(true);
     expect(
       frontmattersEqual(
-        frontmatter({ tags: ["a", "b"] }),
-        frontmatter({ tags: ["b", "a"] }),
+        frontmatter({ categories: ["tech", "scrap-notes"] }),
+        frontmatter({ categories: ["scrap-notes", "tech"] }),
       ),
     ).toBe(false);
   });

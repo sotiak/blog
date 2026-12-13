@@ -5,8 +5,6 @@ draft: false
 description: "デスク下収納をスッキリさせるためのメモ。"
 id: external-note-nb4928eec10df
 categories: [scrap-notes]
-tags:
-  - random
 ---
 
 以前はIKEAのヴァッテンカールをぶら下げていたが、なんかやり過ぎ感というか、邪魔になってきた。  

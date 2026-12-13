@@ -1,8 +1,8 @@
 ---
-import type { TaxonomySummary } from "@lib/taxonomy";
+import type { CategorySummary } from "@lib/categories";
 
 interface Props {
-  categories: Pick<TaxonomySummary, "id" | "label">[];
+  categories: Pick<CategorySummary, "id" | "label">[];
 }
 
 const { categories } = Astro.props;
@@ -10,7 +10,7 @@ const { categories } = Astro.props;
 
 <nav aria-label="Categories">
   <p id="category-filter-status" class="sr-only" aria-live="polite"></p>
-  <ul class="not-prose flex flex-wrap gap-2">
+  <ul class="flex flex-wrap gap-2">
     <li>
       <button
         type="button"

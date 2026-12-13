@@ -1,8 +1,4 @@
-import {
-  getCategoryLabel,
-  getTagLabel,
-  isValidTaxonomyId,
-} from "@blog/content";
+import { getCategoryLabel, isValidTaxonomyId } from "@blog/content";
 import { describe, expect, it } from "vitest";
 import type { TaxonomySuggestion } from "../../../shared/contracts";
 import {
@@ -62,8 +58,6 @@ describe("taxonomy value rules", () => {
   it("resolves curated labels and falls back to the raw value", () => {
     expect(getCategoryLabel("tech")).toBe("Tech");
     expect(getCategoryLabel("papercraft")).toBe("papercraft");
-    expect(getTagLabel("security")).toBe("セキュリティ");
-    expect(getTagLabel("Nix")).toBe("Nix");
   });
 });
 

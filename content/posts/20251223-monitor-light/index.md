@@ -5,8 +5,6 @@ draft: false
 description: "傾くモニターライトを緩衝材で調整したメモ。"
 id: external-note-ncbca3ceb96a7
 categories: [scrap-notes]
-tags:
-  - random
 ---
 
 XiaomiのモニターライトとLGのモニター（34WQ75C）は相性が悪い。

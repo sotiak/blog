@@ -18,7 +18,6 @@ const frontmatter: SerializedFrontmatter = {
   draft: true,
   id: "post-id",
   categories: ["tech"],
-  tags: ["typescript"],
 };
 
 const record = (overrides: Partial<LocalDraft> = {}): LocalDraft => ({

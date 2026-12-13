@@ -2,7 +2,6 @@
 import Container from "@components/Container.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 import Upvote from "@components/Upvote.astro";
-import TaxonomyBadge from "@components/taxonomy/TaxonomyBadge.astro";
 import Layout from "@layouts/Layout.astro";
 import { getPublishedPosts, type Post } from "@lib/posts";
 import { render } from "astro:content";
@@ -22,37 +21,30 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { created, title, description, tags, categories, id } = post.data;
+const { created, title, description, id } = post.data;
 const { Content, headings } = await render(post);
 ---
 
 <Layout title={title} description={description}>
   <Container>
-    <div class="my-10 space-y-1">
-      <div class="flex items-center gap-2">
-        <time datetime={created.toISOString()} class="text-sm">
+    <div class="mx-auto mt-10 flex w-full max-w-[44rem] flex-col gap-10">
+      <div class="space-y-2">
+        <time datetime={created.toISOString()} class="block text-sm">
           {created.toLocaleDateString("ja-JP", {
             month: "long",
             day: "2-digit",
             year: "numeric",
           })}
         </time>
-
-        <div class="flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <TaxonomyBadge kind="category" id={category} />
-          ))}
-          {tags.map((tag) => (
-            <TaxonomyBadge kind="tag" id={tag} />
-          ))}
-        </div>
+        <h1 class="text-foreground text-3xl leading-tight font-semibold tracking-tight">
+          {title}
+        </h1>
       </div>
-      <h1 class="text-foreground text-3xl font-bold">{title}</h1>
+      {headings.length > 0 && <TableOfContents headings={headings} />}
+      <article class="break-words">
+        <Content />
+      </article>
+      <Upvote postId={id} />
     </div>
-    {headings.length > 0 && <TableOfContents headings={headings} />}
-    <article class="break-words">
-      <Content />
-    </article>
-    <Upvote postId={id} />
   </Container>
 </Layout>

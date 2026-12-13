@@ -3,11 +3,7 @@ import { clearPublishedPostCache } from "../services/posts";
 import { apiRequest, createTestApp, json, resetStorage } from "../testing/app";
 import { FakeGitHubClient } from "../testing/github";
 
-const postFrontmatter = (
-  title: string,
-  categories: string[],
-  tags: string[],
-): string =>
+const postFrontmatter = (title: string, categories: string[]): string =>
   [
     "---",
     `title: "${title}"`,
@@ -16,7 +12,6 @@ const postFrontmatter = (
     "draft: false",
     `id: ${title.toLowerCase().replace(/\s+/g, "-")}`,
     `categories: [${categories.join(", ")}]`,
-    `tags: [${tags.join(", ")}]`,
     "---",
     "Body text.",
   ].join("\n");
@@ -30,16 +25,11 @@ describe("taxonomy API", () => {
   it("collects suggestions from published posts and local drafts", async () => {
     const fake = new FakeGitHubClient({
       files: {
-        "content/posts/20260102-one/index.md": postFrontmatter(
-          "One",
-          ["tech", "diary"],
-          ["typescript", "custom-tag"],
-        ),
-        "content/posts/20260103-two/index.md": postFrontmatter(
-          "Two",
-          ["tech"],
-          ["typescript"],
-        ),
+        "content/posts/20260102-one/index.md": postFrontmatter("One", [
+          "tech",
+          "diary",
+        ]),
+        "content/posts/20260103-two/index.md": postFrontmatter("Two", ["tech"]),
       },
     });
     const app = createTestApp(fake);
@@ -50,7 +40,6 @@ describe("taxonomy API", () => {
         title: "Local draft",
         slug: "local-draft",
         categories: ["research-notes"],
-        tags: ["experiment"],
       },
     });
     expect(created.status).toBe(201);
@@ -59,7 +48,6 @@ describe("taxonomy API", () => {
     expect(response.status).toBe(200);
     const body = await json<{
       categories: Array<{ value: string; label: string; count: number }>;
-      tags: Array<{ value: string; label: string; count: number }>;
       publishedPostCount: number;
       draftCount: number;
     }>(response);
@@ -82,14 +70,6 @@ describe("taxonomy API", () => {
       body.categories.find((entry) => entry.value === "diary")?.count,
     ).toBe(1);
 
-    const tagValues = body.tags.map((entry) => entry.value);
-    expect(tagValues).toEqual(
-      expect.arrayContaining(["typescript", "custom-tag", "experiment"]),
-    );
-    expect(body.tags.find((entry) => entry.value === "typescript")?.count).toBe(
-      2,
-    );
-
     // The suggestions endpoint must never write to GitHub.
     expect(fake.mutations).toEqual([]);
   });
@@ -105,7 +85,6 @@ describe("taxonomy API", () => {
         title: "Draft only",
         slug: "draft-only",
         categories: ["notes"],
-        tags: ["idea"],
       },
     });
 
@@ -113,7 +92,6 @@ describe("taxonomy API", () => {
     expect(response.status).toBe(200);
     const body = await json<{
       categories: Array<{ value: string }>;
-      tags: Array<{ value: string }>;
       publishedPostCount: number;
       draftCount: number;
     }>(response);
@@ -123,9 +101,7 @@ describe("taxonomy API", () => {
     expect(body.publishedPostCount).toBeGreaterThan(0);
     expect(body.draftCount).toBe(1);
     expect(body.categories.map((entry) => entry.value)).toContain("notes");
-    expect(body.tags.map((entry) => entry.value)).toContain("idea");
-    // A tag that only exists in the repository content, not in drafts.
-    expect(body.tags.map((entry) => entry.value)).toContain("random");
+    // A category that only exists in the repository content, not in drafts.
     expect(body.categories.map((entry) => entry.value)).toContain("tech");
   });
 });

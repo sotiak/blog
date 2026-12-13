@@ -5,5 +5,4 @@ draft: true
 description: ""
 id: __ID__
 categories: [scrap-notes]
-tags: []
 ---

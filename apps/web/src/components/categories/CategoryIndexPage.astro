@@ -1,0 +1,29 @@
+---
+import Container from "@components/Container.astro";
+import Layout from "@layouts/Layout.astro";
+import {
+  CATEGORY_INDEX_DESCRIPTION,
+  CATEGORY_PLURAL,
+  getCategorySummaries,
+} from "@lib/categories";
+
+const items = await getCategorySummaries();
+---
+
+<Layout title={CATEGORY_PLURAL} description={CATEGORY_INDEX_DESCRIPTION}>
+  <Container>
+    <div class="mt-10" data-pagefind-ignore="all">
+      <h1 class="sr-only">{CATEGORY_PLURAL}</h1>
+      <ul class="list-none space-y-2">
+        {items.map((item) => (
+          <li>
+            <a href={`/categories/${item.id}`} class="text-link underline">
+              {item.label}
+              <span class="text-foreground-muted"> ({item.count})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Container>
+</Layout>

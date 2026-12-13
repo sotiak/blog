@@ -4,9 +4,6 @@ created: 2024-12-09T03:38:59.187Z
 draft: false
 description: ""
 id: 01JEMQZD7KMBQJ5025R6V6G931
-tags:
-  - puppeteer
-  - deno
 categories: [tech]
 ---
 

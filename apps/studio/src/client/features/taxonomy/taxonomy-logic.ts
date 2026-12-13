@@ -4,15 +4,12 @@ import type { TaxonomySuggestion } from "../../../shared/contracts";
 /**
  * Pure helpers for the open-ended taxonomy chip input.
  *
- * Categories and tags are author-defined values that become URL segments, so
- * input validation is shared by the frontmatter form and the new-draft dialog.
+ * Categories are author-defined values that become URL segments, so input
+ * validation is shared by the frontmatter form and the new-draft dialog.
  */
 
 /** Maximum number of suggestions shown in the popup. */
 export const MAX_VISIBLE_SUGGESTIONS = 8;
-
-/** Maximum number of tags accepted by the post schema. */
-export const MAX_TAGS = 50;
 
 /** Maximum number of categories is not limited by the schema. */
 

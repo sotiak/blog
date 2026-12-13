@@ -12,7 +12,6 @@ const postFrontmatter = (title: string, id: string): string =>
     "draft: false",
     `id: ${id}`,
     "categories: [tech]",
-    "tags: [random]",
     "---",
     "Body text.",
   ].join("\n");

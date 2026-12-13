@@ -4,7 +4,7 @@ import { api } from "../../api";
 import { describeApiError } from "../../sync/api-errors";
 
 /**
- * Taxonomy suggestions for categories and tags.
+ * Category suggestions.
  *
  * Values are collected from published posts and local drafts by the server.
  * Suggestions are best-effort: a failed request degrades to an empty list so
@@ -16,7 +16,6 @@ const CACHE_TTL_MS = 30_000;
 
 export type TaxonomySuggestions = {
   categories: TaxonomySuggestion[];
-  tags: TaxonomySuggestion[];
 };
 
 export type TaxonomyState = TaxonomySuggestions & {
@@ -26,7 +25,6 @@ export type TaxonomyState = TaxonomySuggestions & {
 
 const emptySuggestions = (): TaxonomySuggestions => ({
   categories: [],
-  tags: [],
 });
 
 let cache: { data: TaxonomySuggestions; fetchedAt: number } | null = null;
@@ -42,7 +40,6 @@ const loadTaxonomy = async (): Promise<TaxonomySuggestions> => {
     .then((response) => {
       const data: TaxonomySuggestions = {
         categories: response.categories,
-        tags: response.tags,
       };
       cache = { data, fetchedAt: Date.now() };
       return data;
@@ -60,7 +57,7 @@ export const clearTaxonomyCache = (): void => {
   inflight = null;
 };
 
-/** Fetches category/tag suggestions, degrading to an empty list on failure. */
+/** Fetches category suggestions, degrading to an empty list on failure. */
 export const useTaxonomy = (): TaxonomyState => {
   const [state, setState] = useState<TaxonomyState>(() => ({
     ...(cache?.data ?? emptySuggestions()),

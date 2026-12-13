@@ -1,21 +1,39 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
 
 /* Keep tokens close so new styles extend the system before adding one-offs. */
 @theme {
-  --font-sans:
-    "Noto Sans", "Noto Sans JP", sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-mono:
-    ui-monospace, SFMono-Regular, Consolas, Menlo, Monaco, Liberation Mono,
-    Courier New, Droid Sans Mono, monospace;
+  /*
+   * Linear-inspired type system: Inter Variable with `cv01` (alternate one) and
+   * `ss03` (round quotes/commas) on. CJK glyphs fall through to the platform UI
+   * font because Inter does not cover them.
+   */
+  --font-sans: var(
+    --font-inter,
+    "Inter",
+    "Hiragino Sans",
+    "Noto Sans JP",
+    system-ui,
+    sans-serif
+  );
+  --font-mono: var(
+    --font-recursive,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace
+  );
+  --font-weight-medium: 510;
+  --font-weight-semibold: 590;
 
   --color-neutral-50: oklch(98.4% 0.002 247.84);
   --color-neutral-100: oklch(96.8% 0.003 247.84);
   --color-neutral-200: oklch(92.9% 0.004 247.84);
   --color-neutral-300: oklch(86.8% 0.006 247.84);
+  --color-neutral-400: oklch(65% 0.012 257.42);
   --color-neutral-500: oklch(55.4% 0.015 257.42);
   --color-neutral-700: oklch(37.1% 0.014 257.42);
+  --color-neutral-800: oklch(26% 0.008 257.42);
   --color-neutral-900: oklch(20.9% 0.006 257.42);
   --color-neutral-950: oklch(13% 0.004 257.42);
 
@@ -36,19 +54,23 @@
   --spacing-callout-y: 1rem;
   --spacing-link-underline-offset: 0.1875rem;
 
-  --radius-badge: 0.5rem;
-  --radius-panel: 0.5rem;
+  /* The interface is angular by design: every corner stays square. */
+  --radius-badge: 0;
+  --radius-panel: 0;
+  --radius-content: 0;
 
   --duration-fast: 120ms;
   --duration-normal: 200ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --color-background: var(--color-neutral-50);
-  --color-foreground: var(--color-neutral-950);
+  --color-background: oklch(98.24% 0.0013 286.4);
+  --color-foreground: oklch(0% 0 0);
+  --color-foreground-body: var(--color-foreground);
   --color-foreground-muted: var(--color-neutral-700);
-  --color-surface-primary: var(--color-neutral-50);
+  --color-surface-primary: var(--color-background);
   --color-surface-muted: var(--color-neutral-100);
   --color-surface-hover: var(--color-neutral-200);
+  --color-surface-active: var(--color-neutral-300);
   --color-surface-inverse: var(--color-neutral-950);
   --color-border-subtle: var(--color-neutral-300);
   --color-link: var(--color-foreground);
@@ -71,9 +93,51 @@
   --component-callout-border: var(--color-border-subtle);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: oklch(18.22% 0 0);
+    --color-foreground: oklch(100% 0 0);
+    --color-foreground-muted: var(--color-neutral-400);
+    --color-surface-muted: var(--color-neutral-900);
+    --color-surface-hover: var(--color-neutral-800);
+    --color-surface-active: var(--color-neutral-700);
+    --color-surface-inverse: var(--color-neutral-50);
+    --color-border-subtle: var(--color-neutral-700);
+    --color-link: var(--color-foreground);
+    --color-link-visited: oklch(76% 0.12 304.95);
+    --color-link-hover: var(--color-surface-inverse);
+    --color-link-hover-foreground: var(--color-surface-primary);
+    --color-focus-ring: var(--color-blue-600);
+    --color-accent-info: oklch(76% 0.12 252.37);
+    --color-accent-info-surface: color-mix(
+      in oklab,
+      var(--color-accent-info) 22%,
+      var(--color-surface-primary)
+    );
+    --color-accent-success: oklch(78% 0.13 149.21);
+    --color-accent-success-surface: color-mix(
+      in oklab,
+      var(--color-accent-success) 22%,
+      var(--color-surface-primary)
+    );
+    --color-accent-warning: oklch(83% 0.12 67.8);
+    --color-accent-warning-surface: color-mix(
+      in oklab,
+      var(--color-accent-warning) 22%,
+      var(--color-surface-primary)
+    );
+    --color-accent-danger: oklch(74% 0.16 22.18);
+    --color-accent-danger-surface: color-mix(
+      in oklab,
+      var(--color-accent-danger) 22%,
+      var(--color-surface-primary)
+    );
+  }
+}
+
 html {
   overflow-y: scroll;
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 html,
@@ -83,19 +147,18 @@ body {
 
 body {
   @apply bg-background text-foreground flex flex-col font-sans;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv01", "ss03";
+  text-autospace: normal;
 }
 
-header {
-  @apply static top-0 z-50 py-3 saturate-200 backdrop-blur-xs;
-  background-color: color-mix(
-    in oklab,
-    var(--color-surface-muted) 75%,
-    transparent
-  );
-}
-
-main {
-  @apply flex-1;
+/*
+ * Autospacing uses quarter-em gaps between CJK and half-width characters.
+ * Dates and code blocks stay on their own grids; inline code keeps the gap
+ * against the surrounding Japanese.
+ */
+:is(time, pre) {
+  text-autospace: no-autospace;
 }
 
 .skip-link {
@@ -119,16 +182,218 @@ main {
 }
 
 footer {
-  @apply text-foreground-muted py-6 text-sm;
+  @apply text-foreground-muted text-sm;
 }
 
+/**
+ * Article typography.
+ *
+ * Deliberately not Markdown-shaped: no `#` heading prefixes and no generic
+ * prose defaults. Body text is sized for Japanese reading, headings carry the
+ * Linear weight/tracking, and blocks share one vertical rhythm.
+ */
 article {
-  @apply prose prose-blue max-w-full;
-  color: var(--color-foreground);
+  color: var(--color-foreground-body);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  line-height: 1.85;
 }
 
-article :is(ul > li, ol > li) {
+article > * {
+  margin-block: 0;
+}
+
+article > * + * {
+  margin-block-start: 1.5rem;
+}
+
+article > :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
   line-height: 1.4;
+  scroll-margin-top: 1rem;
+  text-wrap: balance;
+}
+
+article :is(p, li, blockquote) {
+  text-wrap: pretty;
+}
+
+article > h1 {
+  font-size: 1.875rem;
+  margin-block-start: 2.5rem;
+}
+
+article > h2 {
+  font-size: 1.5rem;
+  margin-block-start: 3rem;
+}
+
+article > h3 {
+  font-size: 1.25rem;
+  margin-block-start: 2.25rem;
+}
+
+article > h4 {
+  font-size: 1rem;
+  margin-block-start: 2rem;
+}
+
+article > :is(h5, h6) {
+  font-size: 1rem;
+  margin-block-start: 1.75rem;
+}
+
+article > :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-block-start: 0.85rem;
+}
+
+article :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+article ul {
+  list-style-type: disc;
+}
+
+article ol {
+  list-style-type: decimal;
+}
+
+article ul ul {
+  list-style-type: circle;
+}
+
+article ul ul ul {
+  list-style-type: square;
+}
+
+article li {
+  line-height: 1.8;
+  margin-block: 0.4rem;
+}
+
+article li > :is(ul, ol) {
+  margin-block: 0.4rem;
+}
+
+article li::marker {
+  color: var(--color-foreground-muted);
+}
+
+article blockquote {
+  border-inline-start: 3px solid var(--color-border-subtle);
+  color: var(--color-foreground-muted);
+  font-style: normal;
+  padding-inline-start: 1.25rem;
+}
+
+article blockquote > * + * {
+  margin-block-start: 0.75rem;
+}
+
+article a {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-decoration-thickness: from-font;
+  text-underline-offset: var(--component-link-underline-offset);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+article a:hover,
+article a:focus-visible {
+  text-decoration-color: transparent;
+}
+
+article strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+article :is(code, pre, kbd, samp) {
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+}
+
+article :not(pre) > code {
+  background-color: var(--color-surface-inverse);
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--color-background);
+  font-size: 0.8em;
+  padding: 0 5px;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+article pre {
+  background-color: var(--shiki-light-bg, var(--color-surface-inverse));
+  border: 0;
+  border-radius: 0;
+  color: var(--shiki-light, var(--color-background));
+  font-size: 0.8em;
+  line-height: 1.5;
+  overflow-x: auto;
+  padding: 1em;
+}
+
+@media (prefers-color-scheme: dark) {
+  article pre {
+    background-color: var(--shiki-dark-bg, var(--color-surface-inverse));
+    color: var(--shiki-dark, var(--color-background));
+  }
+}
+
+article pre code {
+  background-color: transparent;
+  border: 0;
+  font-size: inherit;
+  padding: 0;
+}
+
+article table {
+  border-collapse: collapse;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  width: 100%;
+}
+
+article :is(th, td) {
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 0.6rem 0.75rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+article thead th {
+  background-color: var(--color-surface-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+article tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+article img {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-content);
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+article hr {
+  border: 0;
+  border-top: 1px solid var(--color-border-subtle);
+  margin-block: 2rem;
 }
 
 .text-link {
@@ -150,6 +415,28 @@ article :is(ul > li, ol > li) {
   background-color: var(--color-link-hover);
 }
 
+/*
+ * Inline code is a dark inverse block by default, so a hovered link flips it
+ * to a light block with dark text and a dark frame.
+ */
+:is(article a, .text-link):hover :is(code, kbd, samp),
+:is(article a, .text-link):focus-visible :is(code, kbd, samp) {
+  background-color: var(--color-background);
+  border-color: var(--color-surface-inverse);
+  color: var(--color-surface-inverse);
+}
+
+/*
+ * When the link is only inline code, drop the link background so the code
+ * block's inverted frame is the only one.
+ */
+:is(article a, .text-link):hover:has(> :is(code, kbd, samp):only-child),
+:is(article a, .text-link):focus-visible:has(
+    > :is(code, kbd, samp):only-child
+  ) {
+  background-color: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -157,30 +444,6 @@ article :is(ul > li, ol > li) {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-h1::before {
-  content: "# ";
-}
-
-h2::before {
-  content: "## ";
-}
-
-h3::before {
-  content: "### ";
-}
-
-h4::before {
-  content: "#### ";
-}
-
-h5::before {
-  content: "##### ";
-}
-
-h6::before {
-  content: "###### ";
 }
 
 article a:visited {
@@ -193,7 +456,8 @@ article a:visited:focus-visible {
 }
 
 .ui-badge {
-  @apply rounded-lg border font-mono text-xs;
+  @apply border font-mono text-xs;
+  border-radius: var(--radius-badge);
   padding-inline: var(--spacing-badge-x);
   padding-block: var(--spacing-badge-y);
   border-color: var(--component-badge-border);
@@ -210,12 +474,13 @@ article a:visited:focus-visible {
 }
 
 .ui-panel {
-  @apply rounded-lg border;
+  @apply border;
   border-color: var(--color-border-subtle);
+  border-radius: var(--radius-panel);
 }
 
 .ui-panel-summary {
-  @apply cursor-pointer rounded-t-lg px-3 py-1.5 text-xs;
+  @apply cursor-pointer px-3 py-1.5 text-xs;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
@@ -228,33 +493,57 @@ article a:visited:focus-visible {
   --callout-color: var(--color-accent-info);
   --callout-title-bg: var(--color-accent-info-surface);
   --callout-icon: "i";
-  @apply mx-auto my-6 overflow-hidden rounded border border-l-4 pt-0;
+  margin-block: 1.75rem;
+  padding-block: var(--spacing-callout-y);
   padding-inline: var(--spacing-callout-x);
-  padding-bottom: var(--spacing-callout-y);
-  background-color: var(--color-surface-primary);
-  border-color: var(--component-callout-border);
-  border-left-color: var(--callout-color);
+  border: 1px solid var(--component-callout-border);
+  border-inline-start: 3px solid var(--callout-color);
+  border-radius: var(--radius-panel);
+  background-color: color-mix(
+    in oklab,
+    var(--callout-title-bg) 55%,
+    var(--color-surface-primary)
+  );
 }
 
-.markdown-alert :last-child {
-  @apply mb-0;
+.markdown-alert > :first-child {
+  margin-block-start: 0;
 }
 
-.markdown-alert .markdown-alert-title ~ * {
-  @apply mx-6;
+.markdown-alert > :last-child {
+  margin-block-end: 0;
 }
 
 .markdown-alert .markdown-alert-title {
-  @apply -mx-3 mt-0 mb-2 flex items-center px-3 py-2 pl-8 font-semibold;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0 0.35rem;
   color: var(--color-foreground);
-  background-color: var(--callout-title-bg);
-  position: relative;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
 }
 
-.markdown-alert .markdown-alert-title::after {
-  @apply absolute left-3 inline-flex size-4 items-center justify-center rounded-full text-xs leading-none font-bold;
-  color: var(--callout-color);
+.markdown-alert .markdown-alert-title::before {
   content: var(--callout-icon);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 0;
+  background-color: var(--callout-title-bg);
+  color: var(--callout-color);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.markdown-alert p {
+  margin-block: 0.5rem;
 }
 
 .markdown-alert-note {
@@ -287,7 +576,25 @@ article a:visited:focus-visible {
   --callout-icon: "!";
 }
 
-code,
-pre {
-  font-variant-ligatures: none;
+/*
+ * Forced Colors Mode replaces author colors. Keep boundaries for code and
+ * state cues that would otherwise disappear with their backgrounds.
+ */
+@media (forced-colors: active) {
+  article :not(pre) > code,
+  .ui-badge,
+  .ui-panel,
+  .markdown-alert {
+    border-color: CanvasText;
+  }
+
+  article pre {
+    border: 1px solid CanvasText;
+  }
+
+  .ui-badge.is-active,
+  .ui-badge[aria-pressed="true"] {
+    outline: 1px solid CanvasText;
+    outline-offset: 2px;
+  }
 }

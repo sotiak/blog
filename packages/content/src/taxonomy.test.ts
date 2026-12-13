@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CATEGORY_LABELS,
-  TAG_LABELS,
   getCategoryDefinitions,
   getCategoryLabel,
-  getTagDefinitions,
-  getTagLabel,
   isValidTaxonomyId,
 } from "./taxonomy";
 
@@ -34,27 +31,24 @@ describe("taxonomy", () => {
     expect(Object.keys(CATEGORY_LABELS)).toEqual(["tech", "scrap-notes"]);
   });
 
-  it("resolves known tag labels and falls back to the ID", () => {
-    expect(getTagLabel("security")).toBe("セキュリティ");
-    expect(getTagLabel("custom-tag")).toBe("custom-tag");
-    expect(Object.keys(TAG_LABELS)).toContain("typescript");
-  });
-
   it("builds definitions only for observed IDs", () => {
-    const tags = getTagDefinitions(["custom-tag", "security", "custom-tag"]);
-    expect(tags).toHaveLength(2);
-    expect(tags.find((tag) => tag.id === "custom-tag")).toEqual({
-      id: "custom-tag",
-      label: "custom-tag",
+    const categories = getCategoryDefinitions(["tech", "scrap-notes", "tech"]);
+    expect(categories).toHaveLength(2);
+    expect(categories.find((category) => category.id === "tech")).toEqual({
+      id: "tech",
+      label: "Tech",
     });
-    expect(tags.find((tag) => tag.id === "security")?.label).toBe(
-      "セキュリティ",
-    );
+    expect(
+      categories.find((category) => category.id === "scrap-notes"),
+    ).toEqual({ id: "scrap-notes", label: "Scrap Notes" });
   });
 
   it("sorts definitions by display label", () => {
-    const tags = getTagDefinitions(["zeta", "alpha"]);
-    expect(tags.map((tag) => tag.id)).toEqual(["alpha", "zeta"]);
+    const categories = getCategoryDefinitions(["zeta", "alpha"]);
+    expect(categories.map((category) => category.id)).toEqual([
+      "alpha",
+      "zeta",
+    ]);
   });
 
   it("ignores invalid identifiers when building definitions", () => {

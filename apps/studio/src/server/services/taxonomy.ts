@@ -1,8 +1,4 @@
-import {
-  getCategoryLabel,
-  getTagLabel,
-  isValidTaxonomyId,
-} from "@blog/content";
+import { getCategoryLabel, isValidTaxonomyId } from "@blog/content";
 import type {
   TaxonomyResponse,
   TaxonomySuggestion,
@@ -19,7 +15,7 @@ import { listPublishedPosts } from "./posts";
  * - published posts from GitHub (the same content the Web build collects),
  * - a build-time snapshot of `content/posts` when GitHub is unavailable or not
  *   configured (e.g. local development), and
- * - local drafts in D1, so newly invented tags appear before publication.
+ * - local drafts in D1, so newly invented categories appear before publication.
  *
  * Failure to read GitHub is not fatal: the bundled content snapshot and
  * draft-derived suggestions are still returned.
@@ -56,7 +52,6 @@ export const collectTaxonomy = async (
   runtime: StudioRuntime,
 ): Promise<TaxonomyResponse> => {
   const categoryCounts: Counter = new Map();
-  const tagCounts: Counter = new Map();
   let draftCount = 0;
   let publishedPostCount = 0;
 
@@ -71,7 +66,6 @@ export const collectTaxonomy = async (
       if (typeof frontmatter !== "object" || frontmatter === null) continue;
       const record = frontmatter as Record<string, unknown>;
       bump(categoryCounts, readStringArray(record["categories"]));
-      bump(tagCounts, readStringArray(record["tags"]));
     } catch {
       // Ignore malformed historical rows; suggestions are best-effort.
     }
@@ -90,7 +84,6 @@ export const collectTaxonomy = async (
         publishedPostCount = posts.length;
         for (const post of posts) {
           bump(categoryCounts, post.categories);
-          bump(tagCounts, post.tags);
         }
         usedLivePublishedPosts = true;
       }
@@ -102,20 +95,18 @@ export const collectTaxonomy = async (
   }
 
   // Local development has no GitHub credentials; fall back to the content
-  // snapshot bundled at build time so published tags still appear as
+  // snapshot bundled at build time so published categories still appear as
   // suggestions.
   if (!usedLivePublishedPosts) {
     const bundled = getBundledContentTaxonomy();
     publishedPostCount = bundled.postCount;
     for (const post of bundled.posts) {
       bump(categoryCounts, post.categories);
-      bump(tagCounts, post.tags);
     }
   }
 
   return {
     categories: buildSuggestions(categoryCounts, getCategoryLabel),
-    tags: buildSuggestions(tagCounts, getTagLabel),
     publishedPostCount,
     draftCount,
   };

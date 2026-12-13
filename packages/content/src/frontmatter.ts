@@ -24,7 +24,6 @@ export const FRONTMATTER_KEY_ORDER = [
   "draft",
   "id",
   "categories",
-  "tags",
 ] as const;
 
 /** A successful result of a parsing or generation operation. */
@@ -174,7 +173,6 @@ export const toSerializedFrontmatter = (
   draft: frontmatter.draft,
   id: frontmatter.id,
   categories: [...frontmatter.categories],
-  tags: [...frontmatter.tags],
 });
 
 /** Orders frontmatter keys canonically, dropping unknown keys. */
@@ -187,7 +185,6 @@ const orderSerializedFrontmatter = (
   draft: frontmatter.draft,
   id: frontmatter.id,
   categories: [...frontmatter.categories],
-  tags: [...frontmatter.tags],
 });
 
 /** Serializes frontmatter to YAML without delimiters. */

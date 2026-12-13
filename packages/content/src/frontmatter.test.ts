@@ -18,8 +18,6 @@ created: 2026-12-11T00:00:00Z
 draft: false
 id: 01J8RCDZ00264V21QGG4B6AYFB
 categories: [scrap-notes]
-tags:
-  - random
 ---
 Body text.
 `;
@@ -47,7 +45,6 @@ describe("frontmatter", () => {
       "2026-12-11T00:00:00.000Z",
     );
     expect(parsed.value.frontmatter.categories).toEqual(["scrap-notes"]);
-    expect(parsed.value.frontmatter.tags).toEqual(["random"]);
   });
 
   it("reports missing frontmatter as an error result", () => {
@@ -83,7 +80,6 @@ describe("frontmatter", () => {
         draft: true,
         id: "id",
         categories: ["tech"],
-        tags: [],
       }).ok,
     ).toBe(true);
     expect(validateFrontmatter({ title: "Example" }).ok).toBe(false);
@@ -97,7 +93,6 @@ describe("frontmatter", () => {
       draft: false,
       id: "id",
       categories: ["tech"],
-      tags: ["a"],
     });
 
     const keys = yaml
@@ -111,7 +106,6 @@ describe("frontmatter", () => {
       "draft",
       "id",
       "categories",
-      "tags",
     ]);
   });
 

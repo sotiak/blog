@@ -6,10 +6,8 @@ draft: false
 id: 5a2302f9-e5b1-4701-9532-293110befea8
 categories:
   - scrap-notes
-tags:
-  - Nix
-  - dotfiles
 ---
+
 dotfilesをNix flakes + Home Manager中心の管理構成に移行した。
 
 移行ログや、構成イメージをまとめておく。
@@ -17,11 +15,11 @@ dotfilesをNix flakes + Home Manager中心の管理構成に移行した。
 ## モチベーション
 
 - このへん👇の手入れに疲れた（疲れることすらしなくなっていた）
-	- インストールスクリプト
-	- systemd servicesとかシンボリックリンクとか
+  - インストールスクリプト
+  - systemd servicesとかシンボリックリンクとか
 - AIあるしいけるっしょ
-	- 定期的にトライしていて「割に合わね～」となって辞めていた
-	- シンボリックリンク→chezmoi→stowと渡り歩いたが、肌に合わず気持ちよく管理できていなかった
+  - 定期的にトライしていて「割に合わね～」となって辞めていた
+  - シンボリックリンク→chezmoi→stowと渡り歩いたが、肌に合わず気持ちよく管理できていなかった
 
 ## 私の環境
 

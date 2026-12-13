@@ -113,9 +113,7 @@ export const frontmattersEqual = (
   left.categories.length === right.categories.length &&
   left.categories.every(
     (category, index) => category === right.categories[index],
-  ) &&
-  left.tags.length === right.tags.length &&
-  left.tags.every((tag, index) => tag === right.tags[index]);
+  );
 
 /** Compares two editable contents. */
 export const draftContentsEqual = (

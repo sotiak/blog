@@ -1,4 +1,6 @@
 ---
+import { Font } from "astro:assets";
+
 interface Props {
   title: string;
   description: string;
@@ -12,11 +14,29 @@ const imageUrl = new URL("/ogp.png", Astro.url);
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: light)"
+  content="#f9f9fa"
+/>
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: dark)"
+  content="#121212"
+/>
 <link rel="icon" href="/favicon.ico" />
 <meta name="generator" content={Astro.generator} />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalUrl} />
+
+<!-- Fonts -->
+<Font
+  cssVariable="--font-inter"
+  preload={[{ style: "normal", subset: "latin" }]}
+/>
+<Font cssVariable="--font-recursive" />
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>

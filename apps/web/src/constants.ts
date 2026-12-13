@@ -3,24 +3,33 @@ export const SITE = {
   DESCRIPTION: "Blog by @shiomiyan.",
 } as const;
 
-export const NAV_LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/tags", label: "Tags" },
-  { href: "/search", label: "Search" },
-  { href: "/rss.xml", label: "Feed" },
-] as const;
+type FooterLink = {
+  href: string;
+  label: string;
+  external: boolean;
+  emoji?: string;
+  icon?: "bluesky";
+};
 
-export const SOCIALS = [
+export const FOOTER_LINKS: readonly FooterLink[] = [
+  { href: "/rss.xml", label: "Feed", emoji: "📡", external: false },
   {
-    NAME: "GitHub",
-    HREF: "https://github.com/shiomiyan",
+    href: "https://bsky.app/profile/736b.moe",
+    label: "Bluesky",
+    icon: "bluesky",
+    external: true,
   },
   {
-    NAME: "Twitter",
-    HREF: "https://twitter.com/shiomiyan",
+    href: "https://github.com/shiomiyan",
+    label: "GitHub",
+    emoji: "🐙",
+    external: true,
   },
   {
-    NAME: "Bluesky",
-    HREF: "https://bsky.app/profile/736b.moe",
+    href: "https://twitter.com/shiomiyan",
+    label: "Twitter",
+    emoji: "🐦",
+    external: true,
   },
-] as const;
+  { href: "/search", label: "Search", emoji: "🔍", external: false },
+];

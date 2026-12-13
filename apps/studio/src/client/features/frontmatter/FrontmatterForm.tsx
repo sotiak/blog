@@ -1,4 +1,4 @@
-import { getCategoryLabel, getTagLabel } from "@blog/content";
+import { getCategoryLabel } from "@blog/content";
 import { useEffect, useRef, useState } from "react";
 import type { SerializedFrontmatter } from "../../../shared/contracts";
 import { Checkbox, Input, Label, TextArea } from "../../components/ui";
@@ -20,7 +20,7 @@ import {
 export type FrontmatterFormProps = {
   frontmatter: SerializedFrontmatter;
   disabled?: boolean;
-  /** Hide categories/tags when they are edited in a dedicated labels section. */
+  /** Hide categories when they are edited in a dedicated labels section. */
   showTaxonomy?: boolean;
   onChange: (frontmatter: SerializedFrontmatter) => void;
 };
@@ -120,16 +120,6 @@ export const FrontmatterForm = ({
             disabled={disabled}
             error={fieldError("categories")}
             onChange={(next) => update("categories", next)}
-          />
-
-          <TaxonomyField
-            label="タグ"
-            values={values.tags}
-            suggestions={taxonomy.tags}
-            labelFor={getTagLabel}
-            disabled={disabled}
-            error={fieldError("tags")}
-            onChange={(next) => update("tags", next)}
           />
         </>
       ) : null}

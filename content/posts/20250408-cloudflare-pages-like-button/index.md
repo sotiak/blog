@@ -5,9 +5,6 @@ draft: false
 description: "Cloudflare Pages Functionsで静的サイトにいいねボタンを追加したメモ。"
 id: external-zenn-a9585ef0364e7a
 categories: [tech]
-tags:
-  - cloudflare
-  - astro
 ---
 
 Cloudflareが分からん過ぎたので、N番煎じですがAstroで作った静的サイトにCloudflare Pages Functionsを使っていいねボタンを作ってみました。

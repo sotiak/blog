@@ -4,9 +4,6 @@ created: 2025-04-16T02:16:06.432Z
 draft: false
 description: ""
 id: 01JRY63N115YK9A6XXV193SSS9
-tags:
-  - npm
-  - rollup
 categories: [tech]
 ---
 

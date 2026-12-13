@@ -8,9 +8,7 @@ type PageExpectation = {
 
 const pages: readonly PageExpectation[] = [
   { path: "/", heading: "Latest posts" },
-  { path: "/about", heading: "About me" },
   { path: "/categories", heading: "Categories" },
-  { path: "/tags", heading: "Tags" },
   { path: "/search", heading: "Search" },
   { path: "/404", heading: "404: Page not found", status: 404 },
 ];
@@ -32,25 +30,22 @@ test.describe("site structure", () => {
     });
   }
 
-  test("header links are reachable with the keyboard", async ({ page }) => {
+  test("footer links are visible and focusable", async ({ page }) => {
     await page.goto("/");
 
-    const links = ["About", "Tags", "Search"];
+    const links = [
+      { name: "Feed", href: "/rss.xml" },
+      { name: "Bluesky", href: "https://bsky.app/profile/736b.moe" },
+      { name: "GitHub", href: "https://github.com/shiomiyan" },
+      { name: "Twitter", href: "https://twitter.com/shiomiyan" },
+      { name: "Search", href: "/search" },
+    ];
 
-    for (const name of links) {
-      const link = page.getByRole("link", { name });
+    for (const { name, href } of links) {
+      const link = page.getByRole("link", { name, exact: true });
       await expect(link).toBeVisible();
-      let reached = false;
-
-      for (let attempt = 0; attempt < 20; attempt += 1) {
-        await page.keyboard.press("Tab");
-        reached = await link.evaluate(
-          (element) => element === document.activeElement,
-        );
-        if (reached) break;
-      }
-
-      expect(reached).toBe(true);
+      await expect(link).toHaveAttribute("href", href);
+      await link.focus();
       await expect(link).toBeFocused();
     }
   });
@@ -90,11 +85,11 @@ test.describe("site structure", () => {
   test("category filter initializes after client-side navigation", async ({
     page,
   }) => {
-    await page.goto("/about");
+    await page.goto("/");
+    await page.locator("#entry-list a").first().click();
+    await expect(page.locator("article")).not.toBeEmpty();
 
-    await page
-      .getByRole("link", { name: "blog.736b.moe", exact: true })
-      .click();
+    await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Latest posts",
@@ -191,11 +186,8 @@ test.describe("site structure", () => {
     expect(body.upvotes).toBeGreaterThan(0);
   });
 
-  test("category and tag pages list entries", async ({ page }) => {
+  test("category pages list entries", async ({ page }) => {
     await page.goto("/categories/tech");
-    await expect(page.locator("#entry-list li").first()).toBeVisible();
-
-    await page.goto("/tags/astro");
     await expect(page.locator("#entry-list li").first()).toBeVisible();
   });
 });

@@ -22,7 +22,6 @@ describe("new post creation", () => {
       draft: true,
       id: "fixed-id",
       categories: ["tech"],
-      tags: [],
     });
 
     const parsed = parsePostSource(result.value.markdown);
@@ -41,7 +40,6 @@ describe("new post creation", () => {
       description: "Description",
       draft: false,
       categories: ["scrap-notes"],
-      tags: ["random"],
     });
 
     expect(result.ok).toBe(true);
@@ -50,7 +48,6 @@ describe("new post creation", () => {
       description: "Description",
       draft: false,
       categories: ["scrap-notes"],
-      tags: ["random"],
     });
   });
 
@@ -73,7 +70,6 @@ draft: true
 description: ""
 id: __ID__
 categories: [scrap-notes]
-tags: []
 ---
 `;
 

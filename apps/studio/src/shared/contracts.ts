@@ -101,20 +101,36 @@ export const taxonomyIdSchema = z.string().superRefine((value, context) => {
   if (!isValidTaxonomyId(value)) {
     context.addIssue({
       code: "custom",
-      message: `Category/tag values must be 1-${MAX_TAXONOMY_ID_LENGTH} URL-safe characters.`,
+      message: `Category values must be 1-${MAX_TAXONOMY_ID_LENGTH} URL-safe characters.`,
     });
   }
 });
 
-export const serializedFrontmatterSchema = z.strictObject({
-  title: z.string().min(1).max(200),
-  description: z.string().max(2000),
-  created: isoDateTimeSchema,
-  draft: z.boolean(),
-  id: z.string().min(1).max(200),
-  categories: z.array(taxonomyIdSchema).min(1),
-  tags: z.array(taxonomyIdSchema).max(50),
-});
+/**
+ * Legacy drafts stored a `tags` field. Strip it before validation so removing
+ * tags from the model does not break existing local drafts.
+ */
+const stripLegacyTags = (value: unknown): unknown => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return value;
+  }
+
+  const record = { ...(value as Record<string, unknown>) };
+  delete record.tags;
+  return record;
+};
+
+export const serializedFrontmatterSchema = z.preprocess(
+  stripLegacyTags,
+  z.strictObject({
+    title: z.string().min(1).max(200),
+    description: z.string().max(2000),
+    created: isoDateTimeSchema,
+    draft: z.boolean(),
+    id: z.string().min(1).max(200),
+    categories: z.array(taxonomyIdSchema).min(1),
+  }),
+);
 
 export type SerializedFrontmatter = z.infer<typeof serializedFrontmatterSchema>;
 
@@ -277,7 +293,6 @@ export const createDraftRequestSchema = z.object({
   slug: postSlugSchema,
   description: z.string().max(2000).default(""),
   categories: z.array(taxonomyIdSchema).min(1).default(["tech"]),
-  tags: z.array(taxonomyIdSchema).max(50).default([]),
   markdown: z.string().default(""),
 });
 
@@ -529,7 +544,7 @@ export type ConfirmIntentResponse = z.infer<typeof confirmIntentResponseSchema>;
 // ---------------------------------------------------------------------------
 
 /**
- * A category/tag value with its display label and usage count.
+ * A category value with its display label and usage count.
  *
  * Studio collects candidates from published posts (GitHub) and local drafts so
  * authors can reuse existing values while still entering new ones freely.
@@ -544,7 +559,6 @@ export type TaxonomySuggestion = z.infer<typeof taxonomySuggestionSchema>;
 
 export const taxonomyResponseSchema = z.object({
   categories: z.array(taxonomySuggestionSchema),
-  tags: z.array(taxonomySuggestionSchema),
   /** Number of published posts included in the suggestion counts. */
   publishedPostCount: z.number().int().nonnegative(),
   /** Number of local drafts included in the suggestion counts. */
@@ -565,7 +579,6 @@ export const publishedPostSummarySchema = z.object({
   description: z.string(),
   created: isoDateTimeSchema.nullable(),
   categories: z.array(z.string()),
-  tags: z.array(z.string()),
   draft: z.boolean(),
   sha: z.string().min(1),
   htmlUrl: z.string().url().nullable(),

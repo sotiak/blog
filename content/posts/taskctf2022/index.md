@@ -4,9 +4,6 @@ created: "2022-12-04T15:11:45+09:00"
 draft: false
 description: ""
 id: 01GKDW6478X302QKXRVGQW2G3G
-tags:
-  - security
-  - random
 categories: [tech]
 ---
 

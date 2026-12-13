@@ -25,7 +25,6 @@ export type NewPostInput = {
   draft?: boolean;
   /** Category IDs. Defaults to the first curated category. */
   categories?: string[];
-  tags?: string[];
 };
 
 /** A new post ready to be written to `content/posts/`. */
@@ -75,7 +74,6 @@ export const createPost = (input: NewPostInput): Result<NewPost> => {
       input.categories && input.categories.length > 0
         ? [...input.categories]
         : [defaultCategory],
-    tags: input.tags ? [...input.tags] : [],
   };
 
   return {

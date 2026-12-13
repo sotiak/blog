@@ -44,7 +44,6 @@ export const registerDraftRoutes = (app: AppType) => {
         id,
         description: input.description,
         categories: input.categories,
-        tags: input.tags,
       });
 
       if (!created.ok) {

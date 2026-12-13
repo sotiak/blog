@@ -112,7 +112,7 @@ describe("draft API", () => {
     const frontmatter = {
       ...draft.frontmatter,
       title: "Updated title",
-      tags: ["random"],
+      description: "Updated description",
     };
     const response = await apiRequest(app, "PUT", `/api/drafts/${draft.id}`, {
       body: { expectedRevision: 0, frontmatter },
@@ -124,7 +124,9 @@ describe("draft API", () => {
       draft: { frontmatter: Record<string, unknown> };
     }>(fetched);
     expect(fetchedBody.draft.frontmatter["title"]).toBe("Updated title");
-    expect(fetchedBody.draft.frontmatter["tags"]).toEqual(["random"]);
+    expect(fetchedBody.draft.frontmatter["description"]).toBe(
+      "Updated description",
+    );
   });
 
   it("does not write to GitHub for content API operations", async () => {

@@ -5,8 +5,6 @@ draft: false
 description: "Cargo Alternate Registryで自作ツールを配布しやすくするメモ。"
 id: external-qiita-1706810
 categories: [tech]
-tags:
-  - random
 ---
 
 CargoないしRustのパッケージレジストリといえばcrates.io。

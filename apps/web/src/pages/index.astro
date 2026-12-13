@@ -1,15 +1,15 @@
 ---
 import EntryList from "@components/EntryList.astro";
-import CategoryFilter from "@components/taxonomy/CategoryFilter.astro";
+import CategoryFilter from "@components/categories/CategoryFilter.astro";
 import { SITE } from "@constants";
 import Layout from "@layouts/Layout.astro";
 import { getPublishedPosts } from "@lib/posts";
-import { getTaxonomySummaries } from "@lib/taxonomy";
+import { getCategorySummaries } from "@lib/categories";
 
 export const prerender = true;
 
 const posts = await getPublishedPosts();
-const categories = await getTaxonomySummaries("category");
+const categories = await getCategorySummaries();
 ---
 
 <Layout title={SITE.TITLE} description={SITE.DESCRIPTION}>

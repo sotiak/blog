@@ -1,4 +1,4 @@
-import { getCategoryLabel, getTagLabel } from "@blog/content";
+import { getCategoryLabel } from "@blog/content";
 import { CircleDot, Clock, GitCommitHorizontal, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -14,8 +14,6 @@ import { FrontmatterForm } from "../frontmatter/FrontmatterForm";
 import { ProductionPreviewCard } from "../preview/ProductionPreviewCard";
 import { formatRecordVisibility } from "../publishing/publication-view";
 import { CategoryField } from "../taxonomy/CategoryField";
-import { TagsField } from "../taxonomy/TagsField";
-import { taxonomyColor } from "../taxonomy/TaxonomyLabel";
 import { useTaxonomy } from "../taxonomy/use-taxonomy";
 import styles from "./PropertyZone.module.css";
 
@@ -67,7 +65,6 @@ export const PropertyZone = ({
 }: PropertyZoneProps) => {
   const taxonomy = useTaxonomy();
   const [categoryError, setCategoryError] = useState<string | null>(null);
-  const [tagError, setTagError] = useState<string | null>(null);
   const values = formValuesFromFrontmatter(frontmatter);
 
   const updateCategory = (value: string) => {
@@ -83,23 +80,7 @@ export const PropertyZone = ({
         validation.errors.categories ?? "カテゴリを選択してください。",
       );
   };
-  const updateTags = (next: string[]) => {
-    const validation = validateFrontmatterForm({ ...values, tags: next });
-    if (validation.ok) {
-      setTagError(null);
-      onChange(validation.frontmatter);
-    } else setTagError(validation.errors.tags ?? "タグを確認してください。");
-  };
   const category = frontmatter.categories[0];
-  const tagsField = (
-    <TagsField
-      values={frontmatter.tags}
-      suggestions={taxonomy.tags}
-      labelFor={getTagLabel}
-      onChange={updateTags}
-      error={tagError}
-    />
-  );
 
   return (
     <div className={styles.zone}>
@@ -143,26 +124,6 @@ export const PropertyZone = ({
             {categoryError}
           </span>
         ) : null}
-      </section>
-
-      <section className={styles.section} aria-label="Tags">
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.heading}>Tags</h2>
-          {frontmatter.tags.length > 0 ? tagsField : null}
-        </div>
-        <div className={styles.tagList}>
-          {frontmatter.tags.length === 0 ? tagsField : null}
-          {frontmatter.tags.map((tag) => (
-            <span key={tag} className={styles.tag}>
-              <span
-                className={styles.dot}
-                style={{ backgroundColor: taxonomyColor(tag) }}
-                aria-hidden="true"
-              />
-              <span className={styles.labelText}>{getTagLabel(tag)}</span>
-            </span>
-          ))}
-        </div>
       </section>
 
       <section className={styles.section} aria-label="メタデータ">
