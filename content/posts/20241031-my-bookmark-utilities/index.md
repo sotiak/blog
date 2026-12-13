@@ -4,7 +4,7 @@ created: "2024-10-31T00:00:00+09:00"
 draft: false
 description: ""
 id: 01JBFXYD0060S8W3R3417SNKTA
-categories: [tech]
+category: tech
 ---
 
 ウェブリソースのブックマークは[こんな感じのbookmarklet](https://gist.github.com/kepano/90c05f162c37cf730abb8ff027987ca3)を用意してブラウザからトリガしてObsidianに保存、というスタイルを取っていた。

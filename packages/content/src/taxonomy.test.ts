@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CATEGORY_LABELS,
+  countCategories,
   getCategoryDefinitions,
   getCategoryLabel,
   isValidTaxonomyId,
@@ -57,5 +58,22 @@ describe("taxonomy", () => {
       { id: "tech", label: "Tech" },
     ]);
     expect(getCategoryDefinitions()).toEqual([]);
+  });
+});
+
+describe("category counts", () => {
+  it("counts one category per post", () => {
+    const counts = countCategories(["tech", "journal", "tech", "tech"]);
+
+    expect(counts.get("tech")).toBe(3);
+    expect(counts.get("journal")).toBe(1);
+    expect(counts.size).toBe(2);
+  });
+
+  it("ignores invalid identifiers", () => {
+    expect(countCategories(["tech", "invalid value"])).toEqual(
+      new Map([["tech", 1]]),
+    );
+    expect(countCategories([])).toEqual(new Map());
   });
 });

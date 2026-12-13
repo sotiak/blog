@@ -32,4 +32,4 @@
 - `Head.astro` declares `<meta name="color-scheme" content="light dark">` so the browser picks the canvas before CSS loads.
 - Inline code uses the same inverse tokens, so it becomes a light block in dark mode and its link-hover inversion flips back automatically.
 - The Pagefind variables in `search.astro` and the `Upvote.astro` Shadow DOM read the semantic tokens; keep them token-based when adding elements.
-- In Forced Colors Mode, code, panels, and callouts get explicit `CanvasText` borders so boundaries remain visible when author colors are removed.
+- In Forced Colors Mode, code and panels get explicit `CanvasText` borders so boundaries remain visible when author colors are removed.

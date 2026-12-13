@@ -64,12 +64,6 @@ export type GitHubPullRequestResult = {
   isDraft: boolean;
 };
 
-export type GitHubUpdatePullRequestInput = {
-  number: number;
-  title?: string;
-  body?: string;
-};
-
 export type GitHubPullRequestState = {
   number: number;
   url: string;
@@ -153,10 +147,6 @@ export interface GitHubClient {
 
   createPullRequest(
     input: GitHubPullRequestInput,
-  ): Promise<GitHubPullRequestResult>;
-
-  updatePullRequest(
-    input: GitHubUpdatePullRequestInput,
   ): Promise<GitHubPullRequestResult>;
 
   markPullRequestReadyForReview(

@@ -4,7 +4,7 @@ created: 2025-02-01T14:05:02.515Z
 draft: false
 description: ""
 id: 01JK0X8J5K9NXZW584CDAA5XQ3
-categories: [tech]
+category: tech
 ---
 
 ブラウザ機能だとかの検証のために、サクッとウェブアプリを作りたいときにDenoとHonoの組み合わせが便利でした。次のような感じでサクッとアプリを書けます。

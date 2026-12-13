@@ -22,8 +22,7 @@ Paragraph with **bold**, *italic*, [a link](https://example.com) and \`inline co
 const value = "<div>inside a fence</div>";
 \`\`\`
 
-> [!NOTE]
-> Callout body.
+> quoted prose the editor can represent.
 `;
 
     const analysis = analyzeMarkdown(markdown);
@@ -140,10 +139,8 @@ describe("compareMarkdownAst", () => {
     ).toBe(false);
   });
 
-  it("detects lost callout markers as content differences", () => {
-    const withCallout = "> [!NOTE]\n> Body";
-    const withoutMarker = "> Body";
-    expect(compareMarkdownAst(withCallout, withoutMarker).equal).toBe(false);
+  it("detects lost blockquote structure as content differences", () => {
+    expect(compareMarkdownAst("> 引用文", "引用文").equal).toBe(false);
   });
 
   it("reports difference paths for diagnostics", () => {

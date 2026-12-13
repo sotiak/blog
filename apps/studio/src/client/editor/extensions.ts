@@ -7,7 +7,6 @@ import { TableKit } from "@tiptap/extension-table";
 import { Markdown, MarkdownManager } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { common, createLowlight } from "lowlight";
-import { Callout } from "./callout";
 import { LooseBulletList, LooseOrderedList } from "./list-extensions";
 
 /**
@@ -57,7 +56,6 @@ export const buildEditorExtensions = (
   TaskItem.configure({ nested: true }),
   TableKit.configure({ table: { resizable: false } }),
   Image.configure({ inline: false, allowBase64: false }),
-  Callout,
   Placeholder.configure({
     placeholder: options.placeholder ?? DEFAULT_EDITOR_PLACEHOLDER,
   }),

@@ -111,36 +111,6 @@ export const SLASH_COMMANDS: readonly SlashCommandItem[] = [
       }),
   },
   {
-    id: "calloutNote",
-    label: "Callout (Note)",
-    description: "補足情報の注記",
-    keywords: ["callout", "note", "注記"],
-    run: ({ editor, range }) =>
-      replaceWith(editor, range, () => {
-        editor.chain().focus().insertCallout("note").run();
-      }),
-  },
-  {
-    id: "calloutWarning",
-    label: "Callout (Warning)",
-    description: "警告の注記",
-    keywords: ["callout", "warning", "警告"],
-    run: ({ editor, range }) =>
-      replaceWith(editor, range, () => {
-        editor.chain().focus().insertCallout("warning").run();
-      }),
-  },
-  {
-    id: "calloutCaution",
-    label: "Callout (Caution)",
-    description: "注意喚起の注記",
-    keywords: ["callout", "caution", "注意"],
-    run: ({ editor, range }) =>
-      replaceWith(editor, range, () => {
-        editor.chain().focus().insertCallout("caution").run();
-      }),
-  },
-  {
     id: "image",
     label: "画像をアップロード",
     description: "端末から画像を選択",

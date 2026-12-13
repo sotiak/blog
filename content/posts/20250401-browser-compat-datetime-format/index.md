@@ -4,7 +4,7 @@ created: 2025-04-01T02:44:01.686Z
 draft: false
 description: ""
 id: 01JQQKR00P3C9WXBWSZABXKKVN
-categories: [tech]
+category: tech
 ---
 
 日々HTTPメッセージと格闘していると、まじでどうでも良さそうなことを調べたくなります。その備忘録です。

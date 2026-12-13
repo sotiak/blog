@@ -4,7 +4,7 @@ created: "2024-09-27T00:00:00+09:00"
 draft: false
 description: ""
 id: 01J8RCDZ00264V21QGG4B6AYFB
-categories: [journal]
+category: journal
 ---
 
 引っ越しにあたり、自宅回線を引いて周辺端末を調達した話を書きます。

@@ -20,7 +20,7 @@ type Post = {
   dirName: string;
   draft: boolean;
   id: string;
-  categories: string[];
+  category: string;
 };
 
 const posts: Post[] = readdirSync(postsRoot, { withFileTypes: true })
@@ -36,14 +36,14 @@ const posts: Post[] = readdirSync(postsRoot, { withFileTypes: true })
       throw new Error(`${entry.name}: ${parsed.error}`);
     }
 
-    const { draft, id, categories } = parsed.value.frontmatter;
-    return { dirName: entry.name, draft, id, categories };
+    const { draft, id, category } = parsed.value.frontmatter;
+    return { dirName: entry.name, draft, id, category };
   });
 
 const published = posts.filter((post) => !post.draft);
 const drafts = posts.filter((post) => post.draft);
 
-const categories = [...new Set(published.flatMap((post) => post.categories))];
+const categories = [...new Set(published.map((post) => post.category))];
 
 for (const post of published) {
   test(`renders published post ${post.dirName}`, async ({ page }) => {

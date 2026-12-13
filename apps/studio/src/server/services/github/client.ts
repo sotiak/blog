@@ -1,23 +1,27 @@
 /**
- * GitHub App client for the Studio Worker.
+ * GitHub App client for the Studio Worker, implemented over Octokit.
  *
- * The Worker never stores a long-lived token: it signs a short-lived App JWT
- * with `jose` (RS256), exchanges it for an installation access token, and
- * caches that token in memory until shortly before it expires. Every request
- * goes through the injected `fetchImpl`, which keeps the whole client testable
- * with a fake `fetch` and avoids the GitHub SDK (and its Node-only baggage) in
- * the Worker bundle.
+ * `@octokit/auth-app`, `@octokit/rest` and `@octokit/graphql` own the GitHub
+ * protocol (App authentication, installation-token caching, REST/GraphQL
+ * transport, media types, pagination). This adapter keeps only the policy that
+ * must not move: the writable-path allowlist, GitHub error coding, idempotent
+ * mark-ready/auto-merge handling and secret redaction. See
+ * `docs/adr/0001-github-app-client-octokit.md`.
  *
  * Security invariants:
- * - The App private key and installation token never leave the Worker and are
- *   redacted from every error message this module builds.
- * - Mutating calls are commit/PR oriented; the client never exposes a generic
- *   "write this file" escape hatch.
- * - Commits require `expectedHeadOid` and auto-merge requires a matching head
- *   SHA, so a stale approval cannot silently land on a newer branch head.
+ * - The App private key and any token/JWT are redacted from error messages and
+ *   Octokit request logging (which prints the Authorization header at debug
+ *   level) is disabled.
+ * - There is no generic "write file" method: only published-post paths pass
+ *   `isPostContentPath`, and commits are the only write path.
+ * - Commits require `expectedHeadOid` and auto-merge a matching head SHA, so a
+ *   stale approval cannot silently land on a newer branch head.
  */
 
-import { SignJWT, importPKCS8 } from "jose";
+import { isPostContentPath } from "@blog/content/paths";
+import { createAppAuth } from "@octokit/auth-app";
+import { GraphqlResponseError } from "@octokit/graphql";
+import { Octokit } from "@octokit/rest";
 
 import { toBase64 } from "../../lib/hash";
 import {
@@ -31,215 +35,75 @@ import {
   type GitHubPullRequestInput,
   type GitHubPullRequestResult,
   type GitHubPullRequestState,
-  type GitHubRepository,
   type GitHubRepositoryFile,
-  type GitHubUpdatePullRequestInput,
 } from "./types";
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-const GITHUB_API_BASE = "https://api.github.com";
-const GITHUB_GRAPHQL_URL = `${GITHUB_API_BASE}/graphql`;
 const GITHUB_API_VERSION = "2022-11-28";
-const GITHUB_JSON_ACCEPT = "application/vnd.github+json";
-const GITHUB_RAW_ACCEPT = "application/vnd.github.raw";
 const GITHUB_USER_AGENT = "blog-studio-worker";
-
-/** GitHub rejects App JWTs valid for more than 10 minutes. */
-const APP_JWT_LIFETIME_SECONDS = 9 * 60;
-/** Backdate `iat` to tolerate small clock skew between Worker and GitHub. */
-const APP_JWT_BACKDATE_SECONDS = 60;
-/** Refresh the cached installation token five minutes before it expires. */
-const INSTALLATION_TOKEN_REFRESH_SKEW_MS = 5 * 60 * 1000;
-
 const CHECK_RUNS_PAGE_SIZE = 100;
+/** Bound on check-run pagination: five pages is far beyond a real pipeline. */
 const CHECK_RUNS_MAX_PAGES = 5;
 
 const CREATE_COMMIT_ON_BRANCH_MUTATION = `mutation CreateCommitOnBranch($input: CreateCommitOnBranchInput!) {
-  createCommitOnBranch(input: $input) {
-    commit {
-      oid
-      url
-    }
-  }
+  createCommitOnBranch(input: $input) { commit { oid url } }
 }`;
-
 const MARK_READY_FOR_REVIEW_MUTATION = `mutation MarkPullRequestReadyForReview($pullRequestId: ID!) {
-  markPullRequestReadyForReview(input: { pullRequestId: $pullRequestId }) {
-    pullRequest {
-      number
-      url
-      isDraft
-      headRefOid
-      state
-    }
-  }
+  markPullRequestReadyForReview(input: { pullRequestId: $pullRequestId }) { pullRequest { number } }
 }`;
-
 const ENABLE_AUTO_MERGE_MUTATION = `mutation EnablePullRequestAutoMerge($pullRequestId: ID!, $mergeMethod: PullRequestMergeMethod!, $expectedHeadOid: GitObjectID) {
-  enablePullRequestAutoMerge(
-    input: {
-      pullRequestId: $pullRequestId
-      mergeMethod: $mergeMethod
-      expectedHeadOid: $expectedHeadOid
-    }
-  ) {
-    pullRequest {
-      number
-    }
-  }
+  enablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId, mergeMethod: $mergeMethod, expectedHeadOid: $expectedHeadOid }) { pullRequest { number } }
 }`;
-
 const DISABLE_AUTO_MERGE_MUTATION = `mutation DisablePullRequestAutoMerge($pullRequestId: ID!) {
-  disablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId }) {
-    pullRequest {
-      number
-    }
-  }
+  disablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId }) { pullRequest { number } }
 }`;
-
-const CHECK_RUN_STATUSES = [
-  "queued",
-  "in_progress",
-  "completed",
-  "waiting",
-  "requested",
-  "pending",
-] as const;
-
-const CHECK_RUN_CONCLUSIONS = [
-  "success",
-  "failure",
-  "neutral",
-  "cancelled",
-  "skipped",
-  "timed_out",
-  "action_required",
-] as const;
-
-const DIRECTORY_ENTRY_TYPES = ["file", "dir", "symlink", "submodule"] as const;
 
 const ALREADY_READY_PATTERN = /already (?:ready|marked)|not a draft/;
 const ALREADY_DISABLED_PATTERN = /already disabled|not enabled|no auto-merge/;
 
-// ---------------------------------------------------------------------------
-// Value narrowing helpers (external JSON is `unknown` until proven otherwise)
-// ---------------------------------------------------------------------------
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const asRecord = (value: unknown): Record<string, unknown> | null =>
-  isRecord(value) ? value : null;
-
-const readString = (
-  record: Record<string, unknown>,
-  key: string,
-): string | null => {
-  const value = record[key];
-  return typeof value === "string" ? value : null;
+const STATUS_CODES: Readonly<Record<number, string>> = {
+  400: "bad_request",
+  401: "unauthorized",
+  403: "forbidden",
+  404: "not_found",
+  409: "conflict",
+  422: "validation_failed",
+  429: "rate_limited",
 };
 
-const readNumber = (
-  record: Record<string, unknown>,
-  key: string,
-): number | null => {
-  const value = record[key];
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-};
-
-const readArray = (value: unknown): unknown[] =>
-  Array.isArray(value) ? value : [];
-
-const isOneOf = <Value extends string>(
-  value: string | null,
-  allowed: readonly Value[],
-): value is Value =>
-  value !== null && allowed.some((candidate) => candidate === value);
-
-// ---------------------------------------------------------------------------
-// Secret redaction
-// ---------------------------------------------------------------------------
+const noop = () => undefined;
+/** Request logging would print the Authorization header at debug level. */
+const SILENT_LOG = { debug: noop, info: noop, warn: noop, error: noop };
 
 const JWT_PATTERN = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
 const PRIVATE_KEY_PATTERN =
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g;
+/** Installation (`ghs_`), user, OAuth, refresh and fine-grained GitHub tokens. */
+const GITHUB_TOKEN_PATTERN =
+  /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g;
 
-/**
- * Removes credential material from arbitrary text before it can reach a log or
- * an API error response. Both the exact secret values and generic JWT/PEM
- * shapes are redacted so a chatty upstream response cannot echo a token.
- */
+/** Strips known secrets and generic credential shapes from arbitrary text. */
 const redactSecrets = (text: string, secrets: readonly string[]): string => {
   let redacted = text;
   for (const secret of secrets) {
     if (secret.length < 8) continue;
     redacted = redacted.split(secret).join("[redacted]");
   }
-
   return redacted
     .replace(PRIVATE_KEY_PATTERN, "[redacted-private-key]")
-    .replace(JWT_PATTERN, "[redacted-jwt]");
+    .replace(JWT_PATTERN, "[redacted-jwt]")
+    .replace(GITHUB_TOKEN_PATTERN, "[redacted-token]");
 };
-
-// ---------------------------------------------------------------------------
-// Shared mapping helpers
-// ---------------------------------------------------------------------------
 
 const unexpectedResponse = (context: string): GitHubError =>
   new GitHubError(`Unexpected response from GitHub while ${context}.`, {
     status: 502,
     code: "github_error",
-    retryable: false,
   });
-
-const codeForStatus = (status: number): string => {
-  switch (status) {
-    case 400:
-      return "bad_request";
-    case 401:
-      return "unauthorized";
-    case 403:
-      return "forbidden";
-    case 404:
-      return "not_found";
-    case 409:
-      return "conflict";
-    case 422:
-      return "validation_failed";
-    case 429:
-      return "rate_limited";
-    default:
-      return "github_error";
-  }
-};
-
-const isRetryableStatus = (status: number): boolean =>
-  status === 429 || status === 408 || status >= 500;
-
-const hasAutoMerge = (value: unknown): boolean =>
-  asRecord(value) !== null || value === true;
-
-/** Encodes a slash-separated repository path, one segment at a time. */
-const encodeRepositoryPath = (path: string): string =>
-  path
-    .split("/")
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
-
-/** Encodes a git ref (branch name) without encoding its slashes. */
-const encodeRef = (ref: string): string => encodeRepositoryPath(ref);
-
-const repositoryPath = (repository: GitHubRepository, suffix: string): string =>
-  `/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.name)}${suffix}`;
 
 const invalidPathError = (path: string): GitHubError =>
   new GitHubError(`Rejected repository path "${path}".`, {
     status: 400,
     code: "invalid_path",
-    retryable: false,
   });
 
 /**
@@ -260,8 +124,11 @@ const isSafeRepositoryPath = (path: string): boolean =>
       (segment) => segment.length > 0 && segment !== "." && segment !== "..",
     );
 
-const assertRepositoryPath = (path: string): void => {
-  if (!isSafeRepositoryPath(path)) throw invalidPathError(path);
+/** A commit may only contain published-post files; nothing else is writable. */
+const assertWritablePath = (path: string): void => {
+  if (!isSafeRepositoryPath(path) || !isPostContentPath(path)) {
+    throw invalidPathError(path);
+  }
 };
 
 const normalizeContentsPath = (path: string, allowRoot: boolean): string => {
@@ -270,116 +137,165 @@ const normalizeContentsPath = (path: string, allowRoot: boolean): string => {
     if (allowRoot) return "";
     throw invalidPathError(path);
   }
-
-  assertRepositoryPath(trimmed);
+  if (!isSafeRepositoryPath(trimmed)) throw invalidPathError(path);
   return trimmed;
 };
 
-const mapCheckRun = (value: unknown): GitHubCheckRun => {
-  const record = asRecord(value);
-  if (!record) throw unexpectedResponse("fetching check runs");
-
-  const app = asRecord(record.app);
-  const status = readString(record, "status");
-  const conclusion = readString(record, "conclusion");
-
-  return {
-    name: readString(record, "name") ?? "unknown",
-    status: isOneOf(status, CHECK_RUN_STATUSES) ? status : "pending",
-    conclusion: isOneOf(conclusion, CHECK_RUN_CONCLUSIONS) ? conclusion : null,
-    detailsUrl: readString(record, "details_url"),
-    externalId: readString(record, "external_id"),
-    appSlug: app ? readString(app, "slug") : null,
-  };
+/** Raw contents are text (decoded) or binary (`ArrayBuffer`); re-encode both. */
+const toBytes = (value: unknown): Uint8Array | null => {
+  if (typeof value === "string") return new TextEncoder().encode(value);
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (ArrayBuffer.isView(value)) {
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  }
+  return null;
 };
 
-const mapDirectoryEntry = (value: unknown): GitHubDirectoryEntry => {
-  const record = asRecord(value);
-  const path = record ? readString(record, "path") : null;
-  if (!record || !path)
-    throw unexpectedResponse("listing a repository directory");
-
-  const rawType = readString(record, "type");
-  const type: GitHubDirectoryEntry["type"] = isOneOf(
-    rawType,
-    DIRECTORY_ENTRY_TYPES,
-  )
-    ? rawType
-    : rawType === "commit"
-      ? "submodule"
-      : "file";
-
-  return {
-    name: readString(record, "name") ?? path.split("/").at(-1) ?? path,
-    path,
-    type,
-    sha: readString(record, "sha") ?? "",
-  };
+type OctokitHttpError = Error & {
+  status: number;
+  response?: { data?: unknown; headers?: Record<string, string> };
+  request?: unknown;
 };
+
+/** Octokit raises `RequestError` (status + request) for GitHub failures. */
+const isOctokitHttpError = (error: unknown): error is OctokitHttpError =>
+  error instanceof Error &&
+  typeof (error as { status?: unknown }).status === "number" &&
+  "request" in error;
+
+const isRetryableStatus = (status: number): boolean =>
+  status === 429 || status === 408 || status >= 500;
+
+const readMessage = (value: unknown): string =>
+  typeof value === "object" && value !== null && "message" in value
+    ? String((value as { message: unknown }).message)
+    : "";
+
+/**
+ * HTTP-status policy for REST failures. Rate limiting is detected from the
+ * status, the `x-ratelimit-remaining` header and the upstream message.
+ */
+const toHttpError = (error: OctokitHttpError, context: string): GitHubError => {
+  const status = error.status;
+  const githubMessage = readMessage(error.response?.data);
+  const rateLimited =
+    status === 429 ||
+    (status === 403 &&
+      (error.response?.headers?.["x-ratelimit-remaining"] === "0" ||
+        /rate limit/i.test(githubMessage)));
+  const detail = redactSecrets(githubMessage, []);
+
+  return new GitHubError(
+    `GitHub request failed while ${context} (status ${status})${
+      detail ? `: ${detail}` : ""
+    }`,
+    {
+      status,
+      code: rateLimited
+        ? "rate_limited"
+        : (STATUS_CODES[status] ?? "github_error"),
+      retryable: isRetryableStatus(status),
+    },
+  );
+};
+
+/** A fetch-level failure has no HTTP response, only a cause. */
+const toNetworkError = (error: OctokitHttpError): GitHubError => {
+  const detail =
+    error.cause instanceof Error ? error.cause.message : error.message;
+  return new GitHubError(
+    detail ? `Could not reach GitHub: ${detail}` : "Could not reach GitHub.",
+    { status: 502, code: "network_error", retryable: true },
+  );
+};
+
+/**
+ * GraphQL policy: GitHub reports domain failures as a 200 response with an
+ * `errors` array whose message text is the only signal for the
+ * `head_mismatch` / `already_exists` / `not_found` / `auto_merge_not_allowed` /
+ * `rate_limited` codes, so this mapping is intentionally message-based.
+ */
+const toGraphQLError = (errors: readonly unknown[]): GitHubError => {
+  const details =
+    errors
+      .map(readMessage)
+      .filter((message) => message.length > 0)
+      .join("; ") || "unknown GraphQL error";
+  const message = redactSecrets(`GitHub GraphQL error: ${details}`, []);
+  const lower = details.toLowerCase();
+
+  if (
+    /(expected ?head|expectedheadoid|headsha|head sha)/.test(lower) &&
+    /match|mismatch|outdated|stale|changed/.test(lower)
+  ) {
+    return new GitHubError(message, { status: 409, code: "head_mismatch" });
+  }
+  if (/already exists|already_exists|already enabled/.test(lower)) {
+    return new GitHubError(message, { status: 409, code: "already_exists" });
+  }
+  if (/not found|could not resolve/.test(lower)) {
+    return new GitHubError(message, { status: 404, code: "not_found" });
+  }
+  if (/auto[- ]merge|not mergeable|not allowed/.test(lower)) {
+    return new GitHubError(message, {
+      status: 422,
+      code: "auto_merge_not_allowed",
+    });
+  }
+  if (/rate limit/.test(lower)) {
+    return new GitHubError(message, {
+      status: 429,
+      code: "rate_limited",
+      retryable: true,
+    });
+  }
+  return new GitHubError(message, { status: 422, code: "github_error" });
+};
+
+type Rest = Octokit["rest"];
+type PullRequestData = Awaited<ReturnType<Rest["pulls"]["get"]>>["data"];
+type CheckRunData = Awaited<
+  ReturnType<Rest["checks"]["listForRef"]>
+>["data"]["check_runs"][number];
+type ContentData = Awaited<ReturnType<Rest["repos"]["getContent"]>>["data"];
+type DirectoryEntryData = Extract<ContentData, unknown[]>[number];
+
+const mapCheckRun = (run: CheckRunData): GitHubCheckRun => ({
+  name: run.name,
+  status: run.status,
+  conclusion: run.conclusion,
+  detailsUrl: run.details_url,
+  externalId: run.external_id,
+  appSlug: run.app?.slug ?? null,
+});
+
+const mapDirectoryEntry = (
+  entry: DirectoryEntryData,
+): GitHubDirectoryEntry => ({
+  name: entry.name,
+  path: entry.path,
+  type: entry.type,
+  sha: entry.sha,
+});
 
 const mapPullRequestState = (
-  value: unknown,
+  pull: PullRequestData,
   fallbackNumber: number,
 ): GitHubPullRequestState => {
-  const record = asRecord(value);
-  if (!record) {
+  const headSha = pull.head.sha;
+  if (!headSha || !pull.html_url) {
     throw unexpectedResponse(`fetching pull request #${fallbackNumber}`);
   }
-
-  const url = readString(record, "html_url");
-  const state = readString(record, "state");
-  const head = asRecord(record.head);
-  const headSha = head ? readString(head, "sha") : null;
-  if (!url || !headSha || (state !== "open" && state !== "closed")) {
-    throw unexpectedResponse(`fetching pull request #${fallbackNumber}`);
-  }
-
-  const mergeCommitSha = readString(record, "merge_commit_sha");
   return {
-    number: readNumber(record, "number") ?? fallbackNumber,
-    url,
-    state,
-    isDraft: record.draft === true,
-    merged: record.merged === true,
-    mergeCommitSha:
-      mergeCommitSha && mergeCommitSha.length > 0 ? mergeCommitSha : null,
+    number: pull.number,
+    url: pull.html_url,
+    state: pull.state === "closed" ? "closed" : "open",
+    isDraft: pull.draft === true,
+    merged: pull.merged === true,
+    mergeCommitSha: pull.merge_commit_sha || null,
     headSha,
-    autoMergeEnabled: hasAutoMerge(record.auto_merge),
+    autoMergeEnabled: Boolean(pull.auto_merge),
   };
-};
-
-const mapPullRequestResult = (
-  value: unknown,
-  fallbackDraft: boolean,
-  context: string,
-): GitHubPullRequestResult => {
-  const record = asRecord(value);
-  if (!record) throw unexpectedResponse(context);
-
-  const number = readNumber(record, "number");
-  const url = readString(record, "html_url");
-  const head = asRecord(record.head);
-  const headSha = head ? readString(head, "sha") : null;
-  if (number === null || !url || !headSha) throw unexpectedResponse(context);
-
-  return {
-    number,
-    url,
-    headSha,
-    isDraft: typeof record.draft === "boolean" ? record.draft : fallbackDraft,
-  };
-};
-
-// ---------------------------------------------------------------------------
-// Client
-// ---------------------------------------------------------------------------
-
-type RestRequestOptions = {
-  method: "GET" | "POST" | "PATCH";
-  /** API path below `https://api.github.com` (for example `/repos/...`). */
-  path: string;
-  body?: unknown;
-  accept?: string;
 };
 
 /** Creates a GitHub client bound to one App installation and repository. */
@@ -388,360 +304,155 @@ export const createGitHubClient = (
   fetchImpl: typeof fetch = globalThis.fetch,
 ): GitHubClient => {
   const repository = credentials.repository;
-  const repositoryNameWithOwner = `${repository.owner}/${repository.name}`;
+  const repositoryTarget = {
+    owner: repository.owner,
+    repo: repository.name,
+  } as const;
 
-  // Credentials that must never appear in an error message. Dynamic secrets
-  // (App JWTs and installation tokens) are registered as they are minted.
-  const baseSecrets: readonly string[] = [credentials.privateKeyPem];
-  const dynamicSecrets: string[] = [];
-  const registerSecret = (value: string): void => {
-    if (value.length < 8) return;
-    dynamicSecrets.push(value);
-    while (dynamicSecrets.length > 8) dynamicSecrets.shift();
-  };
   const sanitize = (text: string): string =>
-    redactSecrets(text, [...baseSecrets, ...dynamicSecrets]);
+    redactSecrets(text, [credentials.privateKeyPem]);
 
-  // -- Errors --------------------------------------------------------------
-
-  const networkError = (cause: unknown): GitHubError => {
-    const detail = cause instanceof Error ? sanitize(cause.message) : "";
+  const toGitHubError = (error: unknown, context: string): GitHubError => {
+    if (error instanceof GitHubError) return error;
+    if (error instanceof GraphqlResponseError) {
+      return toGraphQLError(error.errors ?? []);
+    }
+    if (isOctokitHttpError(error)) {
+      return error.response === undefined
+        ? toNetworkError(error)
+        : toHttpError(error, context);
+    }
+    const detail = error instanceof Error ? sanitize(error.message) : "";
     return new GitHubError(
-      detail ? `Could not reach GitHub: ${detail}` : "Could not reach GitHub.",
-      { code: "network_error", retryable: true },
+      detail
+        ? `Unexpected error while ${context}: ${detail}`
+        : `Unexpected response from GitHub while ${context}.`,
+      { status: 502, code: "github_error" },
     );
   };
 
-  const readJson = async (response: Response): Promise<unknown> => {
-    try {
-      return await response.json();
-    } catch {
-      return null;
-    }
-  };
-
-  const toHttpError = async (
-    response: Response,
+  const call = async <Value>(
     context: string,
-  ): Promise<GitHubError> => {
-    const status = response.status;
-    const body = await readJson(response);
-    const record = asRecord(body);
-    const githubMessage = record
-      ? redactSecrets(readString(record, "message") ?? "", dynamicSecrets)
-      : "";
-    const rateLimited =
-      status === 429 ||
-      (status === 403 &&
-        (response.headers.get("x-ratelimit-remaining") === "0" ||
-          /rate limit/i.test(githubMessage)));
-
-    const code = rateLimited ? "rate_limited" : codeForStatus(status);
-    const message = sanitize(
-      `GitHub request failed while ${context} (status ${status})${
-        githubMessage ? `: ${githubMessage}` : ""
-      }`,
-    );
-
-    return new GitHubError(message, {
-      status,
-      code,
-      retryable: isRetryableStatus(status),
-    });
-  };
-
-  const toGraphQLError = (errors: readonly unknown[]): GitHubError => {
-    const messages = errors
-      .map((error) => {
-        const record = asRecord(error);
-        return record ? readString(record, "message") : null;
-      })
-      .filter(
-        (message): message is string => message !== null && message.length > 0,
-      );
-
-    const details = messages.join("; ") || "unknown GraphQL error";
-    const lower = details.toLowerCase();
-
-    let status = 422;
-    let code = "github_error";
-    let retryable = false;
-
-    if (
-      /(expected ?head|expectedheadoid|headsha|head sha)/.test(lower) &&
-      /match|mismatch|outdated|stale|changed/.test(lower)
-    ) {
-      status = 409;
-      code = "head_mismatch";
-    } else if (/already exists|already_exists|already enabled/.test(lower)) {
-      status = 409;
-      code = "already_exists";
-    } else if (/not found|could not resolve/.test(lower)) {
-      status = 404;
-      code = "not_found";
-    } else if (/auto[- ]merge|not mergeable|not allowed/.test(lower)) {
-      status = 422;
-      code = "auto_merge_not_allowed";
-    } else if (/rate limit/.test(lower)) {
-      status = 429;
-      code = "rate_limited";
-      retryable = true;
+    operation: () => Promise<Value>,
+  ): Promise<Value> => {
+    try {
+      return await operation();
+    } catch (error) {
+      throw toGitHubError(error, context);
     }
-
-    return new GitHubError(sanitize(`GitHub GraphQL error: ${details}`), {
-      status,
-      code,
-      retryable,
-    });
   };
 
-  // -- GitHub App authentication -------------------------------------------
+  // Lazily constructed so bad App credentials surface as a `GitHubError` on the
+  // first call instead of escaping `createGitHubClient` synchronously.
+  let octokit: Octokit | null = null;
+  let initializationError: GitHubError | null = null;
 
-  let privateKeyPromise: Promise<CryptoKey> | null = null;
-
-  const loadPrivateKey = (): Promise<CryptoKey> => {
-    if (!privateKeyPromise) {
-      privateKeyPromise = importPKCS8(credentials.privateKeyPem, "RS256").catch(
-        (error: unknown) => {
-          privateKeyPromise = null;
-          const detail = error instanceof Error ? sanitize(error.message) : "";
-          throw new GitHubError(
-            detail
-              ? `Could not load the GitHub App private key: ${detail}`
-              : "Could not load the GitHub App private key.",
-            { status: 500, code: "github_error", retryable: false },
-          );
+  const getOctokit = (): Octokit => {
+    if (initializationError) throw initializationError;
+    if (octokit) return octokit;
+    try {
+      const instance = new Octokit({
+        authStrategy: createAppAuth,
+        auth: {
+          appId: credentials.appId,
+          privateKey: credentials.privateKeyPem,
+          installationId: credentials.installationId,
         },
+        request: { fetch: fetchImpl },
+        userAgent: GITHUB_USER_AGENT,
+        log: SILENT_LOG,
+      });
+      instance.hook.wrap("request", (request, options) =>
+        request({
+          ...options,
+          headers: {
+            ...options.headers,
+            "x-github-api-version": GITHUB_API_VERSION,
+          },
+        }),
       );
-    }
-
-    return privateKeyPromise;
-  };
-
-  const createAppJwt = async (nowSeconds: number): Promise<string> => {
-    const privateKey = await loadPrivateKey();
-    try {
-      const jwt = await new SignJWT({})
-        .setProtectedHeader({ alg: "RS256", typ: "JWT" })
-        .setIssuer(credentials.appId)
-        .setIssuedAt(nowSeconds - APP_JWT_BACKDATE_SECONDS)
-        .setExpirationTime(nowSeconds + APP_JWT_LIFETIME_SECONDS)
-        .sign(privateKey);
-      registerSecret(jwt);
-      return jwt;
+      octokit = instance;
+      return instance;
     } catch (error) {
-      const detail = error instanceof Error ? sanitize(error.message) : "";
-      throw new GitHubError(
-        detail
-          ? `Could not sign the GitHub App JWT: ${detail}`
-          : "Could not sign the GitHub App JWT.",
-        { status: 500, code: "github_error", retryable: false },
+      initializationError = toGitHubError(
+        error,
+        "initializing the GitHub App authentication",
       );
+      throw initializationError;
     }
   };
 
-  type CachedInstallationToken = { token: string; expiresAtMs: number };
-  let cachedToken: CachedInstallationToken | null = null;
-  let inFlightToken: Promise<string> | null = null;
+  const rest = () => getOctokit().rest;
 
-  const mintInstallationToken = async (): Promise<CachedInstallationToken> => {
-    const jwt = await createAppJwt(Math.floor(Date.now() / 1000));
-    const path = `/app/installations/${encodeURIComponent(credentials.installationId)}/access_tokens`;
-
-    let response: Response;
-    try {
-      response = await fetchImpl(`${GITHUB_API_BASE}${path}`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          Accept: GITHUB_JSON_ACCEPT,
-          "X-GitHub-Api-Version": GITHUB_API_VERSION,
-          "User-Agent": GITHUB_USER_AGENT,
-        },
-      });
-    } catch (error) {
-      throw networkError(error);
-    }
-
-    if (!response.ok) {
-      throw await toHttpError(response, "minting an installation access token");
-    }
-
-    const body = await readJson(response);
-    const record = asRecord(body);
-    const token = record ? readString(record, "token") : null;
-    const expiresAt = record ? readString(record, "expires_at") : null;
-    if (!token || !expiresAt) {
-      throw unexpectedResponse("minting an installation access token");
-    }
-
-    const expiresAtMs = Date.parse(expiresAt);
-    if (Number.isNaN(expiresAtMs)) {
-      throw unexpectedResponse("minting an installation access token");
-    }
-
-    registerSecret(token);
-    return { token, expiresAtMs };
-  };
-
-  const getInstallationToken = async (): Promise<string> => {
-    if (
-      cachedToken &&
-      cachedToken.expiresAtMs - Date.now() > INSTALLATION_TOKEN_REFRESH_SKEW_MS
-    ) {
-      return cachedToken.token;
-    }
-
-    if (inFlightToken) return inFlightToken;
-
-    const pending = mintInstallationToken()
-      .then((minted) => {
-        cachedToken = minted;
-        return minted.token;
-      })
-      .finally(() => {
-        inFlightToken = null;
-      });
-
-    inFlightToken = pending;
-    return pending;
-  };
-
-  // -- Authenticated request primitives ------------------------------------
-
-  const restRequest = async (
-    options: RestRequestOptions,
-  ): Promise<Response> => {
-    const token = await getInstallationToken();
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${token}`,
-      Accept: options.accept ?? GITHUB_JSON_ACCEPT,
-      "X-GitHub-Api-Version": GITHUB_API_VERSION,
-      "User-Agent": GITHUB_USER_AGENT,
-    };
-    if (options.body !== undefined) {
-      headers["Content-Type"] = "application/json";
-    }
-
-    try {
-      return await fetchImpl(`${GITHUB_API_BASE}${options.path}`, {
-        method: options.method,
-        headers,
-        body:
-          options.body === undefined ? undefined : JSON.stringify(options.body),
-      });
-    } catch (error) {
-      throw networkError(error);
-    }
-  };
-
-  const restJson = async (
-    options: RestRequestOptions,
+  const graphql = async <Data>(
     context: string,
-  ): Promise<unknown> => {
-    const response = await restRequest(options);
-    if (!response.ok) throw await toHttpError(response, context);
-    return readJson(response);
-  };
-
-  const executeGraphQL = async (
     query: string,
     variables: Record<string, unknown>,
-  ): Promise<unknown> => {
-    const token = await getInstallationToken();
-
-    let response: Response;
-    try {
-      response = await fetchImpl(GITHUB_GRAPHQL_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: GITHUB_JSON_ACCEPT,
-          "Content-Type": "application/json",
-          "X-GitHub-Api-Version": GITHUB_API_VERSION,
-          "User-Agent": GITHUB_USER_AGENT,
-        },
-        body: JSON.stringify({ query, variables }),
-      });
-    } catch (error) {
-      throw networkError(error);
-    }
-
-    if (!response.ok) {
-      throw await toHttpError(response, "executing a GitHub GraphQL request");
-    }
-
-    const body = await readJson(response);
-    const record = asRecord(body);
-    if (!record) throw unexpectedResponse("executing a GitHub GraphQL request");
-
-    const errors = readArray(record.errors);
-    if (errors.length > 0) throw toGraphQLError(errors);
-
-    return record.data;
-  };
-
-  // -- Repository reads ----------------------------------------------------
+  ): Promise<Data> =>
+    call(context, () => getOctokit().graphql<Data>(query, variables));
 
   const fetchBranchHead = async (branch: string): Promise<string | null> => {
-    const response = await restRequest({
-      method: "GET",
-      path: repositoryPath(repository, `/git/ref/heads/${encodeRef(branch)}`),
-    });
-
-    if (response.status === 404) return null;
-    if (!response.ok) {
-      throw await toHttpError(
-        response,
-        `fetching the head of branch "${branch}"`,
+    const context = `fetching the head of branch "${branch}"`;
+    try {
+      const { data } = await call(context, () =>
+        rest().git.getRef({
+          ...repositoryTarget,
+          ref: `heads/${branch}`,
+        }),
       );
+      return data.object.sha;
+    } catch (error) {
+      if (error instanceof GitHubError && error.status === 404) return null;
+      throw error;
     }
-
-    const body = await readJson(response);
-    const record = asRecord(body);
-    const object = record ? asRecord(record.object) : null;
-    const sha = object ? readString(object, "sha") : null;
-    if (!sha)
-      throw unexpectedResponse(`fetching the head of branch "${branch}"`);
-
-    return sha;
   };
 
-  const fetchPullRequestBody = async (
+  const fetchPullRequest = async (
     pullRequestNumber: number,
-  ): Promise<Record<string, unknown>> => {
+  ): Promise<PullRequestData> => {
     const context = `fetching pull request #${pullRequestNumber}`;
-    const body = await restJson(
-      {
-        method: "GET",
-        path: repositoryPath(repository, `/pulls/${pullRequestNumber}`),
-      },
-      context,
+    const { data } = await call(context, () =>
+      rest().pulls.get({
+        ...repositoryTarget,
+        pull_number: pullRequestNumber,
+      }),
     );
-
-    const record = asRecord(body);
-    if (!record) throw unexpectedResponse(context);
-    return record;
+    return data;
   };
 
   const fetchPullRequestState = async (
     pullRequestNumber: number,
-  ): Promise<GitHubPullRequestState> => {
-    const context = `fetching pull request #${pullRequestNumber}`;
-    const body = await restJson(
-      {
-        method: "GET",
-        path: repositoryPath(repository, `/pulls/${pullRequestNumber}`),
-      },
-      context,
+  ): Promise<GitHubPullRequestState> =>
+    mapPullRequestState(
+      await fetchPullRequest(pullRequestNumber),
+      pullRequestNumber,
     );
 
-    return mapPullRequestState(body, pullRequestNumber);
+  const fetchRawFile = async (
+    path: string,
+    ref: string | undefined,
+    sha: string,
+  ): Promise<GitHubRepositoryFile | null> => {
+    const context = `fetching raw contents of "${path}"`;
+    try {
+      const { data } = await call(context, () =>
+        rest().repos.getContent({
+          ...repositoryTarget,
+          path,
+          ...(ref === undefined ? {} : { ref }),
+          mediaType: { format: "raw" },
+        }),
+      );
+      const bytes = toBytes(data);
+      if (!bytes) throw unexpectedResponse(context);
+      return { path, sha, contentBase64: toBase64(bytes) };
+    } catch (error) {
+      if (error instanceof GitHubError && error.status === 404) return null;
+      throw error;
+    }
   };
 
-  // -- Public client -------------------------------------------------------
-
-  const client: GitHubClient = {
+  return {
     getRepository: () => ({ owner: repository.owner, name: repository.name }),
 
     getBranchHead: fetchBranchHead,
@@ -749,27 +460,24 @@ export const createGitHubClient = (
     createCommitOnBranch: async (
       input: GitHubCommitInput,
     ): Promise<GitHubCommitResult> => {
-      for (const addition of input.additions) {
-        assertRepositoryPath(addition.path);
-      }
-      for (const path of input.deletions) {
-        assertRepositoryPath(path);
-      }
+      // Defense in depth: only published-post files are writable here.
+      for (const addition of input.additions) assertWritablePath(addition.path);
+      for (const path of input.deletions) assertWritablePath(path);
 
-      const message: Record<string, unknown> = {
-        headline: input.headline,
-      };
-      if (input.body !== undefined) {
-        message.body = input.body;
-      }
-
-      const data = await executeGraphQL(CREATE_COMMIT_ON_BRANCH_MUTATION, {
+      const data = await graphql<{
+        createCommitOnBranch?: {
+          commit?: { oid?: string; url?: string | null } | null;
+        } | null;
+      }>("creating a commit on a branch", CREATE_COMMIT_ON_BRANCH_MUTATION, {
         input: {
           branch: {
-            repositoryNameWithOwner,
+            repositoryNameWithOwner: `${repository.owner}/${repository.name}`,
             branchName: input.branch,
           },
-          message,
+          message: {
+            headline: input.headline,
+            ...(input.body === undefined ? {} : { body: input.body }),
+          },
           fileChanges: {
             additions: input.additions.map((addition) => ({
               path: addition.path,
@@ -781,90 +489,59 @@ export const createGitHubClient = (
         },
       });
 
-      const payload = asRecord(data);
-      const payloadCommit = payload
-        ? asRecord(payload.createCommitOnBranch)
-        : null;
-      const commit = payloadCommit ? asRecord(payloadCommit.commit) : null;
-      const commitSha = commit ? readString(commit, "oid") : null;
-      if (!commitSha) throw unexpectedResponse("creating a commit on a branch");
-
-      // The returned commit is the new branch head, but read the ref back so a
-      // concurrent write cannot be mistaken for our own head.
-      const headSha = (await fetchBranchHead(input.branch)) ?? commitSha;
-
-      return {
-        commitSha,
-        url: commit ? readString(commit, "url") : null,
-        headSha,
-      };
+      const commit = data.createCommitOnBranch?.commit;
+      if (!commit?.oid) {
+        throw unexpectedResponse("creating a commit on a branch");
+      }
+      // Read the ref back so a concurrent write cannot be mistaken for our head.
+      const headSha = (await fetchBranchHead(input.branch)) ?? commit.oid;
+      return { commitSha: commit.oid, url: commit.url ?? null, headSha };
     },
 
     createPullRequest: async (
       input: GitHubPullRequestInput,
     ): Promise<GitHubPullRequestResult> => {
       const context = "creating a pull request";
-      const body = await restJson(
-        {
-          method: "POST",
-          path: repositoryPath(repository, "/pulls"),
-          body: {
-            title: input.title,
-            body: input.body,
-            head: input.head,
-            base: input.base,
-            draft: input.draft,
-          },
-        },
-        context,
+      const { data } = await call(context, () =>
+        rest().pulls.create({
+          ...repositoryTarget,
+          title: input.title,
+          body: input.body,
+          head: input.head,
+          base: input.base,
+          draft: input.draft,
+        }),
       );
-
-      return mapPullRequestResult(body, input.draft, context);
-    },
-
-    updatePullRequest: async (
-      input: GitHubUpdatePullRequestInput,
-    ): Promise<GitHubPullRequestResult> => {
-      const context = `updating pull request #${input.number}`;
-      const payload: Record<string, unknown> = {};
-      if (input.title !== undefined) payload.title = input.title;
-      if (input.body !== undefined) payload.body = input.body;
-
-      const body = await restJson(
-        {
-          method: "PATCH",
-          path: repositoryPath(repository, `/pulls/${input.number}`),
-          body: payload,
-        },
-        context,
-      );
-
-      return mapPullRequestResult(body, false, context);
+      return {
+        number: data.number,
+        url: data.html_url,
+        headSha: data.head.sha,
+        isDraft: typeof data.draft === "boolean" ? data.draft : input.draft,
+      };
     },
 
     markPullRequestReadyForReview: async (
       pullRequestNumber: number,
     ): Promise<GitHubPullRequestState> => {
-      const pullRequest = await fetchPullRequestBody(pullRequestNumber);
-      const nodeId = readString(pullRequest, "node_id");
-      if (!nodeId) {
-        throw unexpectedResponse(`fetching pull request #${pullRequestNumber}`);
-      }
-
-      try {
-        await executeGraphQL(MARK_READY_FOR_REVIEW_MUTATION, {
-          pullRequestId: nodeId,
-        });
-      } catch (error) {
-        // Idempotent retry: a PR that is already ready is not an error.
-        if (
-          !(error instanceof GitHubError) ||
-          !ALREADY_READY_PATTERN.test(error.message.toLowerCase())
-        ) {
-          throw error;
+      const pull = await fetchPullRequest(pullRequestNumber);
+      // Idempotent: a PR that is already ready needs no mutation.
+      if (pull.draft !== false) {
+        try {
+          await graphql(
+            `marking pull request #${pullRequestNumber} ready for review`,
+            MARK_READY_FOR_REVIEW_MUTATION,
+            { pullRequestId: pull.node_id },
+          );
+        } catch (error) {
+          // A concurrent mark-ready is not a failure.
+          if (
+            !(error instanceof GitHubError) ||
+            !ALREADY_READY_PATTERN.test(error.message.toLowerCase())
+          ) {
+            throw error;
+          }
         }
       }
-
       return fetchPullRequestState(pullRequestNumber);
     },
 
@@ -873,34 +550,27 @@ export const createGitHubClient = (
       expectedHeadSha,
       mergeMethod,
     }): Promise<void> => {
-      const pullRequest = await fetchPullRequestBody(pullRequestNumber);
-      const head = asRecord(pullRequest.head);
-      const currentHeadSha = head ? readString(head, "sha") : null;
-      if (!currentHeadSha) {
-        throw unexpectedResponse(`fetching pull request #${pullRequestNumber}`);
-      }
-
+      const pull = await fetchPullRequest(pullRequestNumber);
+      const currentHeadSha = pull.head.sha;
       if (currentHeadSha !== expectedHeadSha) {
         throw new GitHubError(
           `Pull request #${pullRequestNumber} head moved to ${currentHeadSha} (expected ${expectedHeadSha}); refusing to enable auto-merge.`,
-          { status: 409, code: "head_mismatch", retryable: false },
+          { status: 409, code: "head_mismatch" },
         );
       }
-
       // Idempotent: auto-merge is already armed for the approved head SHA.
-      if (hasAutoMerge(pullRequest.auto_merge)) return;
-
-      const nodeId = readString(pullRequest, "node_id");
-      if (!nodeId) {
-        throw unexpectedResponse(`fetching pull request #${pullRequestNumber}`);
-      }
+      if (pull.auto_merge) return;
 
       try {
-        await executeGraphQL(ENABLE_AUTO_MERGE_MUTATION, {
-          pullRequestId: nodeId,
-          mergeMethod,
-          expectedHeadOid: expectedHeadSha,
-        });
+        await graphql(
+          `enabling auto-merge for pull request #${pullRequestNumber}`,
+          ENABLE_AUTO_MERGE_MUTATION,
+          {
+            pullRequestId: pull.node_id,
+            mergeMethod,
+            expectedHeadOid: expectedHeadSha,
+          },
+        );
       } catch (error) {
         if (error instanceof GitHubError && error.code === "already_exists") {
           return;
@@ -910,18 +580,15 @@ export const createGitHubClient = (
     },
 
     disableAutoMerge: async (pullRequestNumber: number): Promise<void> => {
-      const pullRequest = await fetchPullRequestBody(pullRequestNumber);
-      if (!hasAutoMerge(pullRequest.auto_merge)) return;
-
-      const nodeId = readString(pullRequest, "node_id");
-      if (!nodeId) {
-        throw unexpectedResponse(`fetching pull request #${pullRequestNumber}`);
-      }
+      const pull = await fetchPullRequest(pullRequestNumber);
+      if (!pull.auto_merge) return;
 
       try {
-        await executeGraphQL(DISABLE_AUTO_MERGE_MUTATION, {
-          pullRequestId: nodeId,
-        });
+        await graphql(
+          `disabling auto-merge for pull request #${pullRequestNumber}`,
+          DISABLE_AUTO_MERGE_MUTATION,
+          { pullRequestId: pull.node_id },
+        );
       } catch (error) {
         // Idempotent retry: auto-merge was already disabled concurrently.
         if (
@@ -939,31 +606,20 @@ export const createGitHubClient = (
 
     getCheckRuns: async (ref: string): Promise<GitHubCheckRun[]> => {
       const checkRuns: GitHubCheckRun[] = [];
-
       for (let page = 1; page <= CHECK_RUNS_MAX_PAGES; page += 1) {
         const context = `fetching check runs for "${ref}"`;
-        const body = await restJson(
-          {
-            method: "GET",
-            path: repositoryPath(
-              repository,
-              `/commits/${encodeURIComponent(ref)}/check-runs?per_page=${CHECK_RUNS_PAGE_SIZE}&page=${page}`,
-            ),
-          },
-          context,
+        const { data } = await call(context, () =>
+          rest().checks.listForRef({
+            ...repositoryTarget,
+            ref,
+            per_page: CHECK_RUNS_PAGE_SIZE,
+            page,
+          }),
         );
-
-        const record = asRecord(body);
-        if (!record) throw unexpectedResponse(context);
-
-        const pageRuns = readArray(record.check_runs);
-        checkRuns.push(...pageRuns.map(mapCheckRun));
-
-        if (pageRuns.length < CHECK_RUNS_PAGE_SIZE) break;
-        const totalCount = readNumber(record, "total_count");
-        if (totalCount !== null && checkRuns.length >= totalCount) break;
+        checkRuns.push(...data.check_runs.map(mapCheckRun));
+        if (data.check_runs.length < CHECK_RUNS_PAGE_SIZE) break;
+        if (checkRuns.length >= data.total_count) break;
       }
-
       return checkRuns;
     },
 
@@ -973,28 +629,20 @@ export const createGitHubClient = (
     ): Promise<GitHubDirectoryEntry[]> => {
       const normalized = normalizeContentsPath(path, true);
       const context = `listing directory "${normalized || "/"}"`;
-      const suffixPath =
-        normalized === ""
-          ? "/contents"
-          : `/contents/${encodeRepositoryPath(normalized)}`;
-      const query = ref ? `?ref=${encodeURIComponent(ref)}` : "";
-
-      const response = await restRequest({
-        method: "GET",
-        path: repositoryPath(repository, `${suffixPath}${query}`),
-      });
-
-      if (response.status === 404) return [];
-      if (!response.ok) throw await toHttpError(response, context);
-
-      const body = await readJson(response);
-      const entries = Array.isArray(body)
-        ? body
-        : isRecord(body)
-          ? [body]
-          : null;
-      if (!entries) throw unexpectedResponse(context);
-
+      let data: ContentData;
+      try {
+        ({ data } = await call(context, () =>
+          rest().repos.getContent({
+            ...repositoryTarget,
+            path: normalized,
+            ...(ref === undefined ? {} : { ref }),
+          }),
+        ));
+      } catch (error) {
+        if (error instanceof GitHubError && error.status === 404) return [];
+        throw error;
+      }
+      const entries: DirectoryEntryData[] = Array.isArray(data) ? data : [data];
       return entries.map(mapDirectoryEntry);
     },
 
@@ -1004,62 +652,42 @@ export const createGitHubClient = (
     ): Promise<GitHubRepositoryFile | null> => {
       const normalized = normalizeContentsPath(path, false);
       const context = `fetching file "${normalized}"`;
-      const contentsPath = `/contents/${encodeRepositoryPath(normalized)}`;
-      const query = ref ? `?ref=${encodeURIComponent(ref)}` : "";
-      const fullPath = repositoryPath(repository, `${contentsPath}${query}`);
-
-      const response = await restRequest({ method: "GET", path: fullPath });
-      if (response.status === 404) return null;
-      if (!response.ok) throw await toHttpError(response, context);
-
-      const body = await readJson(response);
-      if (Array.isArray(body)) {
+      let data: ContentData;
+      try {
+        ({ data } = await call(context, () =>
+          rest().repos.getContent({
+            ...repositoryTarget,
+            path: normalized,
+            ...(ref === undefined ? {} : { ref }),
+          }),
+        ));
+      } catch (error) {
+        if (error instanceof GitHubError && error.status === 404) return null;
+        throw error;
+      }
+      if (Array.isArray(data)) {
         throw new GitHubError(
           `Path "${normalized}" is a directory, not a file.`,
-          { status: 400, code: "invalid_path", retryable: false },
+          {
+            status: 400,
+            code: "invalid_path",
+          },
         );
       }
-
-      const record = asRecord(body);
-      if (!record) throw unexpectedResponse(context);
-
-      const sha = readString(record, "sha");
-      if (!sha) throw unexpectedResponse(context);
-
-      const filePath = readString(record, "path") ?? normalized;
-      const contents = readString(record, "content") ?? "";
+      // The contents API wraps base64 output at 60 characters.
+      const contents = "content" in data ? data.content : "";
       if (contents.length > 0) {
-        // The contents API wraps base64 output at 60 characters.
         return {
-          path: filePath,
-          sha,
+          path: data.path,
+          sha: data.sha,
           contentBase64: contents.replace(/\s+/g, ""),
         };
       }
-
-      if (readNumber(record, "size") === 0) {
-        return { path: filePath, sha, contentBase64: "" };
+      if (data.size === 0) {
+        return { path: data.path, sha: data.sha, contentBase64: "" };
       }
-
-      // GitHub omits `content` for files larger than 1 MB; fetch the raw bytes
-      // through the media-type override and encode them ourselves.
-      const rawResponse = await restRequest({
-        method: "GET",
-        path: fullPath,
-        accept: GITHUB_RAW_ACCEPT,
-      });
-      if (rawResponse.status === 404) return null;
-      if (!rawResponse.ok) {
-        throw await toHttpError(
-          rawResponse,
-          `fetching raw contents of "${normalized}"`,
-        );
-      }
-
-      const bytes = new Uint8Array(await rawResponse.arrayBuffer());
-      return { path: filePath, sha, contentBase64: toBase64(bytes) };
+      // GitHub omits `content` for files larger than 1 MB; fetch raw bytes.
+      return fetchRawFile(normalized, ref, data.sha);
     },
   };
-
-  return client;
 };

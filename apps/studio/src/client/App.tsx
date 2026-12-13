@@ -143,7 +143,7 @@ export const App = () => {
         title: "無題",
         slug: `draft-${Date.now().toString(36)}`,
         description: "",
-        categories: ["tech"],
+        category: "tech",
         markdown: "",
       });
       await storeCreatedDraft(response.draft);

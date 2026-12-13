@@ -4,7 +4,7 @@ created: "2024-07-10T00:00:00+09:00"
 draft: false
 description: ""
 id: 01J2CZ1600DCRN6FTV3KZRW035
-categories: [tech]
+category: tech
 ---
 
 このブログで利用している静的サイトジェネレータをHugoから[Astro](https://astro.build/)に乗り換えた。

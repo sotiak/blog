@@ -162,7 +162,7 @@ export const toSerializedFrontmatter = (
   created: frontmatter.created.toISOString(),
   draft: frontmatter.draft,
   id: frontmatter.id,
-  categories: [...frontmatter.categories],
+  category: frontmatter.category,
 });
 
 /** Orders frontmatter keys canonically, dropping unknown keys. */
@@ -174,7 +174,7 @@ const orderSerializedFrontmatter = (
   created: frontmatter.created,
   draft: frontmatter.draft,
   id: frontmatter.id,
-  categories: [...frontmatter.categories],
+  category: frontmatter.category,
 });
 
 /** Serializes frontmatter to YAML without delimiters. */

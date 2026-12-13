@@ -24,7 +24,7 @@ const seedDraft = async (
     body: {
       title: "Hello World",
       slug: "hello-world",
-      categories: ["tech"],
+      category: "tech",
     },
   });
   expect(created.status).toBe(201);

@@ -4,7 +4,7 @@ created: 2025-04-25T01:47:47.655Z
 draft: false
 description: ""
 id: 01JSNA2927QP1S6JJ7P8EZ5VY6
-categories: [journal]
+category: journal
 ---
 
 ## TL;DR

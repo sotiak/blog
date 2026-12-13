@@ -15,7 +15,7 @@ import { hashSnapshotPayload, sha256Hex, toBase64 } from "../../lib/hash";
  * snapshot can always be re-read and verified by hash.
  */
 
-export const snapshotFileSchema = z.object({
+const snapshotFileSchema = z.object({
   path: z.string().min(1),
   objectKey: z.string().min(1),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
@@ -23,7 +23,7 @@ export const snapshotFileSchema = z.object({
   contentType: z.string().optional(),
 });
 
-export const snapshotPayloadSchema = z.object({
+const snapshotPayloadSchema = z.object({
   version: z.literal(SNAPSHOT_VERSION),
   intentId: z.string().min(1),
   draftId: z.string().min(1),
@@ -34,7 +34,7 @@ export const snapshotPayloadSchema = z.object({
 });
 
 export type SnapshotPayload = z.infer<typeof snapshotPayloadSchema>;
-export type SnapshotFile = SnapshotPayload["files"][number];
+type SnapshotFile = SnapshotPayload["files"][number];
 
 /** A file to include in a new snapshot. */
 export type SnapshotFileInput = {
@@ -48,7 +48,7 @@ const prefixFor = (intentId: string): string =>
   `publication-snapshots/${intentId}`;
 
 /** Returns the R2 key of the snapshot manifest. */
-export const snapshotKeyFor = (intentId: string): string =>
+const snapshotKeyFor = (intentId: string): string =>
   `${prefixFor(intentId)}/snapshot.json`;
 
 /** Writes an immutable snapshot and returns its key and hash. */

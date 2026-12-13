@@ -47,6 +47,27 @@ export const CATEGORY_LABELS: Readonly<Record<string, string>> = {
 export const getCategoryLabel = (id: string): string =>
   CATEGORY_LABELS[id] ?? id;
 
+/**
+ * Counts how often each category is used.
+ *
+ * A post has exactly one category, so callers pass one ID per post. Invalid
+ * IDs are ignored: the categories a page renders are always the validated
+ * ones from frontmatter, and counting is best-effort in Studio.
+ *
+ * Shared by the Web category pages and Studio's taxonomy suggestions so both
+ * agree on the number of posts behind a category.
+ */
+export const countCategories = (ids: Iterable<string>): Map<string, number> => {
+  const counts = new Map<string, number>();
+  for (const id of ids) {
+    if (isValidTaxonomyId(id)) {
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
+
+  return counts;
+};
+
 /** Builds category definitions for the given IDs in display-label order. */
 export const getCategoryDefinitions = (
   ids: Iterable<string> = [],

@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
       compatibilityDate: "2026-12-01",
       compatibilityFlags: ["nodejs_compat"],
       entrypoint: "./src/server/index.ts",
-      domains: ["studio.suzukikai.to"],
+      domains: [productionHostnames],
       // The custom domain is the only entrance. Disabling both keeps
       // `*.workers.dev` and Preview URLs out of the deployment surface.
       workersDev: false,

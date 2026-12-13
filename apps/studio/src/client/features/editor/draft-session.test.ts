@@ -40,7 +40,7 @@ const frontmatter = (
   created: now,
   draft: true,
   id: "post-id",
-  categories: ["tech"],
+  category: "tech",
   ...overrides,
 });
 
@@ -284,8 +284,8 @@ describe("local draft record transitions", () => {
     expect(frontmattersEqual(frontmatter(), frontmatter())).toBe(true);
     expect(
       frontmattersEqual(
-        frontmatter({ categories: ["tech", "journal"] }),
-        frontmatter({ categories: ["journal", "tech"] }),
+        frontmatter({ category: "tech" }),
+        frontmatter({ category: "journal" }),
       ),
     ).toBe(false);
   });

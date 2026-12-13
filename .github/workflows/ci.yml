@@ -54,27 +54,18 @@ jobs:
               [ -z "$file" ] && continue
 
               case "$file" in
-                apps/blog/* | content/* | packages/content/* | scripts/* | \
-                package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
-                tsconfig.base.json | eslint.config.ts | flake.nix | flake.lock | \
-                .github/workflows/*)
+                apps/blog/* | content/*)
                   blog=true
                   ;;
-              esac
-
-              case "$file" in
-                apps/studio/* | packages/content/* | scripts/* | \
-                package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
-                tsconfig.base.json | eslint.config.ts | flake.nix | flake.lock | \
-                .github/workflows/*)
+                apps/studio/*)
                   studio=true
                   ;;
-              esac
-
-              case "$file" in
-                content/* | packages/content/* | scripts/* | \
-                package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
-                tsconfig.base.json)
+                # Shared workspace inputs affect both apps and the content checks.
+                packages/content/* | scripts/* | package.json | pnpm-lock.yaml | \
+                pnpm-workspace.yaml | tsconfig.base.json | eslint.config.ts | \
+                flake.nix | flake.lock | .github/workflows/*)
+                  blog=true
+                  studio=true
                   content=true
                   ;;
               esac
@@ -96,20 +87,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.33.0
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup workspace
+        uses: ./.github/actions/setup
 
       - name: Lint
         run: pnpm run lint
@@ -132,20 +111,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.33.0
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup workspace
+        uses: ./.github/actions/setup
 
       - name: Build blog
         run: pnpm run build:blog
@@ -168,20 +135,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.33.0
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup workspace
+        uses: ./.github/actions/setup
 
       - name: Build studio
         run: pnpm run build:studio
@@ -204,20 +159,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.33.0
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup workspace
+        uses: ./.github/actions/setup
 
       - name: Content package tests
         run: pnpm --filter @blog/content test
@@ -227,7 +170,6 @@ jobs:
 
   audit:
     name: Security Audit
-    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -236,20 +178,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.33.0
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup workspace
+        uses: ./.github/actions/setup
 
       - name: Audit production dependencies
         run: pnpm audit --audit-level=high --prod

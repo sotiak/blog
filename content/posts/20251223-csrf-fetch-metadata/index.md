@@ -4,7 +4,7 @@ created: 2025-12-23T14:13:19.376Z
 draft: false
 description: ""
 id: 01KD5RXACHX8CMEPSEWJVHY8KR
-categories: [tech]
+category: tech
 ---
 
 [東葛.dev Advent Calendar 2025](https://adventar.org/calendars/11653)、21日目の記事です。

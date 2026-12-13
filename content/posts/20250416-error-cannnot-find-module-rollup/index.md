@@ -4,7 +4,7 @@ created: 2025-04-16T02:16:06.432Z
 draft: false
 description: ""
 id: 01JRY63N115YK9A6XXV193SSS9
-categories: [tech]
+category: tech
 ---
 
 npmの依存関係をアップデートしていたときに、ローカル（macbook pro 2019）ではビルドが通るのに、GitHub Actionsではビルドが通らないという問題が発生した。

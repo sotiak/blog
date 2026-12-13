@@ -1,8 +1,5 @@
-import type { CalloutType } from "@blog/content";
 import type { Editor } from "@tiptap/react";
 import {
-  ChevronRight,
-  CircleExclamationPoint,
   Code,
   CodeXml,
   Heading2,
@@ -14,23 +11,18 @@ import {
   Minus,
   Plus,
   Quote,
-  StickyNote,
   Table as TableIcon,
-  TriangleExclamationPoint,
 } from "lucide-react";
 import { type ReactNode } from "react";
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuGroupLabel,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSubmenuContent,
-  ContextMenuSubmenuRoot,
-  ContextMenuSubmenuTrigger,
   ContextMenuTrigger,
-} from "../components/ui/context-menu";
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuSeparator,
+} from "../components/ui/menu";
 
 export type EditorContextMenuProps = {
   editor: Editor;
@@ -40,14 +32,12 @@ export type EditorContextMenuProps = {
 
 const icon = (node: ReactNode) => <span data-icon="inline-start">{node}</span>;
 
-/** Editor right-click menu, built on Base UI ContextMenu (+ submenu). */
+/** Editor right-click menu, built on Base UI ContextMenu. */
 export const EditorContextMenu = ({
   editor,
   onUploadImage,
   children,
 }: EditorContextMenuProps) => {
-  const callout = (type: CalloutType) => () =>
-    editor.chain().focus().insertCallout(type).run();
   const inTable = editor.isActive("table");
 
   return (
@@ -56,63 +46,63 @@ export const EditorContextMenu = ({
         {children}
       </ContextMenuTrigger>
       <ContextMenuContent className="min-w-60" aria-label="挿入メニュー">
-        <ContextMenuGroup>
-          <ContextMenuGroupLabel>見出し</ContextMenuGroupLabel>
-          <ContextMenuItem
+        <MenuGroup>
+          <MenuGroupLabel>見出し</MenuGroupLabel>
+          <MenuItem
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 2 }).run()
             }
           >
             {icon(<Heading2 className="size-4" />)}見出し2
             <span className="text-muted ml-auto text-[11px]">H2</span>
-          </ContextMenuItem>
-          <ContextMenuItem
+          </MenuItem>
+          <MenuItem
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 3 }).run()
             }
           >
             {icon(<Heading3 className="size-4" />)}見出し3
             <span className="text-muted ml-auto text-[11px]">H3</span>
-          </ContextMenuItem>
-        </ContextMenuGroup>
-        <ContextMenuSeparator />
-        <ContextMenuGroup>
-          <ContextMenuGroupLabel>ブロック</ContextMenuGroupLabel>
-          <ContextMenuItem
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuGroup>
+          <MenuGroupLabel>ブロック</MenuGroupLabel>
+          <MenuItem
             onClick={() => editor.chain().focus().toggleBulletList().run()}
           >
             {icon(<List className="size-4" />)}箇条書き
-          </ContextMenuItem>
-          <ContextMenuItem
+          </MenuItem>
+          <MenuItem
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
           >
             {icon(<ListOrdered className="size-4" />)}番号付き
-          </ContextMenuItem>
-          <ContextMenuItem
+          </MenuItem>
+          <MenuItem
             onClick={() => editor.chain().focus().toggleTaskList().run()}
           >
             {icon(<ListTodo className="size-4" />)}タスク
-          </ContextMenuItem>
-          <ContextMenuItem
+          </MenuItem>
+          <MenuItem
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
           >
             {icon(<Quote className="size-4" />)}引用
-          </ContextMenuItem>
-          <ContextMenuItem
+          </MenuItem>
+          <MenuItem
             onClick={() => editor.chain().focus().toggleCodeBlock().run()}
           >
             {icon(<Code className="size-4" />)}コードブロック
-          </ContextMenuItem>
-          <ContextMenuItem
+          </MenuItem>
+          <MenuItem
             onClick={() => editor.chain().focus().setHorizontalRule().run()}
           >
             {icon(<Minus className="size-4" />)}水平線
-          </ContextMenuItem>
-        </ContextMenuGroup>
-        <ContextMenuSeparator />
-        <ContextMenuGroup>
-          <ContextMenuGroupLabel>挿入</ContextMenuGroupLabel>
-          <ContextMenuItem
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuGroup>
+          <MenuGroupLabel>挿入</MenuGroupLabel>
+          <MenuItem
             onClick={() =>
               editor
                 .chain()
@@ -122,67 +112,45 @@ export const EditorContextMenu = ({
             }
           >
             {icon(<TableIcon className="size-4" />)}テーブル（3×3）
-          </ContextMenuItem>
-          <ContextMenuItem onClick={onUploadImage}>
+          </MenuItem>
+          <MenuItem onClick={onUploadImage}>
             {icon(<ImagePlus className="size-4" />)}画像を挿入…
-          </ContextMenuItem>
-          <ContextMenuSubmenuRoot>
-            <ContextMenuSubmenuTrigger>
-              {icon(<StickyNote className="size-4" />)}Callout
-              <span className="ml-auto">
-                <ChevronRight className="size-3.5" />
-              </span>
-            </ContextMenuSubmenuTrigger>
-            <ContextMenuSubmenuContent
-              className="min-w-40"
-              aria-label="Calloutのサブメニュー"
-            >
-              <ContextMenuItem onClick={callout("note")}>
-                {icon(<StickyNote className="size-4" />)}Note
-              </ContextMenuItem>
-              <ContextMenuItem onClick={callout("warning")}>
-                {icon(<TriangleExclamationPoint className="size-4" />)}Warning
-              </ContextMenuItem>
-              <ContextMenuItem onClick={callout("caution")}>
-                {icon(<CircleExclamationPoint className="size-4" />)}Caution
-              </ContextMenuItem>
-            </ContextMenuSubmenuContent>
-          </ContextMenuSubmenuRoot>
-        </ContextMenuGroup>
+          </MenuItem>
+        </MenuGroup>
         {inTable ? (
           <>
-            <ContextMenuSeparator />
-            <ContextMenuGroup>
-              <ContextMenuGroupLabel>テーブル</ContextMenuGroupLabel>
-              <ContextMenuItem
+            <MenuSeparator />
+            <MenuGroup>
+              <MenuGroupLabel>テーブル</MenuGroupLabel>
+              <MenuItem
                 onClick={() => editor.chain().focus().addRowAfter().run()}
               >
                 {icon(<Plus className="size-4" />)}行を追加
-              </ContextMenuItem>
-              <ContextMenuItem
+              </MenuItem>
+              <MenuItem
                 variant="destructive"
                 onClick={() => editor.chain().focus().deleteRow().run()}
               >
                 {icon(<Minus className="size-4" />)}行を削除
-              </ContextMenuItem>
-              <ContextMenuItem
+              </MenuItem>
+              <MenuItem
                 onClick={() => editor.chain().focus().addColumnAfter().run()}
               >
                 {icon(<Plus className="size-4" />)}列を追加
-              </ContextMenuItem>
-              <ContextMenuItem
+              </MenuItem>
+              <MenuItem
                 variant="destructive"
                 onClick={() => editor.chain().focus().deleteColumn().run()}
               >
                 {icon(<Minus className="size-4" />)}列を削除
-              </ContextMenuItem>
-              <ContextMenuItem
+              </MenuItem>
+              <MenuItem
                 variant="destructive"
                 onClick={() => editor.chain().focus().deleteTable().run()}
               >
                 {icon(<CodeXml className="size-4" />)}テーブルを削除
-              </ContextMenuItem>
-            </ContextMenuGroup>
+              </MenuItem>
+            </MenuGroup>
           </>
         ) : null}
       </ContextMenuContent>

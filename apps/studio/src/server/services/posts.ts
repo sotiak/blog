@@ -78,7 +78,7 @@ const toSummary = (input: {
     title: frontmatter.title,
     description: frontmatter.description,
     created: frontmatter.created,
-    categories: frontmatter.categories,
+    category: frontmatter.category,
     draft: frontmatter.draft,
     sha: input.sha,
     htmlUrl: `${repositoryHtmlBase(input.repository, input.ref)}/${getPostIndexPath(input.dirName)}`,

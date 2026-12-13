@@ -70,17 +70,17 @@ export const PropertyZone = ({
   const updateCategory = (value: string) => {
     const validation = validateFrontmatterForm({
       ...values,
-      categories: [value],
+      category: value,
     });
     if (validation.ok) {
       setCategoryError(null);
       onChange(validation.frontmatter);
     } else
       setCategoryError(
-        validation.errors.categories ?? "カテゴリを選択してください。",
+        validation.errors.category ?? "カテゴリを選択してください。",
       );
   };
-  const category = frontmatter.categories[0];
+  const category = frontmatter.category;
 
   return (
     <div className={styles.zone}>

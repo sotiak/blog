@@ -1,4 +1,4 @@
-import { getCategoryLabel, isValidTaxonomyId } from "@blog/content";
+import { countCategories, getCategoryLabel } from "@blog/content";
 import type {
   TaxonomyResponse,
   TaxonomySuggestion,
@@ -21,23 +21,8 @@ import { listPublishedPosts } from "./posts";
  * draft-derived suggestions are still returned.
  */
 
-type Counter = Map<string, number>;
-
-const bump = (counter: Counter, values: readonly string[]): void => {
-  for (const value of values) {
-    if (isValidTaxonomyId(value)) {
-      counter.set(value, (counter.get(value) ?? 0) + 1);
-    }
-  }
-};
-
-const readStringArray = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value.filter((entry): entry is string => typeof entry === "string")
-    : [];
-
 const buildSuggestions = (
-  counter: Counter,
+  counter: Map<string, number>,
   labelFor: (value: string) => string,
 ): TaxonomySuggestion[] =>
   [...counter.entries()]
@@ -47,11 +32,23 @@ const buildSuggestions = (
         right.count - left.count || left.label.localeCompare(right.label, "ja"),
     );
 
+/** Reads the category of a stored D1 draft; malformed rows are ignored. */
+const readDraftCategory = (json: string): string | null => {
+  try {
+    const frontmatter: unknown = JSON.parse(json);
+    if (typeof frontmatter !== "object" || frontmatter === null) return null;
+    const category = (frontmatter as Record<string, unknown>)["category"];
+    return typeof category === "string" ? category : null;
+  } catch {
+    return null;
+  }
+};
+
 /** Collects category/tag suggestions from published posts and local drafts. */
 export const collectTaxonomy = async (
   runtime: StudioRuntime,
 ): Promise<TaxonomyResponse> => {
-  const categoryCounts: Counter = new Map();
+  const observedCategories: string[] = [];
   let draftCount = 0;
   let publishedPostCount = 0;
 
@@ -61,13 +58,9 @@ export const collectTaxonomy = async (
 
   for (const row of results) {
     draftCount += 1;
-    try {
-      const frontmatter: unknown = JSON.parse(row.frontmatter);
-      if (typeof frontmatter !== "object" || frontmatter === null) continue;
-      const record = frontmatter as Record<string, unknown>;
-      bump(categoryCounts, readStringArray(record["categories"]));
-    } catch {
-      // Ignore malformed historical rows; suggestions are best-effort.
+    const category = readDraftCategory(row.frontmatter);
+    if (category !== null) {
+      observedCategories.push(category);
     }
   }
 
@@ -83,7 +76,7 @@ export const collectTaxonomy = async (
       if (posts.length > 0) {
         publishedPostCount = posts.length;
         for (const post of posts) {
-          bump(categoryCounts, post.categories);
+          observedCategories.push(post.category);
         }
         usedLivePublishedPosts = true;
       }
@@ -101,12 +94,15 @@ export const collectTaxonomy = async (
     const bundled = getBundledContentTaxonomy();
     publishedPostCount = bundled.postCount;
     for (const post of bundled.posts) {
-      bump(categoryCounts, post.categories);
+      observedCategories.push(post.category);
     }
   }
 
   return {
-    categories: buildSuggestions(categoryCounts, getCategoryLabel),
+    categories: buildSuggestions(
+      countCategories(observedCategories),
+      getCategoryLabel,
+    ),
     publishedPostCount,
     draftCount,
   };

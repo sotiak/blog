@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "cf dev",
     "build": "pnpm run typecheck && astro check && cf build",
-    "preview": "cf dev",
     "deploy": "pnpm run build && cf deploy --prebuilt",
     "astro": "astro",
     "typecheck": "cf workers types && tsc --NoEmit",
@@ -28,8 +27,7 @@
     "astro": "^7.4.14",
     "pagefind": "^1.6.0",
     "rehype-external-links": "^3.0.0",
-    "tailwindcss": "^4.3.5",
-    "unified": "^11.0.5"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

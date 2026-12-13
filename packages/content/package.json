@@ -31,10 +31,6 @@
     "./markdown/validate": {
       "types": "./src/markdown/validate.ts",
       "default": "./src/markdown/validate.ts"
-    },
-    "./markdown/callout": {
-      "types": "./src/markdown/callout.ts",
-      "default": "./src/markdown/callout.ts"
     }
   },
   "scripts": {
@@ -51,7 +47,6 @@
   "devDependencies": {
     "@types/mdast": "^4.0.4",
     "@types/unist": "^3.0.3",
-    "remark-stringify": "^11.0.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"
   },

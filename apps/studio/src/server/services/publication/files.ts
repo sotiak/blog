@@ -40,13 +40,11 @@ export type PlannedFileChange = {
 export type PublicationFilePlan = {
   indexContent: string;
   baseIndexContent: string;
-  baseIndexSha: string | null;
   indexChange: "add" | "modify";
   snapshotFiles: SnapshotFileInput[];
   fileChanges: PlannedFileChange[];
   images: ImageChange[];
   warnings: string[];
-  referencedAssets: Asset[];
 };
 
 const normalizeReference = (raw: string): string | null => {
@@ -141,7 +139,6 @@ export const planPublicationFiles = async (input: {
     { path: indexPath, bytes: indexBytes, contentType: "text/markdown" },
   ];
   const images: ImageChange[] = [];
-  const referencedAssets: Asset[] = [];
   const referencedAssetIds = new Set<string>();
 
   for (const reference of references) {
@@ -150,7 +147,6 @@ export const planPublicationFiles = async (input: {
     if (asset) {
       if (referencedAssetIds.has(asset.id)) continue;
       referencedAssetIds.add(asset.id);
-      referencedAssets.push(asset);
 
       const object = await input.bucket.get(asset.objectKey);
       if (!object) {
@@ -205,12 +201,10 @@ export const planPublicationFiles = async (input: {
   return {
     indexContent,
     baseIndexContent: baseIndexContent ?? "",
-    baseIndexSha: baseIndex?.sha ?? null,
     indexChange: baseIndex ? "modify" : "add",
     snapshotFiles,
     fileChanges,
     images,
     warnings,
-    referencedAssets,
   };
 };

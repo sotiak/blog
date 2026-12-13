@@ -11,7 +11,6 @@ import type {
   GitHubPullRequestState,
   GitHubRepository,
   GitHubRepositoryFile,
-  GitHubUpdatePullRequestInput,
 } from "../services/github/types";
 import { GitHubError } from "../services/github/types";
 
@@ -239,25 +238,6 @@ export class FakeGitHubClient implements GitHubClient {
       url: record.url,
       headSha: record.headSha ?? "",
       isDraft: record.isDraft,
-    };
-  }
-
-  async updatePullRequest(
-    input: GitHubUpdatePullRequestInput,
-  ): Promise<GitHubPullRequestResult> {
-    if (this.error) throw this.error;
-    this.assertWriteAllowed();
-    this.mutations.push("update_pr");
-    const pr = this.pullRequests.get(input.number);
-    if (!pr) throw new GitHubError("PR not found", { status: 404 });
-    if (input.title !== undefined) pr.title = input.title;
-    if (input.body !== undefined) pr.body = input.body;
-
-    return {
-      number: pr.number,
-      url: pr.url,
-      headSha: pr.headSha ?? "",
-      isDraft: pr.isDraft,
     };
   }
 

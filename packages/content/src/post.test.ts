@@ -21,7 +21,7 @@ describe("new post creation", () => {
       created: "2026-12-11T00:00:00.000Z",
       draft: true,
       id: "fixed-id",
-      categories: ["tech"],
+      category: "tech",
     });
 
     const parsed = parsePostSource(result.value.markdown);
@@ -39,7 +39,7 @@ describe("new post creation", () => {
       id: "id",
       description: "Description",
       draft: false,
-      categories: ["journal"],
+      category: "journal",
     });
 
     expect(result.ok).toBe(true);
@@ -47,7 +47,7 @@ describe("new post creation", () => {
     expect(result.value.frontmatter).toMatchObject({
       description: "Description",
       draft: false,
-      categories: ["journal"],
+      category: "journal",
     });
   });
 
@@ -69,7 +69,7 @@ created: __DATE__
 draft: true
 description: ""
 id: __ID__
-categories: [journal]
+category: journal
 ---
 `;
 

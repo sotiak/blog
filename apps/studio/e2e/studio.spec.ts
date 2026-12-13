@@ -454,7 +454,7 @@ test("sorts the home list from the sort dropdown", async ({
         title,
         slug,
         description: "",
-        categories: ["tech"],
+        category: "tech",
         markdown: "",
       },
     });
@@ -478,7 +478,7 @@ test("sorts the home list from the sort dropdown", async ({
   ).toContainText("Alpha 記事");
 });
 
-test("shows grouped context-menu sections and a Callout submenu", async ({
+test("shows grouped context-menu sections and inserts a heading", async ({
   page,
   request,
 }) => {
@@ -492,17 +492,31 @@ test("shows grouped context-menu sections and a Callout submenu", async ({
   await expect(menu.getByText("見出し", { exact: true })).toBeVisible();
   await expect(menu.getByText("ブロック", { exact: true })).toBeVisible();
   await expect(menu.getByText("挿入", { exact: true })).toBeVisible();
-  await expect(menu.getByRole("menuitem", { name: "見出し2" })).toBeVisible();
 
-  await menu.getByRole("menuitem", { name: "Callout" }).hover();
-  const submenu = page.getByRole("menu", { name: "Calloutのサブメニュー" });
-  await expect(submenu).toBeVisible();
-  await submenu.getByRole("menuitem", { name: "Warning" }).click();
-  await expect(page.locator(".ProseMirror .callout")).toBeVisible();
+  for (const name of [
+    "見出し2",
+    "見出し3",
+    "箇条書き",
+    "番号付き",
+    "タスク",
+    "引用",
+    "コードブロック",
+    "水平線",
+    "テーブル（3×3）",
+    "画像を挿入…",
+  ]) {
+    await expect(menu.getByRole("menuitem", { name })).toBeVisible();
+  }
+
+  // Insert a heading from the menu; the saved Markdown keeps the block.
+  await menu.getByRole("menuitem", { name: "見出し2" }).click();
+  await expect(editor.locator("h2")).toBeVisible();
+  await page.keyboard.type("メニューから見出し");
+  await expect(editor.locator("h2")).toHaveText("メニューから見出し");
 
   await waitForSynced(page);
   const draftId = await findDraftId(request, "Menu 記事");
-  await waitForServerMarkdown(request, draftId, "[!WARNING]");
+  await waitForServerMarkdown(request, draftId, "## メニューから見出し");
 });
 
 test("shows the desktop property zone with Category and header Git actions", async ({

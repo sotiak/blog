@@ -5,9 +5,9 @@ import { Button } from "../../components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../../components/ui/dropdown-menu";
+  MenuItem,
+} from "../../components/ui/menu";
 import type { LocalDraft } from "../../storage/draft-model";
 
 /**
@@ -40,7 +40,7 @@ const matchesQuery = (draft: LocalDraft, query: string): boolean => {
   const haystack = [
     draft.frontmatter.title,
     draft.slug,
-    ...draft.frontmatter.categories,
+    draft.frontmatter.category,
   ]
     .join(" ")
     .toLowerCase();
@@ -124,12 +124,12 @@ export const HomePage = ({
               />
               <DropdownMenuContent align="end" className="w-44">
                 {(["updated", "created", "title"] as const).map((key) => (
-                  <DropdownMenuItem key={key} onClick={() => setSort(key)}>
+                  <MenuItem key={key} onClick={() => setSort(key)}>
                     <span className="flex w-4 justify-center">
                       {sort === key ? "✓" : ""}
                     </span>
                     {sortLabels[key]}
-                  </DropdownMenuItem>
+                  </MenuItem>
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>

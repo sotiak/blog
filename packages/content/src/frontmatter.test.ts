@@ -14,7 +14,7 @@ description: ""
 created: 2026-12-11T00:00:00Z
 draft: false
 id: 01J8RCDZ00264V21QGG4B6AYFB
-categories: [journal]
+category: journal
 ---
 Body text.
 `;
@@ -31,7 +31,7 @@ describe("frontmatter", () => {
     expect(parsed.value.frontmatter.created.toISOString()).toBe(
       "2026-12-11T00:00:00.000Z",
     );
-    expect(parsed.value.frontmatter.categories).toEqual(["journal"]);
+    expect(parsed.value.frontmatter.category).toBe("journal");
   });
 
   it("reports a missing or unclosed frontmatter block as an error", () => {
@@ -72,10 +72,23 @@ describe("frontmatter", () => {
         created: "2026-12-11T00:00:00Z",
         draft: true,
         id: "id",
-        categories: ["tech"],
+        category: "tech",
       }).ok,
     ).toBe(true);
     expect(validateFrontmatter({ title: "Example" }).ok).toBe(false);
+  });
+
+  it("rejects the removed categories array in checked-in content", () => {
+    const parsed = validateFrontmatter({
+      title: "Example",
+      description: "",
+      created: "2026-12-11T00:00:00Z",
+      draft: true,
+      id: "id",
+      categories: ["tech"],
+    });
+
+    expect(parsed.ok).toBe(false);
   });
 
   it("serializes frontmatter in a canonical key order", () => {
@@ -85,7 +98,7 @@ describe("frontmatter", () => {
       created: "2026-12-11T00:00:00.000Z",
       draft: false,
       id: "id",
-      categories: ["tech"],
+      category: "tech",
     });
 
     const keys = yaml
@@ -98,7 +111,7 @@ describe("frontmatter", () => {
       "created",
       "draft",
       "id",
-      "categories",
+      "category",
     ]);
   });
 

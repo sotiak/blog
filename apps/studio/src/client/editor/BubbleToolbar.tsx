@@ -19,12 +19,12 @@ import { ToolbarButton } from "../components/ToolbarButton";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../components/ui/dropdown-menu";
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from "../components/ui/menu";
 import styles from "./BubbleToolbar.module.css";
 
 const isMac = () =>
@@ -262,7 +262,7 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
           className={styles.menu}
           style={{ inlineSize: "13.75rem" }}
         >
-          <DropdownMenuRadioGroup
+          <MenuRadioGroup
             value={currentTextStyle(editor)}
             onValueChange={(value) => {
               applyTextStyle(editor, value as TextStyle);
@@ -270,14 +270,14 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
             }}
           >
             {(["paragraph", "h1", "h2", "h3", "h4"] as const).map((style) => (
-              <DropdownMenuRadioItem key={style} value={style}>
+              <MenuRadioItem key={style} value={style}>
                 <span className={styles.check}>
                   {currentTextStyle(editor) === style ? "✓" : ""}
                 </span>
                 {textStyleLabels[style]}
-              </DropdownMenuRadioItem>
+              </MenuRadioItem>
             ))}
-          </DropdownMenuRadioGroup>
+          </MenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
       <DropdownMenu
@@ -302,7 +302,7 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
           className={styles.menu}
           style={{ inlineSize: "13.75rem" }}
         >
-          <DropdownMenuRadioGroup
+          <MenuRadioGroup
             value={currentList(editor)}
             onValueChange={(value) => {
               applyList(editor, value as ListStyle);
@@ -310,14 +310,14 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
             }}
           >
             {(["bullet", "ordered", "task"] as const).map((list) => (
-              <DropdownMenuRadioItem key={list} value={list}>
+              <MenuRadioItem key={list} value={list}>
                 <span className={styles.check}>
                   {currentList(editor) === list ? "✓" : ""}
                 </span>
                 {listLabels[list]}
-              </DropdownMenuRadioItem>
+              </MenuRadioItem>
             ))}
-          </DropdownMenuRadioGroup>
+          </MenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
       <span aria-hidden="true" className={styles.divider} />
@@ -394,7 +394,7 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
           className={styles.menu}
           style={{ inlineSize: "13.75rem" }}
         >
-          <DropdownMenuItem
+          <MenuItem
             disabled={!state.canUndo}
             onClick={() => {
               editor.chain().focus().undo().run();
@@ -403,8 +403,8 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
           >
             <span className={styles.check} />
             元に戻す<span className={styles.shortcut}>{mod("Z")}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
+          </MenuItem>
+          <MenuItem
             disabled={!state.canRedo}
             onClick={() => {
               editor.chain().focus().redo().run();
@@ -413,9 +413,9 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
           >
             <span className={styles.check} />
             やり直す<span className={styles.shortcut}>{mod("⇧Z")}</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem
             onClick={() => {
               editor.chain().focus().clearNodes().unsetAllMarks().run();
               setOpenMenu(null);
@@ -423,7 +423,7 @@ const BubbleContent = ({ editor }: { editor: Editor }) => {
           >
             <span className={styles.check} />
             書式をクリア
-          </DropdownMenuItem>
+          </MenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </>

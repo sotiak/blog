@@ -15,7 +15,7 @@ const frontmatter: SerializedFrontmatter = {
   created: "2026-12-11T00:00:00.000Z",
   draft: true,
   id: "post-id",
-  categories: ["tech"],
+  category: "tech",
 };
 
 const record = (overrides: Partial<LocalDraft> = {}): LocalDraft => ({

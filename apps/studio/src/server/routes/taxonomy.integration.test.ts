@@ -3,7 +3,7 @@ import { clearPublishedPostCache } from "../services/posts";
 import { apiRequest, createTestApp, json, resetStorage } from "../testing/app";
 import { FakeGitHubClient } from "../testing/github";
 
-const postFrontmatter = (title: string, categories: string[]): string =>
+const postFrontmatter = (title: string, category: string): string =>
   [
     "---",
     `title: "${title}"`,
@@ -11,7 +11,7 @@ const postFrontmatter = (title: string, categories: string[]): string =>
     "created: 2026-01-02T03:04:05.000Z",
     "draft: false",
     `id: ${title.toLowerCase().replace(/\s+/g, "-")}`,
-    `categories: [${categories.join(", ")}]`,
+    `category: ${category}`,
     "---",
     "Body text.",
   ].join("\n");
@@ -25,11 +25,12 @@ describe("taxonomy API", () => {
   it("collects suggestions from published posts and local drafts", async () => {
     const fake = new FakeGitHubClient({
       files: {
-        "content/posts/20260102-one/index.md": postFrontmatter("One", [
-          "tech",
+        "content/posts/20260102-one/index.md": postFrontmatter("One", "tech"),
+        "content/posts/20260103-two/index.md": postFrontmatter("Two", "tech"),
+        "content/posts/20260104-three/index.md": postFrontmatter(
+          "Three",
           "diary",
-        ]),
-        "content/posts/20260103-two/index.md": postFrontmatter("Two", ["tech"]),
+        ),
       },
     });
     const app = createTestApp(fake);
@@ -39,7 +40,7 @@ describe("taxonomy API", () => {
       body: {
         title: "Local draft",
         slug: "local-draft",
-        categories: ["research-notes"],
+        category: "research-notes",
       },
     });
     expect(created.status).toBe(201);
@@ -52,14 +53,14 @@ describe("taxonomy API", () => {
       draftCount: number;
     }>(response);
 
-    expect(body.publishedPostCount).toBe(2);
+    expect(body.publishedPostCount).toBe(3);
     expect(body.draftCount).toBe(1);
 
     const categoryValues = body.categories.map((entry) => entry.value);
     expect(categoryValues).toContain("tech");
     expect(categoryValues).toContain("diary");
     expect(categoryValues).toContain("research-notes");
-    // tech appears in both published posts; diary only once.
+    // tech appears in two published posts; diary only once.
     expect(body.categories.find((entry) => entry.value === "tech")?.label).toBe(
       "Tech",
     );
@@ -84,7 +85,7 @@ describe("taxonomy API", () => {
       body: {
         title: "Draft only",
         slug: "draft-only",
-        categories: ["notes"],
+        category: "notes",
       },
     });
 

@@ -14,7 +14,7 @@ import { log } from "../lib/logger";
  */
 
 type ContentPostTaxonomy = {
-  categories: string[];
+  category: string;
 };
 
 export type BundledContentTaxonomy = {
@@ -44,7 +44,7 @@ const parseSources = (): BundledContentTaxonomy => {
     if (parsed.value.frontmatter.draft) continue;
 
     posts.push({
-      categories: parsed.value.frontmatter.categories,
+      category: parsed.value.frontmatter.category,
     });
   }
 

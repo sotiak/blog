@@ -4,8 +4,7 @@ description: "-"
 created: 2026-05-02T19:01:25
 draft: false
 id: 5a2302f9-e5b1-4701-9532-293110befea8
-categories:
-  - journal
+category: journal
 ---
 
 dotfilesをNix flakes + Home Manager中心の管理構成に移行した。

@@ -1,7 +1,7 @@
 import {
-  categoriesSchema,
-  serializedFrontmatterSchema as contentSerializedFrontmatterSchema,
   IMAGE_CONTENT_TYPES,
+  serializedFrontmatterSchema as contentSerializedFrontmatterSchema,
+  taxonomyIdSchema,
   type ImageContentType,
 } from "@blog/content";
 import { isValidPostDirName } from "@blog/content/paths";
@@ -79,29 +79,13 @@ export const snapshotHashSchema = z
 // ---------------------------------------------------------------------------
 
 /**
- * Legacy drafts stored a `tags` field. Strip it before validation so removing
- * tags from the model does not break existing local drafts.
- */
-const stripLegacyTags = (value: unknown): unknown => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return value;
-  }
-
-  const record = { ...(value as Record<string, unknown>) };
-  delete record.tags;
-  return record;
-};
-
-/**
  * Frontmatter as transported over the API and stored in D1.
  *
  * `@blog/content` owns the field rules (lengths, ISO date, category rules), so
- * Studio cannot accept a frontmatter the Astro build rejects.
+ * Studio cannot accept a frontmatter the Astro build rejects. Re-exported
+ * rather than mirrored so there is exactly one schema.
  */
-export const serializedFrontmatterSchema = z.preprocess(
-  stripLegacyTags,
-  contentSerializedFrontmatterSchema,
-);
+export const serializedFrontmatterSchema = contentSerializedFrontmatterSchema;
 
 export type SerializedFrontmatter = z.infer<typeof serializedFrontmatterSchema>;
 
@@ -263,7 +247,7 @@ export const createDraftRequestSchema = z.object({
   title: z.string().trim().min(1).max(200),
   slug: postSlugSchema,
   description: z.string().max(2000).default(""),
-  categories: categoriesSchema.default(["tech"]),
+  category: taxonomyIdSchema.default("tech"),
   markdown: z.string().default(""),
 });
 
@@ -549,7 +533,7 @@ export const publishedPostSummarySchema = z.object({
   title: z.string(),
   description: z.string(),
   created: isoDateTimeSchema.nullable(),
-  categories: z.array(z.string()),
+  category: z.string(),
   draft: z.boolean(),
   sha: z.string().min(1),
   htmlUrl: z.string().url().nullable(),

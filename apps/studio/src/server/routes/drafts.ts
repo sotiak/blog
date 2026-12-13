@@ -43,7 +43,7 @@ export const registerDraftRoutes = (app: AppType) => {
         date: now,
         id,
         description: input.description,
-        categories: input.categories,
+        category: input.category,
       });
 
       if (!created.ok) {

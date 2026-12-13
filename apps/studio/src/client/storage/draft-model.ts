@@ -110,10 +110,7 @@ export const frontmattersEqual = (
   left.created === right.created &&
   left.draft === right.draft &&
   left.id === right.id &&
-  left.categories.length === right.categories.length &&
-  left.categories.every(
-    (category, index) => category === right.categories[index],
-  );
+  left.category === right.category;
 
 /** Compares two editable contents. */
 export const draftContentsEqual = (

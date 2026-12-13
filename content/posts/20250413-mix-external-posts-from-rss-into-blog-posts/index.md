@@ -4,7 +4,7 @@ created: 2025-04-13T12:01:06.775Z
 draft: false
 description: ""
 id: 01JRQGCNPR70143HF9Y7KVNFY1
-categories: [tech]
+category: tech
 ---
 
 Astroで外部サイトのRSSから記事を取得して、ブログに混ぜて表示するときのメモ。

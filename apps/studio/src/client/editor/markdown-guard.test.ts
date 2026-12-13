@@ -25,9 +25,6 @@ describe("evaluateMarkdownSafety", () => {
     const supported = [
       "# 見出し\n\n本文です。\n",
       "- 項目1\n- 項目2\n\n1. 手順1\n2. 手順2\n",
-      "> [!NOTE]\n> 注記です。\n",
-      "> [!WARNING/Custom title]\n> カスタムタイトル。\n",
-      "> [!TIP]\n> - リスト\n> - リスト2\n",
       "| a | b |\n| --- | --- |\n| 1 | 2 |\n",
       "```ts\nconst value = 1;\n```\n",
       "- [ ] 未完了\n- [x] 完了\n",

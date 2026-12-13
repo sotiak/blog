@@ -17,27 +17,12 @@ export const taxonomyIdSchema = z.string().superRefine((value, context) => {
 });
 
 /**
- * Categories are an explicit non-empty set so list pages and badges can render
- * without inferring a fallback bucket.
- *
- * The duplicate check lives here so every transport that reuses this schema
- * rejects exactly what the Astro build rejects.
- */
-export const categoriesSchema = z
-  .array(taxonomyIdSchema)
-  .min(1, {
-    message: "At least one category is required.",
-  })
-  .refine((categories) => new Set(categories).size === categories.length, {
-    message: "Duplicate categories are not allowed.",
-  });
-
-/**
  * Schema for local Markdown posts.
  *
  * Frontmatter is strict so typos like `descripton` or `catgories` fail during
- * content sync instead of being silently ignored. Categories are open-ended;
- * the Web build derives the category pages from published posts.
+ * content sync instead of being silently ignored. A post has exactly one
+ * category; it is open-ended, and the Web build derives the category pages
+ * from published posts.
  */
 export const postSchema = z.strictObject({
   title: z.string(),
@@ -45,7 +30,7 @@ export const postSchema = z.strictObject({
   created: z.coerce.date(),
   draft: z.boolean().default(true),
   id: z.string(),
-  categories: categoriesSchema,
+  category: taxonomyIdSchema,
 });
 
 /** Parsed post frontmatter, with `created` coerced to a Date. */
@@ -68,7 +53,7 @@ export const serializedFrontmatterSchema = z.strictObject({
   created: z.iso.datetime(),
   draft: z.boolean(),
   id: z.string().min(1).max(200),
-  categories: categoriesSchema,
+  category: taxonomyIdSchema,
 });
 
 /** Validated frontmatter in its JSON transport shape (`created` as a string). */

@@ -9,9 +9,9 @@ import { validateTaxonomyValue } from "../taxonomy/taxonomy-logic";
  * Frontmatter form values and validation.
  *
  * The form is a flat view of `SerializedFrontmatter` (`created` as a
- * `datetime-local` string, `categories` as a chip array). Categories are
- * open-ended: any URL-safe value is accepted, including values that are not in
- * the curated label map.
+ * `datetime-local` string, `category` as a single selected value). Categories
+ * are open-ended: any URL-safe value is accepted, including values that are
+ * not in the curated label map.
  */
 
 export type FrontmatterFormValues = {
@@ -20,7 +20,7 @@ export type FrontmatterFormValues = {
   created: string;
   draft: boolean;
   id: string;
-  categories: string[];
+  category: string;
 };
 
 export type FrontmatterField = keyof FrontmatterFormValues;
@@ -59,7 +59,7 @@ export const formValuesFromFrontmatter = (
   created: toDateTimeLocalValue(frontmatter.created),
   draft: frontmatter.draft,
   id: frontmatter.id,
-  categories: [...frontmatter.categories],
+  category: frontmatter.category,
 });
 
 const fieldMessages: Readonly<Record<string, string>> = {
@@ -67,21 +67,16 @@ const fieldMessages: Readonly<Record<string, string>> = {
   description: "説明は 2000 文字以内で入力してください。",
   created: "作成日時を正しい形式で入力してください。",
   id: "ID は必須です。",
-  categories: "カテゴリを 1 つ以上選択してください。",
+  category: "カテゴリを選択してください。",
 };
 
-const categoryFieldError = (values: readonly string[]): string | null => {
-  if (values.length === 0) {
-    return "カテゴリを 1 つ以上選択してください。";
+const categoryFieldError = (value: string): string | null => {
+  if (value.trim().length === 0) {
+    return "カテゴリを選択してください。";
   }
 
-  const invalid = values.find((value) => !isValidTaxonomyId(value));
-  if (invalid !== undefined) {
-    return `カテゴリ「${invalid}」は使用できません。${validateTaxonomyValue(invalid) ?? ""}`;
-  }
-
-  if (new Set(values).size !== values.length) {
-    return "カテゴリが重複しています。";
+  if (!isValidTaxonomyId(value)) {
+    return `カテゴリ「${value}」は使用できません。${validateTaxonomyValue(value) ?? ""}`;
   }
 
   return null;
@@ -98,7 +93,7 @@ const mapSchemaIssue = (
     field === "created" ||
     field === "draft" ||
     field === "id" ||
-    field === "categories"
+    field === "category"
   ) {
     return {
       field,
@@ -119,8 +114,8 @@ export const validateFrontmatterForm = (
     errors.created = "作成日時を正しい形式で入力してください。";
   }
 
-  const categoryError = categoryFieldError(values.categories);
-  if (categoryError) errors.categories = categoryError;
+  const categoryError = categoryFieldError(values.category);
+  if (categoryError) errors.category = categoryError;
 
   const candidate = {
     title: values.title,
@@ -128,7 +123,7 @@ export const validateFrontmatterForm = (
     created: created ?? values.created,
     draft: values.draft,
     id: values.id,
-    categories: [...values.categories],
+    category: values.category,
   };
 
   const parsed = serializedFrontmatterSchema.safeParse(candidate);

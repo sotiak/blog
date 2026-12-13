@@ -13,7 +13,7 @@ const frontmatter: SerializedFrontmatter = {
   created: "2026-12-11T00:00:00.000Z",
   draft: true,
   id: "post-id",
-  categories: ["tech"],
+  category: "tech",
 };
 
 describe("frontmatter form", () => {
@@ -29,6 +29,7 @@ describe("frontmatter form", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.frontmatter.title).toBe("テスト記事");
+      expect(result.frontmatter.category).toBe("tech");
     }
   });
 
@@ -42,47 +43,37 @@ describe("frontmatter form", () => {
     }
   });
 
-  it("requires at least one category", () => {
+  it("requires a category", () => {
     const values = {
       ...formValuesFromFrontmatter(frontmatter),
-      categories: [],
+      category: "",
     };
     const result = validateFrontmatterForm(values);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.categories).toMatch(/カテゴリ/);
+    if (!result.ok) expect(result.errors.category).toMatch(/カテゴリ/);
   });
 
   it("accepts arbitrary URL-safe categories", () => {
     const values = {
       ...formValuesFromFrontmatter(frontmatter),
-      categories: ["papercraft"],
+      category: "papercraft",
     };
     const result = validateFrontmatterForm(values);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.frontmatter.categories).toEqual(["papercraft"]);
+      expect(result.frontmatter.category).toBe("papercraft");
     }
   });
 
   it("rejects category values that are not URL-safe", () => {
     const values = {
       ...formValuesFromFrontmatter(frontmatter),
-      categories: ["My Category"],
+      category: "My Category",
     };
     const result = validateFrontmatterForm(values);
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.errors.categories).toMatch(/使用できません/);
+      expect(result.errors.category).toMatch(/使用できません/);
     }
-  });
-
-  it("rejects duplicate categories", () => {
-    const values = {
-      ...formValuesFromFrontmatter(frontmatter),
-      categories: ["tech", "tech"],
-    };
-    const result = validateFrontmatterForm(values);
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.categories).toMatch(/重複/);
   });
 });

@@ -4,7 +4,7 @@ created: 2025-01-30T09:31:37.394Z
 draft: false
 description: ""
 id: 01JJV8TFHJVEY0090QKHH6E9WC
-categories: [journal]
+category: journal
 ---
 
 インフルエンザ感染者数が過去最大と話題ですが、2度目（もしかしたら3度目）のCOVID-19🦠罹患となりました。

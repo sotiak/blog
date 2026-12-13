@@ -43,8 +43,6 @@
   --color-red-100: oklch(95.3% 0.022 17.38);
   --color-red-600: oklch(60.1% 0.214 22.18);
 
-  --spacing-callout-x: 0.75rem;
-  --spacing-callout-y: 1rem;
   --spacing-link-underline-offset: 0.1875rem;
 
   /* The interface is angular by design: every corner stays square. */
@@ -70,17 +68,8 @@
   --color-link-hover: var(--color-surface-inverse);
   --color-link-hover-foreground: var(--color-surface-primary);
   --color-focus-ring: var(--color-blue-700);
-  --color-accent-info: var(--color-blue-600);
-  --color-accent-info-surface: var(--color-blue-100);
-  --color-accent-success: var(--color-green-600);
-  --color-accent-success-surface: var(--color-green-100);
-  --color-accent-warning: var(--color-orange-500);
-  --color-accent-warning-surface: var(--color-orange-100);
-  --color-accent-danger: var(--color-red-600);
-  --color-accent-danger-surface: var(--color-red-100);
 
   --component-link-underline-offset: var(--spacing-link-underline-offset);
-  --component-callout-border: var(--color-border-subtle);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -98,30 +87,6 @@
     --color-link-hover: var(--color-surface-inverse);
     --color-link-hover-foreground: var(--color-surface-primary);
     --color-focus-ring: var(--color-blue-600);
-    --color-accent-info: oklch(76% 0.12 252.37);
-    --color-accent-info-surface: color-mix(
-      in oklab,
-      var(--color-accent-info) 22%,
-      var(--color-surface-primary)
-    );
-    --color-accent-success: oklch(78% 0.13 149.21);
-    --color-accent-success-surface: color-mix(
-      in oklab,
-      var(--color-accent-success) 22%,
-      var(--color-surface-primary)
-    );
-    --color-accent-warning: oklch(83% 0.12 67.8);
-    --color-accent-warning-surface: color-mix(
-      in oklab,
-      var(--color-accent-warning) 22%,
-      var(--color-surface-primary)
-    );
-    --color-accent-danger: oklch(74% 0.16 22.18);
-    --color-accent-danger-surface: color-mix(
-      in oklab,
-      var(--color-accent-danger) 22%,
-      var(--color-surface-primary)
-    );
   }
 }
 
@@ -460,101 +425,13 @@ article a:visited:focus-visible {
   background-color: var(--color-surface-hover);
 }
 
-.markdown-alert {
-  --callout-color: var(--color-accent-info);
-  --callout-title-bg: var(--color-accent-info-surface);
-  --callout-icon: "i";
-  margin-block: 1.75rem;
-  padding-block: var(--spacing-callout-y);
-  padding-inline: var(--spacing-callout-x);
-  border: 1px solid var(--component-callout-border);
-  border-inline-start: 3px solid var(--callout-color);
-  border-radius: var(--radius-panel);
-  background-color: color-mix(
-    in oklab,
-    var(--callout-title-bg) 55%,
-    var(--color-surface-primary)
-  );
-}
-
-.markdown-alert > :first-child {
-  margin-block-start: 0;
-}
-
-.markdown-alert > :last-child {
-  margin-block-end: 0;
-}
-
-.markdown-alert .markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-block: 0 0.35rem;
-  color: var(--color-foreground);
-  font-size: 0.875rem;
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.4;
-}
-
-.markdown-alert .markdown-alert-title::before {
-  content: var(--callout-icon);
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1rem;
-  block-size: 1rem;
-  border-radius: 0;
-  background-color: var(--callout-title-bg);
-  color: var(--callout-color);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.markdown-alert p {
-  margin-block: 0.5rem;
-}
-
-.markdown-alert-note {
-  --callout-color: var(--color-accent-info);
-  --callout-title-bg: var(--color-accent-info-surface);
-  --callout-icon: "i";
-}
-
-.markdown-alert-tip {
-  --callout-color: var(--color-accent-success);
-  --callout-title-bg: var(--color-accent-success-surface);
-  --callout-icon: "!";
-}
-
-.markdown-alert-important {
-  --callout-color: var(--color-accent-warning);
-  --callout-title-bg: var(--color-accent-warning-surface);
-  --callout-icon: "!";
-}
-
-.markdown-alert-warning {
-  --callout-color: var(--color-accent-warning);
-  --callout-title-bg: var(--color-accent-warning-surface);
-  --callout-icon: "!";
-}
-
-.markdown-alert-caution {
-  --callout-color: var(--color-accent-danger);
-  --callout-title-bg: var(--color-accent-danger-surface);
-  --callout-icon: "!";
-}
-
 /*
  * Forced Colors Mode replaces author colors. Keep boundaries for surfaces
  * that would otherwise disappear with their backgrounds.
  */
 @media (forced-colors: active) {
   article :not(pre) > code,
-  .ui-panel,
-  .markdown-alert {
+  .ui-panel {
     border-color: CanvasText;
   }
 

@@ -4,5 +4,5 @@ created: __DATE__
 draft: true
 description: ""
 id: __ID__
-categories: [journal]
+category: journal
 ---

@@ -127,9 +127,9 @@ svg.lucide:not([class*="size-"]) {
 
 /* Writing surface follows sizu.me: 16.1px / line-height 2 / 0.03em tracking. */
 /*
- * Radius policy: card-like surfaces (callouts, blockquotes, code blocks,
- * images, overlays, dialogs) share the `--radius-lg` token; controls
- * (inputs, buttons, inline code) use `--radius-md`; pills are `rounded-full`.
+ * Radius policy: card-like surfaces (blockquotes, code blocks, images,
+ * overlays, dialogs) share the `--radius-lg` token; controls (inputs, buttons,
+ * inline code) use `--radius-md`; pills are `rounded-full`.
  */
 /* sizu.me writing surface: 17.066px / 1.85 prose, 0.483px tracking. */
 .prose-editor {
@@ -316,31 +316,6 @@ svg.lucide:not([class*="size-"]) {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.prose-editor .callout {
-  border-radius: var(--radius-lg);
-  margin-block: 1em;
-  padding: 0.75rem 1rem;
-}
-
-.prose-editor .callout-title {
-  font-weight: 700;
-  margin-bottom: 0.25rem;
-}
-
-.prose-editor .callout[data-callout-type="note"],
-.prose-editor .callout[data-callout-type="tip"] {
-  background: color-mix(in oklab, var(--accent) 8%, transparent);
-}
-
-.prose-editor .callout[data-callout-type="important"],
-.prose-editor .callout[data-callout-type="warning"] {
-  background: color-mix(in oklab, var(--warning) 14%, transparent);
-}
-
-.prose-editor .callout[data-callout-type="caution"] {
-  background: color-mix(in oklab, var(--danger) 8%, transparent);
 }
 
 .prose-editor .is-editor-empty::before,

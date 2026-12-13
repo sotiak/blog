@@ -1,4 +1,5 @@
 import {
+  countCategories,
   getCategoryDefinitions,
   getCategoryLabel,
   type CategoryDefinition,
@@ -9,13 +10,9 @@ export type CategorySummary = CategoryDefinition & { count: number };
 
 /** Builds the labelled, counted list shown on `/categories`. */
 export const getCategorySummaries = async (): Promise<CategorySummary[]> => {
-  const counts = new Map<string, number>();
-
-  for (const post of await getPublishedPosts()) {
-    for (const id of post.data.categories) {
-      counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-  }
+  const counts = countCategories(
+    (await getPublishedPosts()).map((post) => post.data.category),
+  );
 
   return getCategoryDefinitions(counts.keys()).map((definition) => ({
     ...definition,
@@ -27,8 +24,8 @@ export const getCategorySummaries = async (): Promise<CategorySummary[]> => {
 export const getCategoryEntries = async (
   id: string,
 ): Promise<{ label: string; posts: Post[] }> => {
-  const posts = (await getPublishedPosts()).filter((post) =>
-    post.data.categories.includes(id),
+  const posts = (await getPublishedPosts()).filter(
+    (post) => post.data.category === id,
   );
 
   return { label: getCategoryLabel(id), posts };

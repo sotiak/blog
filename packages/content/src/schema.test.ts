@@ -6,13 +6,21 @@ import {
   type SerializedFrontmatter,
 } from "./schema";
 
+/** The valid frontmatter without its category, for missing-field tests. */
+const withoutCategory = (
+  frontmatter: Record<string, unknown>,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(frontmatter).filter(([key]) => key !== "category"),
+  );
+
 const validFrontmatter = {
   title: "Example",
   description: "",
   created: "2026-12-11T00:00:00Z",
   draft: false,
   id: "01J8RCDZ00264V21QGG4B6AYFB",
-  categories: ["journal"],
+  category: "journal",
 };
 
 describe("postSchema", () => {
@@ -34,7 +42,7 @@ describe("postSchema", () => {
       description: validFrontmatter.description,
       created: validFrontmatter.created,
       id: validFrontmatter.id,
-      categories: validFrontmatter.categories,
+      category: validFrontmatter.category,
     };
     const parsed = postSchema.parse(withoutOptional);
 
@@ -52,41 +60,36 @@ describe("postSchema", () => {
     expect(() =>
       postSchema.parse({ ...validFrontmatter, descripton: "typo" }),
     ).toThrow();
+    expect(() =>
+      postSchema.parse({
+        ...validFrontmatter,
+        category: undefined,
+        categories: ["journal"],
+      }),
+    ).toThrow();
   });
 
   it("accepts arbitrary URL-safe categories", () => {
     expect(
-      postSchema.parse({ ...validFrontmatter, categories: ["diary"] })
-        .categories,
-    ).toEqual(["diary"]);
+      postSchema.parse({ ...validFrontmatter, category: "diary" }).category,
+    ).toBe("diary");
     expect(
-      postSchema.parse({ ...validFrontmatter, categories: ["book-review"] })
-        .categories,
-    ).toEqual(["book-review"]);
+      postSchema.parse({ ...validFrontmatter, category: "book-review" })
+        .category,
+    ).toBe("book-review");
   });
 
-  it("rejects categories that are not URL-safe", () => {
+  it("rejects values that are not URL-safe", () => {
     expect(() =>
-      postSchema.parse({ ...validFrontmatter, categories: ["hello world"] }),
+      postSchema.parse({ ...validFrontmatter, category: "hello world" }),
     ).toThrow("URL-safe characters");
     expect(() =>
-      postSchema.parse({ ...validFrontmatter, categories: [""] }),
+      postSchema.parse({ ...validFrontmatter, category: "" }),
     ).toThrow("URL-safe characters");
   });
 
-  it("requires at least one category", () => {
-    expect(() =>
-      postSchema.parse({ ...validFrontmatter, categories: [] }),
-    ).toThrow("At least one category is required.");
-  });
-
-  it("rejects duplicate categories", () => {
-    expect(() =>
-      postSchema.parse({
-        ...validFrontmatter,
-        categories: ["tech", "tech"],
-      }),
-    ).toThrow("Duplicate categories are not allowed.");
+  it("requires exactly one category", () => {
+    expect(() => postSchema.parse(withoutCategory(validFrontmatter))).toThrow();
   });
 
   it("rejects an invalid date", () => {
@@ -118,26 +121,26 @@ describe("serializedFrontmatterSchema", () => {
     expect(parsed.created).toBe("2026-12-11T00:00:00Z");
   });
 
-  it("rejects duplicate categories like the Astro build", () => {
+  it("rejects the removed categories array", () => {
     expect(
       serializedFrontmatterSchema.safeParse({
-        ...validFrontmatter,
-        categories: ["tech", "tech"],
+        ...withoutCategory(validFrontmatter),
+        categories: ["tech"],
       }).success,
     ).toBe(false);
   });
 
-  it("rejects non-empty category lists only", () => {
+  it("rejects non-URL-safe category values", () => {
     expect(
       serializedFrontmatterSchema.safeParse({
         ...validFrontmatter,
-        categories: [],
+        category: "hello world",
       }).success,
     ).toBe(false);
     expect(
       serializedFrontmatterSchema.safeParse({
         ...validFrontmatter,
-        categories: ["hello world"],
+        category: "",
       }).success,
     ).toBe(false);
   });

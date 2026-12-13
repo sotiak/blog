@@ -1,24 +1,25 @@
 import { parsePostSource } from "@blog/content";
 import { BASE_BRANCH, type Publication } from "../../../shared/contracts";
-import { applyPublicationEvent } from "../../../shared/publication-state";
+import {
+  advancePublicationStage,
+  InvalidPublicationTransitionError,
+  isTerminalStage,
+  type PublicationEvent,
+} from "../../../shared/publication-state";
 import { internalError } from "../../lib/errors";
 import { gitBlobSha } from "../../lib/hash";
+import { log } from "../../lib/logger";
 import { decodeUtf8 } from "../../lib/text";
 import { insertAuditLog } from "../../repositories/audit-log";
 import { getIntent } from "../../repositories/publication-intents";
 import {
   getPublication,
   updatePublication,
+  type PublicationPatch,
 } from "../../repositories/publications";
 import { GitHubError } from "../github/types";
 import { assertStudioBranch } from "./branch";
 import type { PublicationContext } from "./context";
-import {
-  GITHUB_ERROR,
-  HEAD_CHANGED,
-  PublicationFailure,
-  SNAPSHOT_INVALID,
-} from "./errors";
 import { buildPullRequestBody, commitHeadline } from "./intents";
 import {
   loadSnapshot,
@@ -27,40 +28,134 @@ import {
 } from "./snapshots";
 
 /**
- * Publication processor.
- *
- * Executes the GitHub writes for an approved snapshot:
- * commit (if needed) -> draft PR -> (publish only) ready for review -> auto
- * merge. The snapshot is the only content source, and the approved head SHA is
- * re-checked before every write.
+ * Publication processor: executes the GitHub writes for an approved snapshot
+ * (commit -> draft PR -> ready for review -> auto merge). The snapshot is the
+ * only content source, and the approved head SHA is re-checked before writes.
  */
 
-const isTerminal = (publication: Publication): boolean =>
-  publication.status === "published" ||
-  publication.status === "failed" ||
-  publication.status === "cancelled";
+/** Failure codes persisted on the publication record and exposed by the API. */
+const HEAD_CHANGED = "head_changed";
+const SNAPSHOT_INVALID = "snapshot_invalid";
+const GITHUB_ERROR = "github_error";
 
-const updateStage = async (
+/** A processing failure; never carries draft content or credentials. */
+class PublicationFailure extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "PublicationFailure";
+  }
+}
+
+const failureCode = (error: unknown): string =>
+  error instanceof Error && "code" in error
+    ? String((error as { code: unknown }).code)
+    : "processing_failed";
+
+/** Writes one audit log entry for a publication (spec §17.1). */
+export const writePublicationAudit = async (
   context: PublicationContext,
   publication: Publication,
-  event: Parameters<typeof applyPublicationEvent>[1],
-  patch: Parameters<typeof updatePublication>[2],
-): Promise<Publication> => {
-  const status = applyPublicationEvent(publication.status, event);
-  const now = context.now().toISOString();
+  entry: {
+    result: "started" | "succeeded" | "failed" | "cancelled";
+    createdAt: string;
+    errorCode?: string | null;
+  },
+): Promise<void> => {
+  const intent = await getIntent(context.db, publication.intentId);
+  await insertAuditLog(context.db, {
+    id: context.randomUUID(),
+    actorId: intent?.actorId ?? "unknown",
+    action: publication.action,
+    draftId: publication.draftId,
+    draftRevision: publication.draftRevision,
+    snapshotHash: publication.snapshotHash,
+    result: entry.result,
+    commitSha: publication.commitSha,
+    prNumber: publication.prNumber,
+    errorCode: entry.errorCode ?? null,
+    createdAt: entry.createdAt,
+  });
+};
+
+/**
+ * The single way a stage is advanced in D1. Returns `null` when the event is
+ * not valid for the current stage; the processor treats that as a bug while
+ * polling treats it as a duplicate observation.
+ */
+export const advanceStage = async (
+  context: PublicationContext,
+  publication: Publication,
+  event: PublicationEvent,
+  patch: PublicationPatch = {},
+): Promise<Publication | null> => {
+  const status = advancePublicationStage(publication.status, event);
+  if (!status) return null;
+
   await updatePublication(
     context.db,
     publication.id,
     { ...patch, status },
-    now,
+    context.now().toISOString(),
   );
 
-  const updated = await getPublication(context.db, publication.id);
+  return { ...publication, ...patch, status };
+};
+
+const updateStage = async (
+  context: PublicationContext,
+  publication: Publication,
+  event: PublicationEvent,
+  patch: PublicationPatch = {},
+): Promise<Publication> => {
+  const updated = await advanceStage(context, publication, event, patch);
   if (!updated) {
-    throw internalError("Publication disappeared while updating.");
+    throw new InvalidPublicationTransitionError(publication.status, event);
   }
 
   return updated;
+};
+
+/**
+ * Runs one approved attempt: start audit, process, mark failure, reload
+ * (spec §8.6, §13.2). Shared by confirm and retry to keep the write order.
+ */
+export const runPublicationAttempt = async (
+  context: PublicationContext,
+  publicationId: string,
+  startedAt: string,
+): Promise<Publication | null> => {
+  const publication = await getPublication(context.db, publicationId);
+  if (!publication) return null;
+
+  await writePublicationAudit(context, publication, {
+    result: "started",
+    createdAt: startedAt,
+  });
+
+  try {
+    await processPublication(context, publicationId);
+  } catch (error) {
+    const code = failureCode(error);
+    const failedAt = context.now().toISOString();
+
+    await updatePublication(
+      context.db,
+      publicationId,
+      { status: "failed", errorCode: code },
+      failedAt,
+    );
+    await writePublicationAudit(context, publication, {
+      result: "failed",
+      errorCode: code,
+      createdAt: failedAt,
+    });
+    log.error("Publication attempt failed", { publicationId, code });
+  }
+
+  return getPublication(context.db, publicationId);
 };
 
 const toGitHubFailure = (error: unknown): never => {
@@ -118,7 +213,7 @@ const ensureIndexPathGuard = (files: readonly LoadedSnapshotFile[]): void => {
 };
 
 /** Processes an approved publication. */
-export const processPublication = async (
+const processPublication = async (
   context: PublicationContext,
   publicationId: string,
 ): Promise<Publication> => {
@@ -127,7 +222,7 @@ export const processPublication = async (
     throw internalError("Publication not found.");
   }
 
-  if (isTerminal(publication)) {
+  if (isTerminalStage(publication.status)) {
     return publication;
   }
 
@@ -161,6 +256,14 @@ export const processPublication = async (
     payload: snapshot,
   });
   ensureIndexPathGuard(files);
+
+  const headline = commitHeadline(titleFromFiles(files));
+  const pullRequestBody = buildPullRequestBody({
+    draftId: publication.draftId,
+    publicationId: publication.id,
+    snapshotHash: publication.snapshotHash,
+    action: publication.action,
+  });
 
   try {
     // 1) Commit step.
@@ -200,13 +303,8 @@ export const processPublication = async (
         const commit = await context.github.createCommitOnBranch({
           branch,
           expectedHeadOid,
-          headline: commitHeadline(titleFromFiles(files)),
-          body: buildPullRequestBody({
-            draftId: publication.draftId,
-            publicationId: publication.id,
-            snapshotHash: publication.snapshotHash,
-            action: publication.action,
-          }),
+          headline,
+          body: pullRequestBody,
           additions: files.map((file) => ({
             path: file.path,
             contentsBase64: file.base64,
@@ -231,13 +329,8 @@ export const processPublication = async (
     // 2) Pull request step.
     if (publication.prNumber === null) {
       const pullRequest = await context.github.createPullRequest({
-        title: commitHeadline(titleFromFiles(files)),
-        body: buildPullRequestBody({
-          draftId: publication.draftId,
-          publicationId: publication.id,
-          snapshotHash: publication.snapshotHash,
-          action: publication.action,
-        }),
+        title: headline,
+        body: pullRequestBody,
         head: branch,
         base: BASE_BRANCH,
         draft: true,
@@ -333,18 +426,8 @@ const finalizeAudit = async (
   publication: Publication,
   result: "succeeded" | "cancelled",
 ): Promise<void> => {
-  const intent = await getIntent(context.db, publication.intentId);
-  await insertAuditLog(context.db, {
-    id: context.randomUUID(),
-    actorId: intent?.actorId ?? "unknown",
-    action: publication.action,
-    draftId: publication.draftId,
-    draftRevision: publication.draftRevision,
-    snapshotHash: publication.snapshotHash,
+  await writePublicationAudit(context, publication, {
     result,
-    commitSha: publication.commitSha,
-    prNumber: publication.prNumber,
-    errorCode: null,
     createdAt: context.now().toISOString(),
   });
 };

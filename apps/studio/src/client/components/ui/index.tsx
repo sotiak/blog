@@ -11,14 +11,6 @@ import styles from "./primitives.module.css";
 
 export { Button } from "./button";
 export { Dialog, type DialogProps } from "./dialog";
-export {
-  Menu,
-  MenuContent,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuItem,
-  MenuSeparator,
-} from "./menu";
 
 export const Card = ({
   children,

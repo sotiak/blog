@@ -21,7 +21,6 @@ import {
   notFound,
 } from "../../lib/errors";
 import { listAssets } from "../../repositories/assets";
-import { insertAuditLog } from "../../repositories/audit-log";
 import { getDraft } from "../../repositories/drafts";
 import {
   consumeIntentAndCreatePublication,
@@ -32,12 +31,11 @@ import {
   getLatestPublicationForDraft,
   getPublication,
   getPublicationByIntent,
-  updatePublication,
 } from "../../repositories/publications";
 import { assertStudioBranch, buildStudioBranchName } from "./branch";
 import type { PublicationContext } from "./context";
 import { planPublicationFiles } from "./files";
-import { processPublication } from "./processor";
+import { runPublicationAttempt } from "./processor";
 import { loadSnapshot, writeSnapshot } from "./snapshots";
 
 /**
@@ -94,27 +92,20 @@ const resolvePublication = async (
     throw badRequest("Publication does not belong to this draft.");
   }
 
-  // A merged or published publication is finalized. New draft changes are a
-  // separate publication with a new branch (spec §14.3).
-  if (latest.status === "published" || latest.mergeCommitSha) {
-    if (input.action === "update_pr") {
-      throw conflict("この公開処理は既にマージ済みです。");
-    }
-    return { kind: "new", branchName: null };
-  }
+  // A merged, published, cancelled or failed publication cannot be updated; new
+  // draft changes are a separate publication with a new branch (spec §14.3).
+  const finalizedReason =
+    latest.status === "published" || latest.mergeCommitSha
+      ? "この公開処理は既にマージ済みです。"
+      : latest.status === "cancelled"
+        ? "取消済みの公開処理は更新できません。"
+        : latest.status === "failed"
+          ? "失敗した公開処理は retry で再試行するか、新しい公開処理を開始してください。"
+          : null;
 
-  if (latest.status === "cancelled") {
+  if (finalizedReason) {
     if (input.action === "update_pr") {
-      throw conflict("取消済みの公開処理は更新できません。");
-    }
-    return { kind: "new", branchName: null };
-  }
-
-  if (latest.status === "failed") {
-    if (input.action === "update_pr") {
-      throw conflict(
-        "失敗した公開処理は retry で再試行するか、新しい公開処理を開始してください。",
-      );
+      throw conflict(finalizedReason);
     }
     return { kind: "new", branchName: null };
   }
@@ -131,13 +122,10 @@ const resolvePublication = async (
     throw conflict("前回の公開処理が完了していません。");
   }
 
-  if (latest.prNumber !== null && input.action === "commit") {
-    throw conflict(
-      "Pull Request が既に存在します。Update PR または Publish を使用してください。",
-    );
-  }
-
-  if (latest.prNumber !== null && input.action === "create_pr") {
+  if (
+    latest.prNumber !== null &&
+    (input.action === "commit" || input.action === "create_pr")
+  ) {
     throw conflict(
       "Pull Request が既に存在します。Update PR または Publish を使用してください。",
     );
@@ -431,51 +419,11 @@ export const confirmPublicationIntent = async (
     throw conflict("Publication intent is being consumed. Try again.");
   }
 
-  await insertAuditLog(context.db, {
-    id: context.randomUUID(),
-    actorId,
-    action: intent.action,
-    draftId: intent.draftId,
-    draftRevision: intent.draftRevision,
-    snapshotHash: intent.snapshotHash,
-    result: "started",
-    commitSha: null,
-    prNumber: null,
-    errorCode: null,
-    createdAt: nowIso,
-  });
-
-  try {
-    await processPublication(context, publicationId);
-  } catch (error) {
-    const code =
-      error instanceof Error && "code" in error
-        ? String((error as { code: unknown }).code)
-        : "processing_failed";
-
-    await updatePublication(
-      context.db,
-      publicationId,
-      { status: "failed", errorCode: code },
-      context.now().toISOString(),
-    );
-
-    await insertAuditLog(context.db, {
-      id: context.randomUUID(),
-      actorId,
-      action: intent.action,
-      draftId: intent.draftId,
-      draftRevision: intent.draftRevision,
-      snapshotHash: intent.snapshotHash,
-      result: "failed",
-      commitSha: null,
-      prNumber: null,
-      errorCode: code,
-      createdAt: context.now().toISOString(),
-    });
-  }
-
-  const publication = await getPublication(context.db, publicationId);
+  const publication = await runPublicationAttempt(
+    context,
+    publicationId,
+    nowIso,
+  );
   if (!publication) {
     throw internalError("Publication record was not created.");
   }
