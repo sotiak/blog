@@ -15,7 +15,7 @@ const codeThemes = {
     type: "light" as const,
     colors: {
       "editor.background": "#111111",
-      "editor.foreground": "#f9f9fa",
+      "editor.foreground": "#f7f9fc",
     },
     tokenColors: [],
   },

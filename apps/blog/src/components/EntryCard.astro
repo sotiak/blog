@@ -9,15 +9,31 @@ const { entry } = Astro.props;
 
 // https://docs.astro.build/en/guides/content-collections/#working-with-dates-in-the-frontmatter
 const isoDateTime = entry.data.created.toISOString();
-const created = isoDateTime.slice(0, 10);
+const created = entry.data.created.toLocaleDateString("ja-JP", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const rawDescription = entry.data.description.trim();
+const description =
+  rawDescription && !/^(?:-|blank)$/i.test(rawDescription)
+    ? rawDescription
+    : null;
 const href = getPostHref(entry);
 ---
 
-<div class="block text-base sm:flex sm:flex-wrap sm:items-baseline sm:gap-1">
-  <span class="whitespace-nowrap">
-    <time datetime={isoDateTime}>{created}</time>:
-  </span>
-  <a href={href} class="text-link inline underline decoration-dotted">
-    {entry.data.title}
-  </a>
+<div class="space-y-2">
+  <time datetime={isoDateTime} class="text-foreground-body block text-sm">
+    {created}
+  </time>
+  <h2 class="text-xl leading-snug font-semibold tracking-tight">
+    <a href={href} class="text-link">
+      {entry.data.title}
+    </a>
+  </h2>
+  {description && (
+    <p class="text-foreground-body text-pretty text-sm leading-relaxed">
+      {description}
+    </p>
+  )}
 </div>

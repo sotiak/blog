@@ -13,11 +13,11 @@ const { entries } = Astro.props;
 <Container>
   <div class="mt-10" data-pagefind-ignore="all">
     {Astro.slots.has("header") && (
-      <div class="mb-4">
+      <div class="mb-8">
         <slot name="header" />
       </div>
     )}
-    <ul id="entry-list" class="flex flex-col gap-2" data-entry-list>
+    <ul id="entry-list" class="flex flex-col gap-10" data-entry-list>
       {entries.map((entry) => {
         return (
           <li data-entry data-categories={entry.data.categories.join(",")}>
