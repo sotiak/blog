@@ -12,6 +12,7 @@ type FooterLink = {
 
 export const FOOTER_LINKS: readonly FooterLink[] = [
   { href: "/rss.xml", label: "Feed", emoji: "📡", external: false },
+  { href: "/search", label: "Search", emoji: "🔍", external: false },
   {
     href: "https://bsky.app/profile/736b.moe",
     label: "Bluesky",
@@ -30,5 +31,4 @@ export const FOOTER_LINKS: readonly FooterLink[] = [
     emoji: "🐦",
     external: true,
   },
-  { href: "/search", label: "Search", emoji: "🔍", external: false },
 ];
