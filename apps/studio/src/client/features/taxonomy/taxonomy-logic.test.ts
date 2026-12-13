@@ -19,7 +19,7 @@ const suggestion = (
 
 const suggestions: TaxonomySuggestion[] = [
   suggestion("tech", 12, "Tech"),
-  suggestion("scrap-notes", 4, "Scrap Notes"),
+  suggestion("journal", 4, "Journal"),
   suggestion("typescript", 9, "TypeScript"),
 ];
 
@@ -27,7 +27,7 @@ describe("taxonomy value rules", () => {
   it("accepts URL-safe values including uppercase and dots", () => {
     for (const value of [
       "tech",
-      "scrap-notes",
+      "journal",
       "Nix",
       "typescript",
       "v2.release",
@@ -110,10 +110,10 @@ describe("suggestion filtering", () => {
     ).toEqual(["typescript"]);
     expect(
       filterTaxonomySuggestions(suggestions, {
-        query: "SCRAP",
+        query: "JOUR",
         selected: [],
       }).map((entry) => entry.value),
-    ).toEqual(["scrap-notes"]);
+    ).toEqual(["journal"]);
   });
 
   it("excludes already-selected values and respects the limit", () => {
@@ -122,7 +122,7 @@ describe("suggestion filtering", () => {
         query: "",
         selected: ["tech"],
       }).map((entry) => entry.value),
-    ).toEqual(["scrap-notes", "typescript"]);
+    ).toEqual(["journal", "typescript"]);
 
     expect(
       filterTaxonomySuggestions(suggestions, {
@@ -184,10 +184,10 @@ describe("searchable select options", () => {
     ).toEqual(["typescript"]);
     expect(
       filterTaxonomySuggestions(suggestions, {
-        query: "scrap",
+        query: "jour",
         selected: [],
       }).map((entry) => entry.value),
-    ).toEqual(["scrap-notes"]);
+    ).toEqual(["journal"]);
   });
 
   it("returns no options for an unmatched invalid query", () => {
@@ -198,7 +198,7 @@ describe("searchable select options", () => {
   it("keeps usage counts for suggestions and removes selected values", () => {
     const options = buildTaxonomyOptions(suggestions, "", ["tech"]);
     expect(options.map((option) => option.value)).toEqual([
-      "scrap-notes",
+      "journal",
       "typescript",
     ]);
     expect(options[0]?.count).toBe(4);

@@ -4,7 +4,7 @@ description: blank
 created: 2026-04-26T17:03:00
 draft: false
 id: dd56e32c-b855-4c58-aa04-10ee571ae033
-categories: [scrap-notes]
+categories: [journal]
 ---
 
 > There are many channels through which attackers might try to send prompt injections. However, one location is particularly easy to observe - the public web.

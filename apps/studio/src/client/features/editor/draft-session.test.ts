@@ -284,8 +284,8 @@ describe("local draft record transitions", () => {
     expect(frontmattersEqual(frontmatter(), frontmatter())).toBe(true);
     expect(
       frontmattersEqual(
-        frontmatter({ categories: ["tech", "scrap-notes"] }),
-        frontmatter({ categories: ["scrap-notes", "tech"] }),
+        frontmatter({ categories: ["tech", "journal"] }),
+        frontmatter({ categories: ["journal", "tech"] }),
       ),
     ).toBe(false);
   });

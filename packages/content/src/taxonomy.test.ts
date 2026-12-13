@@ -9,7 +9,7 @@ import {
 describe("taxonomy", () => {
   it("validates URL-safe identifiers", () => {
     expect(isValidTaxonomyId("tech")).toBe(true);
-    expect(isValidTaxonomyId("scrap-notes")).toBe(true);
+    expect(isValidTaxonomyId("journal")).toBe(true);
     expect(isValidTaxonomyId("Nix")).toBe(true);
     expect(isValidTaxonomyId("diary_2026")).toBe(true);
     expect(isValidTaxonomyId("v1.2")).toBe(true);
@@ -26,21 +26,22 @@ describe("taxonomy", () => {
 
   it("resolves known category labels and falls back to the ID", () => {
     expect(getCategoryLabel("tech")).toBe("Tech");
-    expect(getCategoryLabel("scrap-notes")).toBe("Scrap Notes");
+    expect(getCategoryLabel("journal")).toBe("Journal");
     expect(getCategoryLabel("diary")).toBe("diary");
-    expect(Object.keys(CATEGORY_LABELS)).toEqual(["tech", "scrap-notes"]);
+    expect(Object.keys(CATEGORY_LABELS)).toEqual(["tech", "journal"]);
   });
 
   it("builds definitions only for observed IDs", () => {
-    const categories = getCategoryDefinitions(["tech", "scrap-notes", "tech"]);
+    const categories = getCategoryDefinitions(["tech", "journal", "tech"]);
     expect(categories).toHaveLength(2);
     expect(categories.find((category) => category.id === "tech")).toEqual({
       id: "tech",
       label: "Tech",
     });
-    expect(
-      categories.find((category) => category.id === "scrap-notes"),
-    ).toEqual({ id: "scrap-notes", label: "Scrap Notes" });
+    expect(categories.find((category) => category.id === "journal")).toEqual({
+      id: "journal",
+      label: "Journal",
+    });
   });
 
   it("sorts definitions by display label", () => {

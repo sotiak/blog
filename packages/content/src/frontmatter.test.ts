@@ -17,7 +17,7 @@ description: ""
 created: 2026-12-11T00:00:00Z
 draft: false
 id: 01J8RCDZ00264V21QGG4B6AYFB
-categories: [scrap-notes]
+categories: [journal]
 ---
 Body text.
 `;
@@ -44,7 +44,7 @@ describe("frontmatter", () => {
     expect(parsed.value.frontmatter.created.toISOString()).toBe(
       "2026-12-11T00:00:00.000Z",
     );
-    expect(parsed.value.frontmatter.categories).toEqual(["scrap-notes"]);
+    expect(parsed.value.frontmatter.categories).toEqual(["journal"]);
   });
 
   it("reports missing frontmatter as an error result", () => {

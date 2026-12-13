@@ -39,7 +39,7 @@ describe("new post creation", () => {
       id: "id",
       description: "Description",
       draft: false,
-      categories: ["scrap-notes"],
+      categories: ["journal"],
     });
 
     expect(result.ok).toBe(true);
@@ -47,7 +47,7 @@ describe("new post creation", () => {
     expect(result.value.frontmatter).toMatchObject({
       description: "Description",
       draft: false,
-      categories: ["scrap-notes"],
+      categories: ["journal"],
     });
   });
 
@@ -69,7 +69,7 @@ created: __DATE__
 draft: true
 description: ""
 id: __ID__
-categories: [scrap-notes]
+categories: [journal]
 ---
 `;
 

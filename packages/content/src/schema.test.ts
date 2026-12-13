@@ -7,7 +7,7 @@ const validFrontmatter = {
   created: "2026-12-11T00:00:00Z",
   draft: false,
   id: "01J8RCDZ00264V21QGG4B6AYFB",
-  categories: ["scrap-notes"],
+  categories: ["journal"],
 };
 
 describe("postSchema", () => {

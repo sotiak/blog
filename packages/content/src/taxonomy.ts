@@ -40,7 +40,7 @@ export const isValidTaxonomyId = (value: string): boolean =>
  */
 export const CATEGORY_LABELS: Readonly<Record<string, string>> = {
   tech: "Tech",
-  "scrap-notes": "Scrap Notes",
+  journal: "Journal",
 };
 
 /** Resolves a category ID to its display label. */
