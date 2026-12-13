@@ -111,29 +111,31 @@ const { postId } = Astro.props;
   };
 
   class UpvoteButton extends HTMLElement {
+    private initialized = false;
     private isSubmitting = false;
 
-    setup = () => {
-      const button =
-        this.shadowRoot?.querySelector<HTMLButtonElement>("button");
+    private get button(): HTMLButtonElement | null {
+      return this.shadowRoot?.querySelector("button") ?? null;
+    }
 
-      if (!button) return;
+    private get count(): HTMLSpanElement | null {
+      return this.shadowRoot?.querySelector(".count") ?? null;
+    }
 
-      if (button.dataset.listenerAttached !== "true") {
-        button.addEventListener("click", this.handleClick);
-        button.dataset.listenerAttached = "true";
-      }
+    private get status(): HTMLSpanElement | null {
+      return this.shadowRoot?.querySelector(".status") ?? null;
+    }
 
-      if (this.dataset.initialized !== "true") {
-        this.dataset.initialized = "true";
-        void this.loadUpvotes();
-      }
-    };
+    connectedCallback() {
+      if (this.initialized) return;
+      this.initialized = true;
+
+      this.button?.addEventListener("click", this.handleClick);
+      void this.loadUpvotes();
+    }
 
     private setPending(isPending: boolean) {
-      const button =
-        this.shadowRoot?.querySelector<HTMLButtonElement>("button");
-
+      const button = this.button;
       if (!button) return;
 
       button.disabled = isPending;
@@ -142,8 +144,8 @@ const { postId } = Astro.props;
 
     private handleClick = async () => {
       const postId = this.dataset.postId;
-      const count = this.shadowRoot?.querySelector<HTMLSpanElement>(".count");
-      const status = this.shadowRoot?.querySelector<HTMLSpanElement>(".status");
+      const count = this.count;
+      const status = this.status;
 
       if (!postId || !count || this.isSubmitting) return;
 
@@ -179,8 +181,8 @@ const { postId } = Astro.props;
 
     private async loadUpvotes() {
       const postId = this.dataset.postId;
-      const count = this.shadowRoot?.querySelector<HTMLSpanElement>(".count");
-      const status = this.shadowRoot?.querySelector<HTMLSpanElement>(".status");
+      const count = this.count;
+      const status = this.status;
 
       if (!postId || !count) return;
 
@@ -200,16 +202,5 @@ const { postId } = Astro.props;
 
   if (!customElements.get("upvote-button")) {
     customElements.define("upvote-button", UpvoteButton);
-  }
-
-  if (!window.__upvotePageLoadBound) {
-    const setupUpvoteButtons = () => {
-      document
-        .querySelectorAll<UpvoteButton>("upvote-button")
-        .forEach((button) => button.setup());
-    };
-
-    document.addEventListener("astro:page-load", setupUpvoteButtons);
-    window.__upvotePageLoadBound = true;
   }
 </script>

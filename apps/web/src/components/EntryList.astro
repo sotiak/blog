@@ -1,19 +1,18 @@
 ---
 import Container from "@components/Container.astro";
 import EntryCard from "@components/EntryCard.astro";
-import type { CollectionEntry } from "astro:content";
+import type { Post } from "@lib/posts";
 
 interface Props {
-  entries: CollectionEntry<"posts">[];
+  entries: Post[];
 }
 
 const { entries } = Astro.props;
-const hasHeader = Astro.slots.has("header");
 ---
 
 <Container>
   <div class="mt-10" data-pagefind-ignore="all">
-    {hasHeader && (
+    {Astro.slots.has("header") && (
       <div class="mb-4">
         <slot name="header" />
       </div>

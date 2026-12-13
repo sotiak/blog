@@ -5,9 +5,9 @@
     "strictNullChecks": true,
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"],
       "@components/*": ["./src/components/*"],
       "@layouts/*": ["./src/layouts/*"],
+      "@lib/*": ["./src/lib/*"],
       "@constants": ["./src/constants.ts"]
     }
   },

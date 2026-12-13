@@ -1,12 +1,11 @@
 ---
-import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
-import { SITE } from "@constants";
+import Layout from "@layouts/Layout.astro";
 
 export const prerender = true;
 ---
 
-<Layout title="404" description={SITE.DESCRIPTION}>
+<Layout title="404">
   <Container>
     <div class="mt-16 grid place-items-center gap-3">
       <h1 class="text-foreground text-2xl font-semibold">

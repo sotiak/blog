@@ -3,20 +3,24 @@ export const SITE = {
   DESCRIPTION: "Blog by @shiomiyan.",
 } as const;
 
+export const NAV_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/tags", label: "Tags" },
+  { href: "/search", label: "Search" },
+  { href: "/rss.xml", label: "Feed" },
+] as const;
+
 export const SOCIALS = [
   {
     NAME: "GitHub",
     HREF: "https://github.com/shiomiyan",
-    SVG_NAME: "github",
   },
   {
     NAME: "Twitter",
     HREF: "https://twitter.com/shiomiyan",
-    SVG_NAME: "twitter",
   },
   {
     NAME: "Bluesky",
     HREF: "https://bsky.app/profile/736b.moe",
-    SVG_NAME: "bluesky",
   },
 ] as const;

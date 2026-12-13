@@ -1,7 +1,10 @@
 ---
-import type { Heading } from "./TableOfContents.astro";
+import type { TocHeading } from "@lib/toc";
 
-// https://kld.dev/building-table-of-contents/
+interface Props {
+  heading: TocHeading;
+}
+
 const { heading } = Astro.props;
 ---
 
@@ -14,7 +17,7 @@ const { heading } = Astro.props;
   </a>
   {heading.subheadings.length > 0 && (
     <ul class="translate-x-3">
-      {heading.subheadings.map((subheading: Heading) => (
+      {heading.subheadings.map((subheading) => (
         <Astro.self heading={subheading} />
       ))}
     </ul>

@@ -1,0 +1,82 @@
+---
+import type { TaxonomySummary } from "@lib/taxonomy";
+
+interface Props {
+  categories: Pick<TaxonomySummary, "id" | "label">[];
+}
+
+const { categories } = Astro.props;
+---
+
+<nav aria-label="Categories">
+  <p id="category-filter-status" class="sr-only" aria-live="polite"></p>
+  <ul class="not-prose flex flex-wrap gap-2">
+    <li>
+      <button
+        type="button"
+        class="ui-badge"
+        data-category-filter="all"
+        aria-controls="entry-list"
+        aria-pressed="true"
+      >
+        All
+      </button>
+    </li>
+    {categories.map((category) => (
+      <li>
+        <button
+          type="button"
+          class="ui-badge"
+          data-category-filter={category.id}
+          aria-controls="entry-list"
+          aria-pressed="false"
+        >
+          {category.label}
+        </button>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  const applyFilter = (value: string) => {
+    const filterButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-category-filter]"),
+    );
+    const entries = Array.from(
+      document.querySelectorAll<HTMLLIElement>("[data-entry]"),
+    );
+    const status = document.querySelector<HTMLElement>(
+      "#category-filter-status",
+    );
+
+    if (filterButtons.length === 0 || entries.length === 0) return;
+
+    let visibleCount = 0;
+    for (const entry of entries) {
+      const categories = (entry.dataset.categories ?? "")
+        .split(",")
+        .filter(Boolean);
+      const isVisible = value === "all" || categories.includes(value);
+      entry.hidden = !isVisible;
+      if (isVisible) visibleCount += 1;
+    }
+
+    for (const button of filterButtons) {
+      const isActive = button.dataset.categoryFilter === value;
+      button.setAttribute("aria-pressed", String(isActive));
+      button.classList.toggle("is-active", isActive);
+    }
+    if (status) status.textContent = `${visibleCount} posts shown`;
+  };
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>("[data-category-filter]");
+    if (!button) return;
+    applyFilter(button.dataset.categoryFilter ?? "all");
+  });
+
+  document.addEventListener("astro:page-load", () => applyFilter("all"));
+</script>

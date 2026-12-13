@@ -1,15 +1,17 @@
 ---
+import Footer from "@components/Footer.astro";
 import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
-import Footer from "@components/Footer.astro";
+import { SITE } from "@constants";
+import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 
-type Props = {
+interface Props {
   title: string;
-  description: string;
-};
+  description?: string;
+}
 
-const { title, description } = Astro.props;
+const { title, description = SITE.DESCRIPTION } = Astro.props;
 ---
 
 <!doctype html>

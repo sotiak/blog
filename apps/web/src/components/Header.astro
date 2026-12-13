@@ -1,6 +1,6 @@
 ---
 import Container from "@components/Container.astro";
-import { SITE } from "@constants";
+import { NAV_LINKS, SITE } from "@constants";
 ---
 
 <header transition:persist>
@@ -10,22 +10,11 @@ import { SITE } from "@constants";
         {SITE.TITLE}
       </a>
       <nav class="flex items-center gap-3" aria-label="メインナビゲーション">
-        <a href="/about" class="text-link underline decoration-dotted">
-          About
-        </a>
-
-        <a href="/tags" class="text-link underline decoration-dotted">
-          {" "}
-          Tags{" "}
-        </a>
-
-        <a href="/search" class="text-link underline decoration-dotted">
-          Search
-        </a>
-
-        <a href="/rss.xml" class="text-link underline decoration-dotted">
-          Feed
-        </a>
+        {NAV_LINKS.map(({ href, label }) => (
+          <a href={href} class="text-link underline decoration-dotted">
+            {label}
+          </a>
+        ))}
       </nav>
     </div>
   </Container>

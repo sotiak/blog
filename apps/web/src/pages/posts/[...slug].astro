@@ -1,28 +1,28 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
-import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import TableOfContents from "@components/TableOfContents.astro";
-import Tag from "@components/Tag.astro";
-import Category from "@components/Category.astro";
 import Upvote from "@components/Upvote.astro";
+import TaxonomyBadge from "@components/taxonomy/TaxonomyBadge.astro";
+import Layout from "@layouts/Layout.astro";
+import { getPublishedPosts, type Post } from "@lib/posts";
+import { render } from "astro:content";
 
 export const prerender = true;
 
 export const getStaticPaths = async () => {
-  const posts = (await getCollection("posts"))
-    .filter((post) => !post.data.draft)
-    .sort((a, b) => b.data.created.valueOf() - a.data.created.valueOf());
+  const posts = await getPublishedPosts();
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: post,
+    props: { post },
   }));
 };
 
-type Props = CollectionEntry<"posts">;
-const post = Astro.props as Props;
-const { created, title, description, tags, id, categories } = post["data"];
-const categoryIds = categories;
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { created, title, description, tags, categories, id } = post.data;
 const { Content, headings } = await render(post);
 ---
 
@@ -39,11 +39,11 @@ const { Content, headings } = await render(post);
         </time>
 
         <div class="flex flex-wrap gap-2">
-          {categoryIds.map((category) => (
-            <Category category={category} />
+          {categories.map((category) => (
+            <TaxonomyBadge kind="category" id={category} />
           ))}
           {tags.map((tag) => (
-            <Tag tag={tag} />
+            <TaxonomyBadge kind="tag" id={tag} />
           ))}
         </div>
       </div>

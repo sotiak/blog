@@ -1,5 +1,5 @@
+import { getAllPosts } from "@lib/posts";
 import type { APIRoute } from "astro";
-import { getCollection, type CollectionEntry } from "astro:content";
 import { env } from "cloudflare:workers";
 
 const ERROR_MESSAGE_POST_ID_REQUIRED = "post_id is required";
@@ -15,10 +15,8 @@ const json = (body: unknown, status = 200) =>
     },
   });
 
-const getKnownPostIds = async () => {
-  const posts = await getCollection("posts");
-  return new Set(posts.map((post: CollectionEntry<"posts">) => post.data.id));
-};
+const getKnownPostIds = async () =>
+  new Set((await getAllPosts()).map((post) => post.data.id));
 
 const parseUpvoteCount = (rawUpvoteCount: string | null) => {
   const upvoteCount = parseInt(

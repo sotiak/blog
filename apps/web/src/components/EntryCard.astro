@@ -1,16 +1,16 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { getPostHref, type Post } from "@lib/posts";
 
-type Props = {
-  entry: CollectionEntry<"posts">;
-};
+interface Props {
+  entry: Post;
+}
 
 const { entry } = Astro.props;
 
 // https://docs.astro.build/en/guides/content-collections/#working-with-dates-in-the-frontmatter
 const isoDateTime = entry.data.created.toISOString();
 const created = isoDateTime.slice(0, 10);
-const href = `/${entry.collection}/${entry.id}`;
+const href = getPostHref(entry);
 ---
 
 <div class="block text-base sm:flex sm:flex-wrap sm:items-baseline sm:gap-1">

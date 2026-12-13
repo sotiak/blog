@@ -1,33 +1,13 @@
 ---
+import { buildToc } from "@lib/toc";
+import type { MarkdownHeading } from "astro";
 import TableOfContentsHeading from "./TableOfContentsHeading.astro";
 
-const { headings } = Astro.props;
-
-export interface Heading {
-  depth: number;
-  slug: string;
-  text: string;
+interface Props {
+  headings: MarkdownHeading[];
 }
 
-// https://kld.dev/building-table-of-contents/
-const buildToc = (headings: Heading[]): Heading[] => {
-  const toc: Heading[] = [];
-  const parentHeadings = new Map<
-    number,
-    Heading & { subheadings: Heading[] }
-  >();
-  headings.forEach((h) => {
-    const heading = { ...h, subheadings: [] };
-    parentHeadings.set(heading.depth, heading);
-    if (heading.depth === 2) {
-      toc.push(heading);
-    } else {
-      parentHeadings.get(heading.depth - 1)?.subheadings.push(heading);
-    }
-  });
-  return toc;
-};
-
+const { headings } = Astro.props;
 const toc = buildToc(headings);
 ---
 
