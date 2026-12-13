@@ -5,10 +5,11 @@ import type { Post } from "@lib/posts";
 
 interface Props {
   entries: Post[];
-  tabbed?: boolean;
+  /** Render the list as the tab panel controlled by the category tabs. */
+  withCategoryTabs?: boolean;
 }
 
-const { entries, tabbed = false } = Astro.props;
+const { entries, withCategoryTabs = false } = Astro.props;
 ---
 
 <Container>
@@ -19,10 +20,10 @@ const { entries, tabbed = false } = Astro.props;
       </div>
     )}
     <div
-      id={tabbed ? "entry-list-panel" : undefined}
-      role={tabbed ? "tabpanel" : undefined}
-      aria-labelledby={tabbed ? "category-tab-all" : undefined}
-      tabindex={tabbed ? 0 : undefined}
+      id={withCategoryTabs ? "entry-list-panel" : undefined}
+      role={withCategoryTabs ? "tabpanel" : undefined}
+      aria-labelledby={withCategoryTabs ? "category-tab-all" : undefined}
+      tabindex={withCategoryTabs ? 0 : undefined}
     >
       <ul id="entry-list" class="flex flex-col gap-6" data-entry-list>
         {entries.map((entry) => {
