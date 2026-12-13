@@ -13,16 +13,11 @@ import {
 } from "../shared/contracts";
 import type { GitHubAppCredentials } from "./services/github/types";
 
-export type StudioEnvironment = "development" | "preview" | "production";
+export type StudioEnvironment = "development" | "production";
 
 export type StudioConfig = {
   environment: StudioEnvironment;
-  devAuthEnabled: boolean;
   allowedHosts: readonly string[];
-  access: {
-    teamDomain: string | null;
-    audience: string | null;
-  };
   github: GitHubAppCredentials | null;
   githubRepository: string;
   baseBranch: string;
@@ -49,8 +44,8 @@ const parseRepository = (
 };
 
 const asEnvironment = (value: string | undefined): StudioEnvironment => {
-  if (value === "production" || value === "preview") {
-    return value;
+  if (value === "production") {
+    return "production";
   }
 
   return "development";
@@ -77,14 +72,7 @@ export const readConfig = (env: Env): StudioConfig => {
 
   return {
     environment: asEnvironment(env.STUDIO_ENVIRONMENT),
-    devAuthEnabled:
-      env.STUDIO_ENVIRONMENT === "development" &&
-      env.STUDIO_DEV_AUTH === "true",
     allowedHosts: csv(env.ALLOWED_HOSTS),
-    access: {
-      teamDomain: env.ACCESS_TEAM_DOMAIN?.trim() || null,
-      audience: env.ACCESS_AUD?.trim() || null,
-    },
     github,
     githubRepository: repository
       ? `${repository.owner}/${repository.name}`

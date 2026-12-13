@@ -1,6 +1,5 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import type { AccessVerifier } from "../services/access";
 import { apiRequest, createTestApp, json } from "../testing/app";
 import { FakeGitHubClient } from "../testing/github";
 
@@ -10,16 +9,10 @@ const productionEnv = (overrides: Record<string, string> = {}): Env =>
   ({
     ...workerEnv,
     STUDIO_ENVIRONMENT: "production",
-    STUDIO_DEV_AUTH: "false",
     STUDIO_GITHUB_WRITES: "true",
     ALLOWED_HOSTS: "localhost",
     ...overrides,
   }) as unknown as Env;
-
-const authenticated = (): AccessVerifier => async () => ({
-  id: "user-1",
-  email: "user@example.com",
-});
 
 describe("API security", () => {
   it("rejects mutating requests without a same-origin Origin header", async () => {
@@ -89,39 +82,22 @@ describe("API security", () => {
     expect(response.headers.get("X-Frame-Options")).toBe("DENY");
   });
 
-  it("requires a valid Cloudflare Access token outside development", async () => {
+  it("serves API routes without app-side authentication", async () => {
     const app = createTestApp(new FakeGitHubClient());
 
-    const response = await app.request(
+    const drafts = await app.request(
       "http://localhost/api/drafts",
       {},
       productionEnv(),
     );
-    expect(response.status).toBe(401);
-  });
+    expect(drafts.status).toBe(200);
 
-  it("accepts requests authenticated by the Access verifier", async () => {
-    const app = createTestApp(new FakeGitHubClient(), {
-      verifyAccess: authenticated(),
-    });
-
-    const response = await app.request(
-      "http://localhost/api/drafts",
-      {},
-      productionEnv(),
-    );
-    expect(response.status).toBe(200);
-  });
-
-  it("also requires authentication for the health-independent content API", async () => {
-    const app = createTestApp(new FakeGitHubClient());
-
-    const response = await app.request(
+    const posts = await app.request(
       "http://localhost/api/posts",
       {},
       productionEnv(),
     );
-    expect(response.status).toBe(401);
+    expect(posts.status).toBe(200);
   });
 
   it("allows unauthenticated health checks with no private data", async () => {
@@ -140,14 +116,9 @@ describe("API security", () => {
     expect(body.githubConfigured).toBe(true);
   });
 
-  it("blocks GitHub writes in Preview builds even when authenticated", async () => {
+  it("blocks GitHub writes when the deployment disables them", async () => {
     const fake = new FakeGitHubClient();
-    const app = createTestApp(fake, { verifyAccess: authenticated() });
-
-    const previewEnv = productionEnv({
-      STUDIO_ENVIRONMENT: "preview",
-      STUDIO_GITHUB_WRITES: "false",
-    });
+    const app = createTestApp(fake);
 
     const response = await app.request(
       "http://localhost/api/publication-intents",
@@ -162,12 +133,12 @@ describe("API security", () => {
           action: "commit",
         }),
       },
-      previewEnv,
+      productionEnv({ STUDIO_GITHUB_WRITES: "false" }),
     );
 
     expect(response.status).toBe(403);
     const body = await json<{ error: string }>(response);
-    expect(body.error).toContain("Preview");
+    expect(body.error).toContain("無効");
     expect(fake.mutations).toEqual([]);
   });
 });

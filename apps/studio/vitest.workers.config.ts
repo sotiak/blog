@@ -22,8 +22,6 @@ export default defineConfig({
           GITHUB_APP_ID: "test-app",
           GITHUB_APP_PRIVATE_KEY: "test-key",
           GITHUB_INSTALLATION_ID: "test-installation",
-          ACCESS_TEAM_DOMAIN: "test.cloudflareaccess.com",
-          ACCESS_AUD: "test-audience",
         },
       },
     }),

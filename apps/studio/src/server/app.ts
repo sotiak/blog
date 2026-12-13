@@ -1,8 +1,8 @@
 import { Hono } from "hono";
+import { STUDIO_ACTOR, type AuthenticatedActor } from "./actor";
 import { readConfig } from "./env";
 import { AppError } from "./lib/errors";
 import { log } from "./lib/logger";
-import { createAuthMiddleware } from "./middleware/auth";
 import { createSecurityMiddleware } from "./middleware/security";
 import { registerAssetRoutes } from "./routes/assets";
 import { registerDraftRoutes } from "./routes/drafts";
@@ -15,7 +15,6 @@ import {
   type AppDependencies,
   type StudioRuntime,
 } from "./runtime";
-import type { AuthenticatedActor } from "./services/access";
 import { GitHubError } from "./services/github/types";
 
 /** Hono bindings and request variables for Studio. */
@@ -48,7 +47,8 @@ const healthResponse = (env: Env): Response => {
  * Builds the Studio Worker app.
  *
  * Dependencies are injectable for integration tests; production uses the
- * defaults (Cloudflare Access verifier and the GitHub App client).
+ * default GitHub App client. Request identity comes from Cloudflare Access at
+ * the edge, so the app does not authenticate requests itself.
  */
 export const createApp = (dependencies: AppDependencies = {}): AppType => {
   const app = new Hono<AppEnv>();
@@ -56,17 +56,16 @@ export const createApp = (dependencies: AppDependencies = {}): AppType => {
   app.use("*", async (context, next) => {
     const requestId = crypto.randomUUID();
     context.set("requestId", requestId);
+    context.set("actor", STUDIO_ACTOR);
     await next();
     context.header("X-Request-Id", requestId);
   });
 
   app.use("/api/*", createSecurityMiddleware());
 
-  // Health is intentionally unauthenticated (no private data) so external
-  // availability checks do not need Access credentials.
+  // Health carries no private data, so external availability checks can use
+  // it without an Access session.
   app.get("/api/health", (context) => healthResponse(context.env));
-
-  app.use("/api/*", createAuthMiddleware(dependencies.verifyAccess));
 
   app.use("/api/*", async (context, next) => {
     context.set("runtime", createRuntime(context.env, dependencies));

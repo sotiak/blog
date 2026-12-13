@@ -644,7 +644,7 @@ export type ConflictDetails = z.infer<typeof conflictDetailsSchema>;
 
 export const healthResponseSchema = z.object({
   status: z.literal("ok"),
-  environment: z.enum(["development", "preview", "production"]),
+  environment: z.enum(["development", "production"]),
   githubConfigured: z.boolean(),
 });
 

@@ -1,6 +1,5 @@
 import { readConfig, requireGitHub, type StudioConfig } from "./env";
 import { forbidden, internalError } from "./lib/errors";
-import type { AccessVerifier } from "./services/access";
 import { createGitHubClient } from "./services/github/client";
 import type {
   GitHubAppCredentials,
@@ -21,7 +20,6 @@ export type GitHubClientFactory = (
 ) => Promise<GitHubClient>;
 
 export type AppDependencies = {
-  verifyAccess?: AccessVerifier;
   createGitHubClient?: GitHubClientFactory;
   now?: () => Date;
   randomUUID?: () => string;
@@ -118,9 +116,7 @@ const getDefaultGitHubClient = (
 /** Throws unless this deployment is allowed to write to GitHub. */
 export const requireGitHubWrites = (runtime: StudioRuntime): void => {
   if (!runtime.config.githubWritesEnabled) {
-    throw forbidden(
-      "GitHubへの書き込みは本番環境でのみ有効です。Preview では公開操作を実行できません。",
-    );
+    throw forbidden("GitHubへの書き込みはこの環境では無効です。");
   }
 };
 

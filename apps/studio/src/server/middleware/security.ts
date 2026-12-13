@@ -5,16 +5,13 @@ import { forbidden } from "../lib/errors";
 /**
  * Request hardening for the Studio API.
  *
- * - Rejects unknown Host headers so alternative hostnames and Preview URLs
- *   cannot be used to bypass the intended deployment surface.
+ * - Rejects unknown Host headers so alternative hostnames cannot front the
+ *   API. The Worker is deployed to one domain and has no workers.dev route.
  * - Requires a same-origin `Origin` header on mutating requests (CSRF).
  * - Disables caching for every API response because drafts are private.
  */
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
-
-const previewHostPattern =
-  /^(?:[a-z0-9-]+-)?blog-studio\.[a-z0-9-]+\.workers\.dev$/i;
 
 const isLoopback = (hostname: string): boolean =>
   hostname === "localhost" ||
@@ -26,7 +23,7 @@ const isLoopback = (hostname: string): boolean =>
 export const isAllowedHost = (
   host: string,
   input: {
-    environment: "development" | "preview" | "production";
+    environment: "development" | "production";
     allowedHosts: readonly string[];
   },
 ): boolean => {
@@ -39,17 +36,6 @@ export const isAllowedHost = (
   }
 
   if (input.environment === "development" && isLoopback(hostname)) {
-    return true;
-  }
-
-  // Cloudflare Workers Builds Preview URLs for the Studio Worker. These are
-  // additionally protected by a Cloudflare Access application; the Worker
-  // still validates the host so an unrelated workers.dev deployment cannot
-  // front the API.
-  if (
-    (input.environment === "preview" || input.environment === "production") &&
-    previewHostPattern.test(hostname)
-  ) {
     return true;
   }
 

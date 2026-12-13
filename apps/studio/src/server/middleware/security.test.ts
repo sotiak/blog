@@ -12,21 +12,21 @@ const publicationId = "22222222-2222-4222-8222-222222222222";
 describe("isAllowedHost", () => {
   const production = {
     environment: "production" as const,
-    allowedHosts: ["studio.736b.moe"],
+    allowedHosts: ["studio.suzukikai.to"],
   };
 
   it("accepts configured production hostnames", () => {
-    expect(isAllowedHost("studio.736b.moe", production)).toBe(true);
-    expect(isAllowedHost("STUDIO.736B.MOE:443", production)).toBe(true);
+    expect(isAllowedHost("studio.suzukikai.to", production)).toBe(true);
+    expect(isAllowedHost("STUDIO.SUZUKIKAI.TO:443", production)).toBe(true);
   });
 
-  it("accepts this Worker's workers.dev Preview hostnames", () => {
+  it("rejects workers.dev hostnames", () => {
+    expect(isAllowedHost("blog-studio.example.workers.dev", production)).toBe(
+      false,
+    );
     expect(
       isAllowedHost("abc123-blog-studio.example.workers.dev", production),
-    ).toBe(true);
-    expect(isAllowedHost("blog-studio.example.workers.dev", production)).toBe(
-      true,
-    );
+    ).toBe(false);
   });
 
   it("rejects unknown hostnames and similar-looking names", () => {
@@ -52,8 +52,8 @@ describe("isAllowedHost", () => {
     ).toBe(true);
     expect(
       isAllowedHost("localhost:5173", {
-        environment: "preview",
-        allowedHosts: ["studio.736b.moe"],
+        environment: "production",
+        allowedHosts: ["studio.suzukikai.to"],
       }),
     ).toBe(false);
   });

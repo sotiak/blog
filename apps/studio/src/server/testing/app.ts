@@ -1,6 +1,5 @@
 import { env } from "cloudflare:test";
 import { createApp, type AppType } from "../app";
-import type { AccessVerifier } from "../services/access";
 import type { FakeGitHubClient } from "./github";
 
 /**
@@ -10,12 +9,8 @@ import type { FakeGitHubClient } from "./github";
  * Worker runtime are real local Miniflare instances from cloudflare.config.ts.
  */
 
-export const createTestApp = (
-  fake: FakeGitHubClient | null,
-  options: { verifyAccess?: AccessVerifier } = {},
-): AppType =>
+export const createTestApp = (fake: FakeGitHubClient | null): AppType =>
   createApp({
-    ...(options.verifyAccess ? { verifyAccess: options.verifyAccess } : {}),
     createGitHubClient: async () => {
       if (!fake) {
         throw new Error("Fake GitHub client is not configured.");
