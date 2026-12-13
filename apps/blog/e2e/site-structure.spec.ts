@@ -63,7 +63,7 @@ test.describe("site structure", () => {
 
     await filter.click();
 
-    await expect(filter).toHaveAttribute("aria-pressed", "true");
+    await expect(filter).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#category-filter-status")).toHaveText(
       /^\d+ posts shown$/,
     );
@@ -82,6 +82,24 @@ test.describe("site structure", () => {
     await expect(visible).toHaveCount(total);
   });
 
+  test("category tabs support keyboard navigation", async ({ page }) => {
+    await page.goto("/");
+
+    const all = page.locator('[data-category-filter="all"]');
+    const second = page.locator("[data-category-filter]").nth(1);
+    const last = page.locator("[data-category-filter]").last();
+
+    await all.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(second).toBeFocused();
+    await expect(second).toHaveAttribute("aria-selected", "true");
+    await expect(all).toHaveAttribute("aria-selected", "false");
+
+    await page.keyboard.press("End");
+    await expect(last).toBeFocused();
+    await expect(last).toHaveAttribute("aria-selected", "true");
+  });
+
   test("category filter initializes after client-side navigation", async ({
     page,
   }) => {
@@ -98,7 +116,7 @@ test.describe("site structure", () => {
     const filter = page.locator("[data-category-filter]").nth(1);
     await filter.click();
 
-    await expect(filter).toHaveAttribute("aria-pressed", "true");
+    await expect(filter).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#category-filter-status")).toHaveText(
       /^\d+ posts shown$/,
     );

@@ -13,7 +13,7 @@ const categories = await getCategorySummaries();
 ---
 
 <Layout title={SITE.TITLE} description={SITE.DESCRIPTION}>
-  <EntryList entries={posts}>
+  <EntryList entries={posts} tabbed>
     <div slot="header">
       <h1 class="sr-only">Latest posts</h1>
       <CategoryFilter categories={categories} />
