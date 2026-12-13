@@ -66,6 +66,64 @@ importers:
         specifier: ^8.74.0
         version: 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
 
+  apps/blog:
+    dependencies:
+      '@astrojs/cloudflare':
+        specifier: 15.0.0-beta.6
+        version: 15.0.0-beta.6(@types/node@24.13.3)(astro@7.4.14(@astrojs/markdown-remark@7.3.10)(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      '@astrojs/markdown-remark':
+        specifier: ^7.3.10
+        version: 7.3.10
+      '@astrojs/rss':
+        specifier: ^4.0.20
+        version: 4.0.20
+      '@astrojs/sitemap':
+        specifier: ^3.7.7
+        version: 3.7.7
+      '@blog/content':
+        specifier: workspace:*
+        version: link:../../packages/content
+      '@fontsource-variable/noto-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/biz-udpgothic':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@pagefind/default-ui':
+        specifier: ^1.6.0
+        version: 1.6.0
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@8.4.1(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      astro:
+        specifier: ^7.4.14
+        version: 7.4.14(@astrojs/markdown-remark@7.3.10)(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      pagefind:
+        specifier: ^1.6.0
+        version: 1.6.0
+      rehype-external-links:
+        specifier: ^3.0.0
+        version: 3.0.0
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      unified:
+        specifier: ^11.0.5
+        version: 11.0.5
+    devDependencies:
+      '@astrojs/check':
+        specifier: ^0.9.12
+        version: 0.9.12(@emnapi/runtime@1.11.3)(prettier-plugin-astro@1.1.2(prettier@3.10.2))(prettier@3.10.2)(typescript@6.0.3)
+      '@playwright/test':
+        specifier: ^1.65.2
+        version: 1.65.2
+      '@types/node':
+        specifier: ^24.13.3
+        version: 24.13.3
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
   apps/studio:
     dependencies:
       '@base-ui/react':
@@ -180,58 +238,6 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.13.3)(vite@8.4.1(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-
-  apps/blog:
-    dependencies:
-      '@astrojs/cloudflare':
-        specifier: 15.0.0-beta.6
-        version: 15.0.0-beta.6(@types/node@24.13.3)(astro@7.4.14(@astrojs/markdown-remark@7.3.10)(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      '@astrojs/markdown-remark':
-        specifier: ^7.3.10
-        version: 7.3.10
-      '@astrojs/rss':
-        specifier: ^4.0.20
-        version: 4.0.20
-      '@astrojs/sitemap':
-        specifier: ^3.7.7
-        version: 3.7.7
-      '@blog/content':
-        specifier: workspace:*
-        version: link:../../packages/content
-      '@pagefind/default-ui':
-        specifier: ^1.6.0
-        version: 1.6.0
-      '@tailwindcss/vite':
-        specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.1(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      astro:
-        specifier: ^7.4.14
-        version: 7.4.14(@astrojs/markdown-remark@7.3.10)(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      pagefind:
-        specifier: ^1.6.0
-        version: 1.6.0
-      rehype-external-links:
-        specifier: ^3.0.0
-        version: 3.0.0
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
-      unified:
-        specifier: ^11.0.5
-        version: 11.0.5
-    devDependencies:
-      '@astrojs/check':
-        specifier: ^0.9.12
-        version: 0.9.12(@emnapi/runtime@1.11.3)(prettier-plugin-astro@1.1.2(prettier@3.10.2))(prettier@3.10.2)(typescript@6.0.3)
-      '@playwright/test':
-        specifier: ^1.65.2
-        version: 1.65.2
-      '@types/node':
-        specifier: ^24.13.3
-        version: 24.13.3
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
 
   packages/content:
     dependencies:
@@ -1413,6 +1419,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/noto-sans@5.3.1':
+    resolution: {integrity: sha512-0gTcGz9cgdVkek5D/eg611+2tb+cksWMBU76i/FJZmBIUraTDUDJKRiyxWGneubCbOUY1aQURcNzvzMFJBvQug==}
+
+  '@fontsource/biz-udpgothic@5.3.1':
+    resolution: {integrity: sha512-Qfsd4rL0pluMdbNMf/hgdosMi+QNnuwMQNuH323oi7n6v6uqJenD6dZ9F6rfd9B8ak/e2h3ocNqrE6nAu4iUcA==}
 
   '@hono/zod-validator@0.9.1':
     resolution: {integrity: sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw==}
@@ -7350,6 +7362,10 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/noto-sans@5.3.1': {}
+
+  '@fontsource/biz-udpgothic@5.3.1': {}
 
   '@hono/zod-validator@0.9.1(hono@4.13.24)(zod@4.6.7)':
     dependencies:

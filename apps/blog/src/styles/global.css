@@ -3,18 +3,12 @@
 /* Keep tokens close so new styles extend the system before adding one-offs. */
 @theme {
   /*
-   * Linear-inspired type system: Inter Variable with `cv01` (alternate one) and
-   * `ss03` (round quotes/commas) on. CJK glyphs fall through to the platform UI
-   * font because Inter does not cover them.
+   * Noto Sans covers Latin UI/body text; BIZ UDPGothic supplies the Japanese
+   * glyphs. Both are self-hosted through Fontsource. Code uses Recursive Mono.
    */
-  --font-sans: var(
-    --font-inter,
-    "Inter",
-    "Hiragino Sans",
-    "Noto Sans JP",
-    system-ui,
-    sans-serif
-  );
+  --font-sans:
+    "Noto Sans Variable", "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP",
+    system-ui, sans-serif;
   --font-mono: var(
     --font-recursive,
     ui-monospace,
@@ -148,7 +142,6 @@ body {
 body {
   @apply bg-background text-foreground flex flex-col font-sans;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "cv01", "ss03";
   text-autospace: normal;
 }
 

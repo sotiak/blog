@@ -36,28 +36,6 @@ export default defineConfig({
   adapter: cloudflare(),
   fonts: [
     {
-      provider: fontProviders.google(),
-      name: "Inter",
-      cssVariable: "--font-inter",
-      weights: ["100 900"],
-      styles: ["normal", "italic"],
-      subsets: ["latin", "latin-ext"],
-      // Keep CJK glyphs on the platform UI font; Inter only covers Latin text.
-      fallbacks: [
-        "Hiragino Sans",
-        "Hiragino Kaku Gothic ProN",
-        "Noto Sans JP",
-        "Yu Gothic UI",
-        "Yu Gothic",
-        "Meiryo",
-        "Apple Color Emoji",
-        "Segoe UI Emoji",
-        "Noto Color Emoji",
-        "system-ui",
-        "sans-serif",
-      ],
-    },
-    {
       provider: fontProviders.local(),
       name: "Recursive Mono",
       cssVariable: "--font-recursive",
