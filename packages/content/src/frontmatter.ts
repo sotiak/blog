@@ -16,16 +16,6 @@ import {
 /** Frontmatter delimiter line. */
 export const FRONTMATTER_DELIMITER = "---";
 
-/** Canonical frontmatter key order. */
-export const FRONTMATTER_KEY_ORDER = [
-  "title",
-  "description",
-  "created",
-  "draft",
-  "id",
-  "categories",
-] as const;
-
 /** A successful result of a parsing or generation operation. */
 export type Ok<T> = { ok: true; value: T };
 
@@ -45,7 +35,7 @@ export type ParsedPostSource = {
 const frontmatterPattern = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 
 /** Splits a Markdown source into raw frontmatter text and body. */
-export const splitPostSource = (
+const splitPostSource = (
   source: string,
 ): { rawFrontmatter: string; body: string } | undefined => {
   const match = frontmatterPattern.exec(source);
@@ -197,11 +187,6 @@ export const serializeFrontmatter = (
     defaultStringType: "PLAIN",
   }).trimEnd();
 
-/** Serializes parsed frontmatter back to YAML without delimiters. */
-export const serializePostFrontmatter = (
-  frontmatter: PostFrontmatter,
-): string => serializeFrontmatter(toSerializedFrontmatter(frontmatter));
-
 /** Builds a complete Markdown source from frontmatter and a body. */
 export const buildPostSource = (input: {
   frontmatter: SerializedPostFrontmatter;
@@ -209,31 +194,4 @@ export const buildPostSource = (input: {
 }): string => {
   const normalizedBody = input.body.replace(/^\n+/, "");
   return `${FRONTMATTER_DELIMITER}\n${serializeFrontmatter(input.frontmatter)}\n${FRONTMATTER_DELIMITER}\n${normalizedBody}`;
-};
-
-/** Serializes parsed frontmatter into the JSON string stored in D1. */
-export const serializeFrontmatterJson = (
-  frontmatter: PostFrontmatter,
-): string => JSON.stringify(toSerializedFrontmatter(frontmatter));
-
-/** Parses and validates the JSON frontmatter string stored in D1. */
-export const parseFrontmatterJson = (json: string): Result<PostFrontmatter> => {
-  let data: unknown;
-  try {
-    data = JSON.parse(json);
-  } catch (error) {
-    return {
-      ok: false,
-      error: `Invalid frontmatter JSON: ${error instanceof Error ? error.message : "unknown error"}`,
-    };
-  }
-
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
-    return {
-      ok: false,
-      error: "Invalid frontmatter JSON: expected an object.",
-    };
-  }
-
-  return validateFrontmatter(data);
 };

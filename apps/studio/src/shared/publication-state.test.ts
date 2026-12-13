@@ -1,23 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  PUBLICATION_ACTIONS,
-  PUBLICATION_STAGES,
-  type PublicationStage,
-} from "./contracts";
+import { PUBLICATION_STAGES, type PublicationStage } from "./contracts";
 import {
   InvalidPublicationTransitionError,
   PUBLICATION_EVENTS,
-  actionEnablesAutoMerge,
-  actionIncludesCommit,
-  actionIncludesPullRequest,
   advancePublicationStage,
   applyPublicationEvent,
   canCancelStage,
   canRetryStage,
   isInFlightStage,
   isTerminalStage,
-  targetStageForAction,
   type PublicationEvent,
 } from "./publication-state";
 
@@ -120,35 +112,6 @@ describe("state machine transitions", () => {
       expect(error.event).toBe("failed");
       expect(error.message).toContain('"failed"');
       expect(error.message).toContain('"published"');
-    }
-  });
-});
-
-describe("action capabilities", () => {
-  it.each([
-    ["commit", "committed"],
-    ["create_pr", "preview_ready"],
-    ["update_pr", "preview_ready"],
-    ["publish", "pending_checks"],
-  ] as const)("targets %s at %s", (action, expected) => {
-    expect(targetStageForAction(action)).toBe(expected);
-  });
-
-  it("enables auto-merge only for publish", () => {
-    for (const action of PUBLICATION_ACTIONS) {
-      expect(actionEnablesAutoMerge(action)).toBe(action === "publish");
-    }
-  });
-
-  it("includes a commit for every action", () => {
-    for (const action of PUBLICATION_ACTIONS) {
-      expect(actionIncludesCommit(action)).toBe(true);
-    }
-  });
-
-  it("includes a pull request for every action except commit", () => {
-    for (const action of PUBLICATION_ACTIONS) {
-      expect(actionIncludesPullRequest(action)).toBe(action !== "commit");
     }
   });
 });

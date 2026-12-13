@@ -37,7 +37,6 @@ export const EditorPane = ({
     >
       {session.mode === "source" && warnings.length > 0 ? (
         <Alert status="warning" className="mb-4 text-sm" role="alert">
-          <Alert.Indicator />
           <Alert.Content>
             <Alert.Title>リッチテキスト編集は無効です</Alert.Title>
             <Alert.Description>

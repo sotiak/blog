@@ -45,11 +45,28 @@ export const POST_IMAGE_EXTENSIONS = [
   ".webp",
 ] as const;
 
-/** Extensions that Studio may write as the post body. */
-export const POST_MARKDOWN_EXTENSIONS = [".md"] as const;
+/** MIME types accepted for image uploads, in canonical order. */
+export const IMAGE_CONTENT_TYPES = [
+  "image/avif",
+  "image/gif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
 
-/** MIME types accepted for image uploads, mapped from their extension. */
-export const POST_IMAGE_CONTENT_TYPES: Readonly<Record<string, string>> = {
+/** A MIME type accepted for image uploads. */
+export type ImageContentType = (typeof IMAGE_CONTENT_TYPES)[number];
+
+/**
+ * MIME types accepted for image uploads, mapped from their extension.
+ *
+ * This maps two extensions to `image/jpeg` (`.jpg` and `.jpeg`), so it cannot
+ * be derived from `IMAGE_CONTENT_TYPES`; the record's value type keeps every
+ * entry inside the single accepted list instead.
+ */
+export const POST_IMAGE_CONTENT_TYPES: Readonly<
+  Record<string, ImageContentType>
+> = {
   ".avif": "image/avif",
   ".gif": "image/gif",
   ".jpeg": "image/jpeg",

@@ -19,6 +19,7 @@
 
 import { SignJWT, importPKCS8 } from "jose";
 
+import { toBase64 } from "../../lib/hash";
 import {
   GitHubError,
   type GitHubAppCredentials,
@@ -272,18 +273,6 @@ const normalizeContentsPath = (path: string, allowRoot: boolean): string => {
 
   assertRepositoryPath(trimmed);
   return trimmed;
-};
-
-/** Base64-encodes bytes without relying on Node's `Buffer`. */
-const bytesToBase64 = (bytes: Uint8Array): string => {
-  const chunkSize = 0x8000;
-  let binary = "";
-  for (let index = 0; index < bytes.length; index += chunkSize) {
-    const chunk = Array.from(bytes.subarray(index, index + chunkSize));
-    binary += String.fromCharCode(...chunk);
-  }
-
-  return btoa(binary);
 };
 
 const mapCheckRun = (value: unknown): GitHubCheckRun => {
@@ -1068,7 +1057,7 @@ export const createGitHubClient = (
       }
 
       const bytes = new Uint8Array(await rawResponse.arrayBuffer());
-      return { path: filePath, sha, contentBase64: bytesToBase64(bytes) };
+      return { path: filePath, sha, contentBase64: toBase64(bytes) };
     },
   };
 

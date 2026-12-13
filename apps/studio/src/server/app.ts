@@ -6,7 +6,6 @@ import { log } from "./lib/logger";
 import { createSecurityMiddleware } from "./middleware/security";
 import { registerAssetRoutes } from "./routes/assets";
 import { registerDraftRoutes } from "./routes/drafts";
-import { registerPostRoutes } from "./routes/posts";
 import { registerPublicationIntentRoutes } from "./routes/publication-intents";
 import { registerPublicationRoutes } from "./routes/publications";
 import { registerTaxonomyRoutes } from "./routes/taxonomy";
@@ -76,7 +75,6 @@ export const createApp = (dependencies: AppDependencies = {}): AppType => {
   registerAssetRoutes(app);
   registerPublicationIntentRoutes(app);
   registerPublicationRoutes(app);
-  registerPostRoutes(app);
   registerTaxonomyRoutes(app);
 
   app.notFound((context) => {

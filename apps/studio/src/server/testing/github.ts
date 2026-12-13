@@ -1,4 +1,5 @@
-import { gitBlobSha } from "../lib/hash";
+import { gitBlobSha, toBase64 } from "../lib/hash";
+import { decodeBase64, decodeBase64Text } from "../lib/text";
 import type {
   GitHubCheckRun,
   GitHubClient,
@@ -36,14 +37,6 @@ type PullRequestState = {
   body: string;
   head: string;
   base: string;
-};
-
-const encodeBase64 = (bytes: Uint8Array): string => {
-  let binary = "";
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
-  return btoa(binary);
 };
 
 const toSnapshot = (pr: PullRequestState): GitHubPullRequestState => ({
@@ -122,12 +115,7 @@ export class FakeGitHubClient implements GitHubClient {
   async getFileText(path: string, ref = "master"): Promise<string | null> {
     const file = await this.getFile(path, ref);
     if (!file) return null;
-    const binary = atob(file.contentBase64.replace(/\s+/g, ""));
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) {
-      bytes[index] = binary.charCodeAt(index);
-    }
-    return new TextDecoder().decode(bytes);
+    return decodeBase64Text(file.contentBase64);
   }
 
   getBranch(branch: string): string | null {
@@ -205,12 +193,7 @@ export class FakeGitHubClient implements GitHubClient {
 
     const tree = new Map(baseTree);
     for (const addition of input.additions) {
-      const binary = atob(addition.contentsBase64);
-      const bytes = new Uint8Array(binary.length);
-      for (let index = 0; index < binary.length; index += 1) {
-        bytes[index] = binary.charCodeAt(index);
-      }
-      tree.set(addition.path, bytes);
+      tree.set(addition.path, decodeBase64(addition.contentsBase64));
     }
     for (const deletion of input.deletions) {
       tree.delete(deletion);
@@ -386,7 +369,7 @@ export class FakeGitHubClient implements GitHubClient {
     return {
       path,
       sha: await gitBlobSha(bytes),
-      contentBase64: encodeBase64(bytes),
+      contentBase64: toBase64(bytes),
     };
   }
 }

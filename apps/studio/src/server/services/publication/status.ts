@@ -1,5 +1,4 @@
 import {
-  BASE_BRANCH,
   type CheckRun,
   type Publication,
   type PublicationStage,
@@ -17,6 +16,7 @@ import { conflict, notFound } from "../../lib/errors";
 import { log } from "../../lib/logger";
 import { insertAuditLog } from "../../repositories/audit-log";
 import { getDraft } from "../../repositories/drafts";
+import { getIntent } from "../../repositories/publication-intents";
 import {
   getPublication,
   listPublicationsByDraft,
@@ -256,12 +256,9 @@ const getIntentActor = async (
   context: PublicationContext,
   publication: Publication,
 ): Promise<string | null> => {
-  const intent = await context.db
-    .prepare("SELECT actor_id FROM publication_intents WHERE id = ?1")
-    .bind(publication.intentId)
-    .first<{ actor_id: string }>();
+  const intent = await getIntent(context.db, publication.intentId);
 
-  return intent?.actor_id ?? null;
+  return intent?.actorId ?? null;
 };
 
 /**
@@ -359,5 +356,3 @@ export const listPublications = async (
 
   return listPublicationsByDraft(context.db, draftId);
 };
-
-export { BASE_BRANCH };

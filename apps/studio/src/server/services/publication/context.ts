@@ -1,4 +1,3 @@
-import type { StudioConfig } from "../../env";
 import type { GitHubClient, GitHubRepository } from "../github/types";
 
 /**
@@ -12,7 +11,6 @@ export type PublicationContext = {
   bucket: R2Bucket;
   github: GitHubClient;
   repository: GitHubRepository;
-  config: StudioConfig;
   now: () => Date;
   randomUUID: () => string;
 };

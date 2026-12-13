@@ -6,11 +6,7 @@
  * config objects without a real Worker environment.
  */
 
-import {
-  BASE_BRANCH,
-  GITHUB_REPOSITORY,
-  type ImageContentType,
-} from "../shared/contracts";
+import { GITHUB_REPOSITORY } from "../shared/contracts";
 import type { GitHubAppCredentials } from "./services/github/types";
 
 export type StudioEnvironment = "development" | "production";
@@ -19,8 +15,6 @@ export type StudioConfig = {
   environment: StudioEnvironment;
   allowedHosts: readonly string[];
   github: GitHubAppCredentials | null;
-  githubRepository: string;
-  baseBranch: string;
   /** False for Preview builds, which must never write to GitHub. */
   githubWritesEnabled: boolean;
 };
@@ -74,10 +68,6 @@ export const readConfig = (env: Env): StudioConfig => {
     environment: asEnvironment(env.STUDIO_ENVIRONMENT),
     allowedHosts: csv(env.ALLOWED_HOSTS),
     github,
-    githubRepository: repository
-      ? `${repository.owner}/${repository.name}`
-      : GITHUB_REPOSITORY,
-    baseBranch: BASE_BRANCH,
     githubWritesEnabled: env.STUDIO_GITHUB_WRITES === "true",
   };
 };
@@ -90,12 +80,3 @@ export const requireGitHub = (config: StudioConfig): GitHubAppCredentials => {
 
   return config.github;
 };
-
-/** Type guard for image content types. */
-export const IMAGE_CONTENT_TYPE_SET: ReadonlySet<string> = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-  "image/avif",
-] satisfies ImageContentType[]);

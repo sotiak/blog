@@ -165,19 +165,6 @@ const resolvePublication = async (
   return { kind: "existing", publication: latest };
 };
 
-const commitMessage = (action: PublicationAction): string => {
-  switch (action) {
-    case "commit":
-      return "content: commit draft";
-    case "create_pr":
-      return "content: create draft PR";
-    case "update_pr":
-      return "content: update draft PR";
-    case "publish":
-      return "content: publish draft";
-  }
-};
-
 const commitHeadline = (title: string): string => {
   const prefix = "content: ";
   const maxTitleLength = 60;
@@ -514,4 +501,4 @@ export const buildPullRequestBody = (input: {
     "This pull request is managed by Blog Studio. Do not merge it manually.",
   ].join("\n");
 
-export { commitHeadline, commitMessage };
+export { commitHeadline };

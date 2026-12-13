@@ -6,6 +6,7 @@ import {
   evaluateMarkdownSafety,
   type MarkdownSafety,
 } from "../../editor/markdown-guard";
+import type { ImageUploadOutcome } from "../../editor/RichEditor";
 import { addLocalAsset, listLocalAssets } from "../../storage/asset-repository";
 import {
   contentFromLocalDraft,
@@ -47,10 +48,6 @@ export type ToastMessage = {
   tone: "info" | "success" | "warning" | "danger";
   message: string;
 };
-
-export type ImageInsertResult =
-  | { ok: true; filename: string; objectUrl: string }
-  | { ok: false; message: string };
 
 export type DraftSessionLoadState = "loading" | "ready" | "error";
 
@@ -340,7 +337,7 @@ export const useDraftSession = (
   }, [draftId, flushLocalSave]);
 
   const uploadImage = useCallback(
-    async (file: File): Promise<ImageInsertResult> => {
+    async (file: File): Promise<ImageUploadOutcome> => {
       if (!draftId)
         return { ok: false, message: "下書きが選択されていません。" };
 

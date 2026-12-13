@@ -112,7 +112,6 @@ export const PropertyZone = ({
         <h2 className={styles.heading}>Category</h2>
         <div className={styles.labelRow}>
           <CategoryField
-            variant="value"
             value={category}
             suggestions={taxonomy.categories}
             labelFor={getCategoryLabel}
@@ -128,11 +127,7 @@ export const PropertyZone = ({
 
       <section className={styles.section} aria-label="メタデータ">
         <h2 className={styles.heading}>メタデータ</h2>
-        <FrontmatterForm
-          frontmatter={frontmatter}
-          showTaxonomy={false}
-          onChange={onChange}
-        />
+        <FrontmatterForm frontmatter={frontmatter} onChange={onChange} />
       </section>
 
       <div className={styles.divider} />

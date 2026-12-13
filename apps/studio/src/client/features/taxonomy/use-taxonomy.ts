@@ -51,12 +51,6 @@ const loadTaxonomy = async (): Promise<TaxonomySuggestions> => {
   return inflight;
 };
 
-/** Clears the module cache. Exposed for tests and future cache invalidation. */
-export const clearTaxonomyCache = (): void => {
-  cache = null;
-  inflight = null;
-};
-
 /** Fetches category suggestions, degrading to an empty list on failure. */
 export const useTaxonomy = (): TaxonomyState => {
   const [state, setState] = useState<TaxonomyState>(() => ({

@@ -43,14 +43,11 @@
   --color-red-100: oklch(95.3% 0.022 17.38);
   --color-red-600: oklch(60.1% 0.214 22.18);
 
-  --spacing-badge-x: 0.5rem;
-  --spacing-badge-y: 0.125rem;
   --spacing-callout-x: 0.75rem;
   --spacing-callout-y: 1rem;
   --spacing-link-underline-offset: 0.1875rem;
 
   /* The interface is angular by design: every corner stays square. */
-  --radius-badge: 0;
   --radius-panel: 0;
   --radius-content: 0;
 
@@ -83,8 +80,6 @@
   --color-accent-danger-surface: var(--color-red-100);
 
   --component-link-underline-offset: var(--spacing-link-underline-offset);
-  --component-badge-border: var(--color-border-subtle);
-  --component-badge-hover: var(--color-surface-hover);
   --component-callout-border: var(--color-border-subtle);
 }
 
@@ -449,24 +444,6 @@ article a:visited:focus-visible {
   color: var(--color-link-hover-foreground);
 }
 
-.ui-badge {
-  @apply border font-mono text-xs;
-  border-radius: var(--radius-badge);
-  padding-inline: var(--spacing-badge-x);
-  padding-block: var(--spacing-badge-y);
-  border-color: var(--component-badge-border);
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
-}
-
-.ui-badge:hover,
-.ui-badge:focus-visible,
-.ui-badge.is-active,
-.ui-badge[aria-pressed="true"] {
-  background-color: var(--component-badge-hover);
-}
-
 .ui-panel {
   @apply border;
   border-color: var(--color-border-subtle);
@@ -571,12 +548,11 @@ article a:visited:focus-visible {
 }
 
 /*
- * Forced Colors Mode replaces author colors. Keep boundaries for code and
- * state cues that would otherwise disappear with their backgrounds.
+ * Forced Colors Mode replaces author colors. Keep boundaries for surfaces
+ * that would otherwise disappear with their backgrounds.
  */
 @media (forced-colors: active) {
   article :not(pre) > code,
-  .ui-badge,
   .ui-panel,
   .markdown-alert {
     border-color: CanvasText;
@@ -584,11 +560,5 @@ article a:visited:focus-visible {
 
   article pre {
     border: 1px solid CanvasText;
-  }
-
-  .ui-badge.is-active,
-  .ui-badge[aria-pressed="true"] {
-    outline: 1px solid CanvasText;
-    outline-offset: 2px;
   }
 }

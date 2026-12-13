@@ -1,7 +1,27 @@
 ---
-import CategoryIndexPage from "@components/categories/CategoryIndexPage.astro";
+import Container from "@components/Container.astro";
+import Layout from "@layouts/Layout.astro";
+import { getCategorySummaries } from "@lib/categories";
 
 export const prerender = true;
+
+const items = await getCategorySummaries();
 ---
 
-<CategoryIndexPage />
+<Layout title="Categories" description="A list of all categories">
+  <Container>
+    <div class="mt-10" data-pagefind-ignore="all">
+      <h1 class="sr-only">Categories</h1>
+      <ul class="list-none space-y-2">
+        {items.map((item) => (
+          <li>
+            <a href={`/categories/${item.id}`} class="text-link underline">
+              {item.label}
+              <span class="text-foreground-muted"> ({item.count})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Container>
+</Layout>

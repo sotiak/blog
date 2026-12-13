@@ -1,8 +1,4 @@
-import type {
-  PublicationAction,
-  PublicationStage,
-  VisibilityStatus,
-} from "./contracts";
+import type { PublicationStage, VisibilityStatus } from "./contracts";
 
 /**
  * Publication state machine.
@@ -98,40 +94,6 @@ export const advancePublicationStage = (
   stage: PublicationStage,
   event: PublicationEvent,
 ): PublicationStage | null => transitions[stage][event] ?? null;
-
-/**
- * Stage a publication record should have after a successful operation.
- *
- * `commit` finishes at `committed`; `create_pr` / `update_pr` finish once a
- * preview is available; `publish` continues until auto-merge is enabled.
- */
-export const targetStageForAction = (
-  action: PublicationAction,
-): PublicationStage => {
-  switch (action) {
-    case "commit":
-      return "committed";
-    case "create_pr":
-    case "update_pr":
-      return "preview_ready";
-    case "publish":
-      return "pending_checks";
-  }
-};
-
-/** Whether an operation may include a commit step. */
-export const actionIncludesCommit = (action: PublicationAction): boolean => {
-  void action;
-  return true;
-};
-
-/** Whether an operation may create or update a pull request. */
-export const actionIncludesPullRequest = (action: PublicationAction): boolean =>
-  action !== "commit";
-
-/** Whether an operation may enable auto-merge. */
-export const actionEnablesAutoMerge = (action: PublicationAction): boolean =>
-  action === "publish";
 
 /**
  * Whether the user can cancel a publication.

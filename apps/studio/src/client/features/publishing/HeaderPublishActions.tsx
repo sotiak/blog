@@ -31,11 +31,6 @@ export const HeaderPublishActions = ({
 
   return (
     <div className="hidden items-center gap-1 md:flex" aria-label="Git 操作">
-      {controller.intentError ? (
-        <p className="text-danger max-w-48 truncate text-xs" role="alert">
-          {controller.intentError}
-        </p>
-      ) : null}
       {availability.map((entry) => {
         const Icon =
           entry.action === "commit"

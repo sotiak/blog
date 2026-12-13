@@ -74,7 +74,6 @@ export const createRuntime = (
       bucket: env.ASSETS,
       github,
       repository: github.getRepository(),
-      config,
       now,
       randomUUID,
     }),

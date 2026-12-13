@@ -25,7 +25,7 @@ const saveStateLabels: Readonly<Record<SaveState, string>> = {
 export const SaveStateBadge = ({ state }: { state: SaveState }) => {
   if (state === "idle" || state === "loading" || state === "dirty") {
     return (
-      <Chip size="sm" variant="soft" color="default" data-sync-status={state}>
+      <Chip variant="soft" color="default" data-sync-status={state}>
         {saveStateLabels[state]}
       </Chip>
     );

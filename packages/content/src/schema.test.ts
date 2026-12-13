@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { postSchema } from "./schema";
+import {
+  postSchema,
+  serializedFrontmatterSchema,
+  taxonomyIdSchema,
+  type SerializedFrontmatter,
+} from "./schema";
 
 const validFrontmatter = {
   title: "Example",
@@ -88,5 +93,97 @@ describe("postSchema", () => {
     expect(() =>
       postSchema.parse({ ...validFrontmatter, created: "not-a-date" }),
     ).toThrow();
+  });
+});
+
+describe("taxonomyIdSchema", () => {
+  it("accepts URL-safe category identifiers", () => {
+    expect(taxonomyIdSchema.parse("book-review")).toBe("book-review");
+    expect(taxonomyIdSchema.parse("Nix")).toBe("Nix");
+  });
+
+  it("rejects whitespace, Unicode and empty values", () => {
+    expect(taxonomyIdSchema.safeParse("hello world").success).toBe(false);
+    expect(taxonomyIdSchema.safeParse("日記").success).toBe(false);
+    expect(taxonomyIdSchema.safeParse("").success).toBe(false);
+  });
+});
+
+describe("serializedFrontmatterSchema", () => {
+  it("validates the JSON transport shape and keeps created as a string", () => {
+    const parsed: SerializedFrontmatter =
+      serializedFrontmatterSchema.parse(validFrontmatter);
+
+    expect(parsed).toEqual(validFrontmatter);
+    expect(parsed.created).toBe("2026-12-11T00:00:00Z");
+  });
+
+  it("rejects duplicate categories like the Astro build", () => {
+    expect(
+      serializedFrontmatterSchema.safeParse({
+        ...validFrontmatter,
+        categories: ["tech", "tech"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects non-empty category lists only", () => {
+    expect(
+      serializedFrontmatterSchema.safeParse({
+        ...validFrontmatter,
+        categories: [],
+      }).success,
+    ).toBe(false);
+    expect(
+      serializedFrontmatterSchema.safeParse({
+        ...validFrontmatter,
+        categories: ["hello world"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("enforces the field length rules", () => {
+    const invalid = [
+      { title: "" },
+      { title: "a".repeat(201) },
+      { description: "a".repeat(2001) },
+      { id: "" },
+      { id: "a".repeat(201) },
+    ];
+
+    for (const overrides of invalid) {
+      expect(
+        serializedFrontmatterSchema.safeParse({
+          ...validFrontmatter,
+          ...overrides,
+        }).success,
+        JSON.stringify(overrides),
+      ).toBe(false);
+    }
+  });
+
+  it("requires a draft flag and an ISO 8601 created timestamp", () => {
+    expect(
+      serializedFrontmatterSchema.safeParse({
+        ...validFrontmatter,
+        draft: undefined,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      serializedFrontmatterSchema.safeParse({
+        ...validFrontmatter,
+        created: "not-a-date",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects unknown keys instead of silently ignoring typos", () => {
+    expect(
+      serializedFrontmatterSchema.safeParse({
+        ...validFrontmatter,
+        descripton: "typo",
+      }).success,
+    ).toBe(false);
   });
 });

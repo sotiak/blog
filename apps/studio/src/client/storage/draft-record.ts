@@ -116,15 +116,6 @@ export const applySyncConflict = (
   lastError: "別の端末で更新されたため同期できませんでした。",
 });
 
-/** Updates the latest publication summary without touching draft content. */
-export const applyPublicationSummary = (
-  record: LocalDraft,
-  summary: PublicationSummary | null,
-): LocalDraft => ({
-  ...record,
-  latestPublication: summary,
-});
-
 /** Applies publication tracking (stage and revision tracking) to a record. */
 export const applyPublicationTracking = (
   record: LocalDraft,

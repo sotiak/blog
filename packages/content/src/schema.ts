@@ -7,7 +7,7 @@ import { isValidTaxonomyId, MAX_TAXONOMY_ID_LENGTH } from "./taxonomy";
  * Categories are open-ended in frontmatter, but the value is also the URL
  * segment, so it must be URL-safe and reasonably short.
  */
-const taxonomyIdSchema = z.string().superRefine((value, context) => {
+export const taxonomyIdSchema = z.string().superRefine((value, context) => {
   if (!isValidTaxonomyId(value)) {
     context.addIssue({
       code: "custom",
@@ -19,8 +19,11 @@ const taxonomyIdSchema = z.string().superRefine((value, context) => {
 /**
  * Categories are an explicit non-empty set so list pages and badges can render
  * without inferring a fallback bucket.
+ *
+ * The duplicate check lives here so every transport that reuses this schema
+ * rejects exactly what the Astro build rejects.
  */
-const categoriesSchema = z
+export const categoriesSchema = z
   .array(taxonomyIdSchema)
   .min(1, {
     message: "At least one category is required.",
@@ -52,16 +55,29 @@ export type PostFrontmatter = z.output<typeof postSchema>;
 export type PostFrontmatterInput = z.input<typeof postSchema>;
 
 /**
+ * Frontmatter as transported over JSON (D1) and the HTTP API.
+ *
+ * This is the single schema for the serialized shape: `created` stays an ISO
+ * 8601 string because JSON has no date type, while every other rule (field
+ * lengths, category rules) matches `postSchema`. Studio imports this instead
+ * of mirroring the rules, so it cannot publish what the Astro build rejects.
+ */
+export const serializedFrontmatterSchema = z.strictObject({
+  title: z.string().min(1).max(200),
+  description: z.string().max(2000),
+  created: z.iso.datetime(),
+  draft: z.boolean(),
+  id: z.string().min(1).max(200),
+  categories: categoriesSchema,
+});
+
+/** Validated frontmatter in its JSON transport shape (`created` as a string). */
+export type SerializedFrontmatter = z.infer<typeof serializedFrontmatterSchema>;
+
+/**
  * Frontmatter as stored in JSON (D1) and sent over the API.
  *
- * `created` stays an ISO 8601 string because JSON has no date type. This is the
- * shape accepted by `postSchema`.
+ * Kept as an alias of the schema-derived type so there is one definition of
+ * the serialized shape.
  */
-export type SerializedPostFrontmatter = {
-  title: string;
-  description: string;
-  created: string;
-  draft: boolean;
-  id: string;
-  categories: string[];
-};
+export type SerializedPostFrontmatter = SerializedFrontmatter;

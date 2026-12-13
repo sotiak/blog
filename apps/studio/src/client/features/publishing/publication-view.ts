@@ -1,17 +1,12 @@
 import { getPostUrlPath } from "@blog/content";
 import {
   ACTION_LABELS,
-  GITHUB_REPOSITORY,
-  publicationStageLabels,
   visibilityLabels,
   type IntentPreview,
   type PublicationAction,
-  type PublicationStage,
   type VisibilityStatus,
 } from "../../../shared/contracts";
 import {
-  canCancelStage,
-  canRetryStage,
   deriveVisibility,
   isInFlightStage,
 } from "../../../shared/publication-state";
@@ -26,7 +21,7 @@ import type { LocalDraft } from "../../storage/draft-model";
  */
 
 /** Public site origin (apps/blog `site`). */
-export const PUBLIC_SITE_ORIGIN = "https://blog.736b.moe";
+const PUBLIC_SITE_ORIGIN = "https://blog.736b.moe";
 
 /** Maximum title length used by the server for commit headlines. */
 const COMMIT_HEADLINE_MAX_TITLE = 60;
@@ -53,20 +48,8 @@ export const getPlannedPublicUrl = (slug: string): string => {
   }
 };
 
-/** GitHub URL for a commit. */
-export const getCommitUrl = (commitSha: string | null): string | null =>
-  commitSha === null
-    ? null
-    : `https://github.com/${GITHUB_REPOSITORY}/commit/${commitSha}`;
-
-/** GitHub URL for a pull request. */
-export const getPullRequestUrl = (prNumber: number | null): string | null =>
-  prNumber === null
-    ? null
-    : `https://github.com/${GITHUB_REPOSITORY}/pull/${prNumber}`;
-
 /** Revision treated as the latest draft revision for visibility comparison. */
-export const effectiveDraftRevision = (record: LocalDraft): number =>
+const effectiveDraftRevision = (record: LocalDraft): number =>
   record.dirty ? record.serverRevision + 1 : record.serverRevision;
 
 /** Derives the user-facing visibility status of a draft. */
@@ -82,23 +65,7 @@ export const deriveRecordVisibility = (record: LocalDraft): VisibilityStatus =>
 export const formatRecordVisibility = (record: LocalDraft): string =>
   visibilityLabels[deriveRecordVisibility(record)];
 
-/** True when the local draft is newer than the production revision. */
-export const hasUnpublishedChanges = (record: LocalDraft): boolean =>
-  record.publishedRevision !== null &&
-  effectiveDraftRevision(record) > record.publishedRevision;
-
-/** True when a preview exists but does not include the latest draft changes. */
-export const isPreviewStale = (record: LocalDraft): boolean => {
-  const previewUrl = record.latestPublication?.previewUrl ?? null;
-  if (previewUrl === null || record.previewRevision === null) return false;
-  return effectiveDraftRevision(record) > record.previewRevision;
-};
-
-/** Japanese label for a publication stage. */
-export const formatPublicationStage = (stage: PublicationStage): string =>
-  publicationStageLabels[stage];
-
-/** Human-readable label of a publication action. */
+/** Japanese label for a publication action. */
 export const formatActionLabel = (action: PublicationAction): string =>
   ACTION_LABELS[action];
 
@@ -117,24 +84,6 @@ export const formatRemainingDuration = (remainingMs: number): string => {
   return `残り ${minutes}:${seconds.toString().padStart(2, "0")}`;
 };
 
-/** Checks displayed on the tracking screen, summarised when many exist. */
-export const summarizeChecks = (
-  checks: readonly { conclusion: string | null }[],
-): string => {
-  if (checks.length === 0) return "チェックなし";
-  const failed = checks.filter(
-    (check) =>
-      check.conclusion !== null &&
-      check.conclusion !== "success" &&
-      check.conclusion !== "neutral" &&
-      check.conclusion !== "skipped",
-  ).length;
-  if (failed > 0) return `チェック失敗 ${failed} 件`;
-  const pending = checks.filter((check) => check.conclusion === null).length;
-  if (pending > 0) return `チェック実行中 ${pending} 件`;
-  return `チェック成功 ${checks.length} 件`;
-};
-
 export type PublishActionAvailability = {
   action: PublicationAction;
   label: string;
@@ -142,7 +91,7 @@ export type PublishActionAvailability = {
   reason: string | null;
 };
 
-const prExistsForStage = (stage: PublicationStage | null): boolean =>
+const prExistsForStage = (stage: string | null): boolean =>
   stage === "draft_pr" ||
   stage === "preview_ready" ||
   stage === "pending_checks" ||
@@ -190,24 +139,6 @@ export const getPublishActionAvailability = (
     ),
     entry("publish", inFlightReason),
   ];
-};
-
-/** True when the current publication for the draft is still in flight. */
-export const isCurrentPublicationInFlight = (record: LocalDraft): boolean => {
-  const stage = record.latestPublication?.stage ?? null;
-  return stage !== null && isInFlightStage(stage);
-};
-
-/** Retry is only allowed for a failed publication (spec §8.6). */
-export const canRetryPublication = (record: LocalDraft): boolean => {
-  const stage = record.latestPublication?.stage ?? null;
-  return stage !== null && canRetryStage(stage);
-};
-
-/** Cancellation is only allowed before a merge (spec §13.2). */
-export const canCancelPublication = (record: LocalDraft): boolean => {
-  const stage = record.latestPublication?.stage ?? null;
-  return stage !== null && canCancelStage(stage);
 };
 
 /** Actions the user must not invoke while offline (spec §8.6). */

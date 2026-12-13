@@ -3,7 +3,7 @@
 `apps/blog/src/styles/global.css` is the source of truth for design tokens and shared UI styles.
 
 - Prefer semantic tokens such as `--color-foreground` and `--color-border-subtle` before adding new raw values.
-- Use shared classes like `text-link`, `ui-badge`, and `ui-panel` when the same visual pattern appears more than once.
+- Use shared classes like `text-link` and `ui-panel` when the same visual pattern appears more than once.
 - Treat base tokens like `--color-blue-600` as palette primitives for token definitions, not as the default choice in components.
 - Keep Tailwind configuration, including plugins and variants, in CSS.
 - `apps/blog/src/components/Upvote.astro` uses self-contained styles inside its Shadow DOM.
@@ -23,7 +23,7 @@
 
 ## Shape
 
-- The interface is angular. The radius tokens (`--radius-badge`, `--radius-panel`, `--radius-content`) are `0`; keep new surfaces square.
+- The interface is angular. The radius tokens (`--radius-panel`, `--radius-content`) are `0`; keep new surfaces square.
 - The `Upvote.astro` Shadow DOM and the Pagefind variables in `search.astro` carry their own radii, so update them when the shape policy changes.
 
 ## Dark mode
@@ -32,4 +32,4 @@
 - `Head.astro` declares `<meta name="color-scheme" content="light dark">` so the browser picks the canvas before CSS loads.
 - Inline code uses the same inverse tokens, so it becomes a light block in dark mode and its link-hover inversion flips back automatically.
 - The Pagefind variables in `search.astro` and the `Upvote.astro` Shadow DOM read the semantic tokens; keep them token-based when adding elements.
-- In Forced Colors Mode, code, badges, panels, and callouts get explicit `CanvasText` borders, and active badges get an outline, so boundaries and state remain visible when author colors are removed.
+- In Forced Colors Mode, code, panels, and callouts get explicit `CanvasText` borders so boundaries remain visible when author colors are removed.

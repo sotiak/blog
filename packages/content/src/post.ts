@@ -1,9 +1,5 @@
-import {
-  buildPostSource,
-  serializeFrontmatter,
-  type Result,
-} from "./frontmatter";
-import { buildPostDirName, isValidSlug } from "./paths";
+import { buildPostSource, type Result } from "./frontmatter";
+import { POST_TEMPLATE_TOKENS, buildPostDirName, isValidSlug } from "./paths";
 import type { SerializedPostFrontmatter } from "./schema";
 
 /**
@@ -97,18 +93,14 @@ export type PostTemplateValues = {
  * Renders the checked-in post template.
  *
  * The template keeps `_` prefix so Astro's content glob ignores it. Tokens are
- * replaced literally, then the result is reparsed by the caller.
+ * replaced literally with the single `POST_TEMPLATE_TOKENS` definition, then
+ * the result is reparsed by the caller.
  */
 export const renderPostTemplate = (
   template: string,
   values: PostTemplateValues,
 ): string =>
   template
-    .replaceAll("__TITLE__", values.title)
-    .replaceAll("__DATE__", values.created)
-    .replaceAll("__ID__", values.id);
-
-/** Returns the frontmatter-only YAML for display in Studio. */
-export const renderFrontmatterYaml = (
-  frontmatter: SerializedPostFrontmatter,
-): string => serializeFrontmatter(frontmatter);
+    .replaceAll(POST_TEMPLATE_TOKENS.title, values.title)
+    .replaceAll(POST_TEMPLATE_TOKENS.created, values.created)
+    .replaceAll(POST_TEMPLATE_TOKENS.id, values.id);

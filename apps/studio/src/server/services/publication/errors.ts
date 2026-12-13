@@ -16,8 +16,4 @@ export class PublicationFailure extends Error {
 
 export const HEAD_CHANGED = "head_changed";
 export const SNAPSHOT_INVALID = "snapshot_invalid";
-export const BRANCH_MISSING = "branch_missing";
-export const PR_CLOSED = "pr_closed";
-export const MERGE_CONFLICT = "merge_conflict";
 export const GITHUB_ERROR = "github_error";
-export const CONFIGURATION_ERROR = "configuration_error";

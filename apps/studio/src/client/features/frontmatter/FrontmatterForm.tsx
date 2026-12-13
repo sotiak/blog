@@ -1,9 +1,6 @@
-import { getCategoryLabel } from "@blog/content";
 import { useEffect, useRef, useState } from "react";
 import type { SerializedFrontmatter } from "../../../shared/contracts";
 import { Checkbox, Input, Label, TextArea } from "../../components/ui";
-import { TaxonomyField } from "../taxonomy/TaxonomyField";
-import { useTaxonomy } from "../taxonomy/use-taxonomy";
 import {
   formValuesFromFrontmatter,
   validateFrontmatterForm,
@@ -20,8 +17,6 @@ import {
 export type FrontmatterFormProps = {
   frontmatter: SerializedFrontmatter;
   disabled?: boolean;
-  /** Hide categories when they are edited in a dedicated labels section. */
-  showTaxonomy?: boolean;
   onChange: (frontmatter: SerializedFrontmatter) => void;
 };
 
@@ -35,7 +30,6 @@ const FieldHint = ({ message }: { message: string | null }) =>
 export const FrontmatterForm = ({
   frontmatter,
   disabled = false,
-  showTaxonomy = true,
   onChange,
 }: FrontmatterFormProps) => {
   const [values, setValues] = useState<FrontmatterFormValues>(() =>
@@ -43,7 +37,6 @@ export const FrontmatterForm = ({
   );
   const [errors, setErrors] = useState<FrontmatterErrors>({});
   const lastEmittedRef = useRef<SerializedFrontmatter | null>(null);
-  const taxonomy = useTaxonomy();
 
   useEffect(() => {
     if (lastEmittedRef.current === frontmatter) return;
@@ -109,32 +102,12 @@ export const FrontmatterForm = ({
         <FieldHint message={fieldError("created")} />
       </div>
 
-      {showTaxonomy ? (
-        <>
-          <TaxonomyField
-            label="カテゴリ"
-            required
-            values={values.categories}
-            suggestions={taxonomy.categories}
-            labelFor={getCategoryLabel}
-            disabled={disabled}
-            error={fieldError("categories")}
-            onChange={(next) => update("categories", next)}
-          />
-        </>
-      ) : null}
-
       <Checkbox
         isSelected={values.draft}
         isDisabled={disabled}
         onChange={(selected) => update("draft", selected)}
       >
-        <Checkbox.Content>
-          <Checkbox.Control>
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          下書きとして公開対象外にする（frontmatter draft）
-        </Checkbox.Content>
+        下書きとして公開対象外にする（frontmatter draft）
       </Checkbox>
 
       <div className="flex flex-col gap-1">

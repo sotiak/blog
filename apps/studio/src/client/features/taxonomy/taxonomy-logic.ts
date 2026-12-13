@@ -1,17 +1,10 @@
 import { isValidTaxonomyId, MAX_TAXONOMY_ID_LENGTH } from "@blog/content";
 import type { TaxonomySuggestion } from "../../../shared/contracts";
 
-/**
- * Pure helpers for the open-ended taxonomy chip input.
- *
- * Categories are author-defined values that become URL segments, so input
- * validation is shared by the frontmatter form and the new-draft dialog.
- */
+/** Pure helpers for the open-ended category picker. */
 
 /** Maximum number of suggestions shown in the popup. */
-export const MAX_VISIBLE_SUGGESTIONS = 8;
-
-/** Maximum number of categories is not limited by the schema. */
+const MAX_VISIBLE_SUGGESTIONS = 8;
 
 /** One option in the suggestion popup. */
 export type TaxonomyOption = {
@@ -22,71 +15,12 @@ export type TaxonomyOption = {
   count: number | null;
 };
 
-/** Splits free text on commas (ASCII and Japanese), trimming and deduping. */
-export const splitTaxonomyInput = (raw: string): string[] => {
-  const unique = new Set<string>();
-  for (const part of raw.split(/[,、]/)) {
-    const value = part.trim();
-    if (value.length > 0) unique.add(value);
-  }
-
-  return [...unique];
-};
-
 /** Returns a Japanese validation message, or `null` when the value is valid. */
 export const validateTaxonomyValue = (value: string): string | null => {
   if (isValidTaxonomyId(value)) return null;
 
   return `英数字・「.」「_」「-」のみ使用できます（${MAX_TAXONOMY_ID_LENGTH} 文字以内）。`;
 };
-
-export type AddTaxonomyValuesResult = {
-  values: string[];
-  added: string[];
-  error: string | null;
-};
-
-/**
- * Adds comma/Enter separated input to the selected values.
- *
- * Invalid values reject the whole input so a typo in a pasted list is visible
- * instead of being silently dropped. Duplicates are ignored.
- */
-export const addTaxonomyValues = (
-  selected: readonly string[],
-  raw: string,
-): AddTaxonomyValuesResult => {
-  const parsed = splitTaxonomyInput(raw);
-  if (parsed.length === 0) {
-    return { values: [...selected], added: [], error: null };
-  }
-
-  for (const value of parsed) {
-    const error = validateTaxonomyValue(value);
-    if (error) {
-      return {
-        values: [...selected],
-        added: [],
-        error: `「${value}」は使用できません。${error}`,
-      };
-    }
-  }
-
-  const existing = new Set(selected);
-  const added = parsed.filter((value) => {
-    if (existing.has(value)) return false;
-    existing.add(value);
-    return true;
-  });
-
-  return { values: [...selected, ...added], added, error: null };
-};
-
-/** Removes one selected value. */
-export const removeTaxonomyValue = (
-  selected: readonly string[],
-  value: string,
-): string[] => selected.filter((entry) => entry !== value);
 
 /** Filters suggestions by query and hides already-selected values. */
 export const filterTaxonomySuggestions = (
@@ -155,14 +89,4 @@ export const buildTaxonomyOptions = (
   }
 
   return options.slice(0, limit);
-};
-
-/** Moves the highlighted option index with wrapping. */
-export const moveHighlight = (
-  current: number,
-  delta: number,
-  length: number,
-): number => {
-  if (length <= 0) return -1;
-  return (current + delta + length) % length;
 };

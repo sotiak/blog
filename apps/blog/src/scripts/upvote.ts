@@ -2,6 +2,20 @@ type UpvoteResponse = {
   upvotes: number;
 };
 
+const requestUpvotes = async (
+  url: string,
+  errorMessage: string,
+  init?: RequestInit,
+): Promise<UpvoteResponse> => {
+  const response = await fetch(url, init);
+
+  if (!response.ok) {
+    throw new Error(errorMessage);
+  }
+
+  return (await response.json()) as UpvoteResponse;
+};
+
 class UpvoteButton extends HTMLElement {
   private initialized = false;
   private isSubmitting = false;
@@ -57,19 +71,18 @@ class UpvoteButton extends HTMLElement {
     if (status) status.textContent = "Submitting upvote…";
 
     try {
-      const response = await fetch("/api/upvote", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const updated = await requestUpvotes(
+        "/api/upvote",
+        "Failed to update upvote",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ post_id: postId }),
         },
-        body: JSON.stringify({ post_id: postId }),
-      });
+      );
 
-      if (!response.ok) {
-        throw new Error("Failed to update upvote");
-      }
-
-      const updated = (await response.json()) as UpvoteResponse;
       count.textContent = String(updated.upvotes);
       if (status) status.textContent = "Upvote submitted";
     } catch (error) {
@@ -92,11 +105,10 @@ class UpvoteButton extends HTMLElement {
 
     this.loading = true;
     try {
-      const response = await fetch(`/api/upvote?post_id=${postId}`);
-      if (!response.ok) {
-        throw new Error("Failed to GET upvote count");
-      }
-      const data = (await response.json()) as UpvoteResponse;
+      const data = await requestUpvotes(
+        `/api/upvote?post_id=${postId}`,
+        "Failed to GET upvote count",
+      );
       count.textContent = String(data.upvotes);
       this.loaded = true;
     } catch (error) {

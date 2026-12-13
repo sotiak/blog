@@ -103,26 +103,6 @@
     transform: rotate(360deg);
   }
 }
-.progress {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.progressTrack {
-  block-size: 0.25rem;
-  border-radius: 999px;
-  background: var(--surface-secondary);
-  overflow: hidden;
-}
-.progressFill {
-  block-size: 100%;
-  background: var(--brand);
-  border-radius: inherit;
-}
-.separator {
-  block-size: 1px;
-  background: var(--separator);
-}
 .label {
   color: var(--muted);
   font-size: var(--text-xs);
@@ -252,12 +232,4 @@
   font-family: inherit;
   font-size: 0.625rem;
   line-height: 1.2;
-}
-.popover {
-  min-inline-size: 0;
-  border-radius: var(--radius-lg);
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: var(--overlay-shadow), var(--surface-ring);
-  outline: none;
 }

@@ -2,12 +2,8 @@ import { getCategoryLabel, isValidTaxonomyId } from "@blog/content";
 import { describe, expect, it } from "vitest";
 import type { TaxonomySuggestion } from "../../../shared/contracts";
 import {
-  addTaxonomyValues,
   buildTaxonomyOptions,
   filterTaxonomySuggestions,
-  moveHighlight,
-  removeTaxonomyValue,
-  splitTaxonomyInput,
   validateTaxonomyValue,
 } from "./taxonomy-logic";
 
@@ -58,45 +54,6 @@ describe("taxonomy value rules", () => {
   it("resolves curated labels and falls back to the raw value", () => {
     expect(getCategoryLabel("tech")).toBe("Tech");
     expect(getCategoryLabel("papercraft")).toBe("papercraft");
-  });
-});
-
-describe("splitTaxonomyInput", () => {
-  it("splits on ASCII and Japanese commas, trims and dedupes", () => {
-    expect(splitTaxonomyInput("typescript, astro、typescript, , ")).toEqual([
-      "typescript",
-      "astro",
-    ]);
-  });
-
-  it("returns an empty list for blank input", () => {
-    expect(splitTaxonomyInput("   ")).toEqual([]);
-    expect(splitTaxonomyInput(",、,")).toEqual([]);
-  });
-});
-
-describe("addTaxonomyValues", () => {
-  it("adds new values and silently ignores duplicates", () => {
-    const result = addTaxonomyValues(["tech"], "typescript, tech");
-    expect(result.error).toBeNull();
-    expect(result.added).toEqual(["typescript"]);
-    expect(result.values).toEqual(["tech", "typescript"]);
-  });
-
-  it("rejects the whole input when one value is invalid", () => {
-    const result = addTaxonomyValues(["tech"], "astro, 日本語");
-    expect(result.values).toEqual(["tech"]);
-    expect(result.added).toEqual([]);
-    expect(result.error).toMatch(/「日本語」は使用できません/);
-  });
-
-  it("does nothing for blank input", () => {
-    const result = addTaxonomyValues(["tech"], "   ");
-    expect(result).toEqual({ values: ["tech"], added: [], error: null });
-  });
-
-  it("removes one value", () => {
-    expect(removeTaxonomyValue(["tech", "astro"], "tech")).toEqual(["astro"]);
   });
 });
 
@@ -211,17 +168,5 @@ describe("searchable select options", () => {
       value: "astro",
       label: "「astro」を追加",
     });
-  });
-});
-
-describe("moveHighlight", () => {
-  it("wraps in both directions", () => {
-    expect(moveHighlight(0, 1, 3)).toBe(1);
-    expect(moveHighlight(2, 1, 3)).toBe(0);
-    expect(moveHighlight(0, -1, 3)).toBe(2);
-  });
-
-  it("returns -1 for an empty list", () => {
-    expect(moveHighlight(0, 1, 0)).toBe(-1);
   });
 });

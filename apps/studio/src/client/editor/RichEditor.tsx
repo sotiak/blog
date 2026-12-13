@@ -25,7 +25,6 @@ export type ImageUploadOutcome =
 export type RichEditorProps = {
   initialMarkdown: string;
   imageUrls: ReadonlyMap<string, string>;
-  disabled?: boolean;
   onMarkdownChange: (markdown: string) => void;
   onRequestImageUpload: (file: File) => Promise<ImageUploadOutcome>;
   onUploadError: (message: string) => void;
@@ -61,7 +60,6 @@ const loadInitialDocument = (
 export const RichEditor = ({
   initialMarkdown,
   imageUrls,
-  disabled = false,
   onMarkdownChange,
   onRequestImageUpload,
   onUploadError,
@@ -150,7 +148,7 @@ export const RichEditor = ({
   const editor = useEditor({
     extensions,
     content: initialDocument,
-    editable: !disabled,
+    editable: true,
     editorProps: {
       attributes: {
         class: "prose-editor tiptap-content min-h-96 outline-none",
@@ -193,10 +191,6 @@ export const RichEditor = ({
     editor.commands.setContent(resolved, { emitUpdate: false });
   }, [editor, imageUrls]);
 
-  useEffect(() => {
-    editor?.setEditable(!disabled);
-  }, [editor, disabled]);
-
   const slashState: SlashMenuState | null = slashSnapshot
     ? {
         ...slashSnapshot,
@@ -219,7 +213,7 @@ export const RichEditor = ({
   );
 
   return (
-    <div className="flex flex-col" aria-busy={disabled}>
+    <div className="flex flex-col">
       {editor ? (
         <EditorContextMenu
           editor={editor}

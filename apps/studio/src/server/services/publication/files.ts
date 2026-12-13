@@ -9,7 +9,7 @@ import type {
   SerializedFrontmatter,
 } from "../../../shared/contracts";
 import { badRequest, internalError } from "../../lib/errors";
-import { encodeUtf8 } from "../../lib/text";
+import { decodeBase64Text, encodeUtf8 } from "../../lib/text";
 import type { GitHubClient } from "../github/types";
 import type { SnapshotFileInput } from "./snapshots";
 
@@ -87,16 +87,6 @@ const extractImageReferences = (markdown: string): string[] => {
   }
 
   return [...references].sort();
-};
-
-const decodeBase64Text = (base64: string): string => {
-  const binary = atob(base64.replace(/\s+/g, ""));
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-
-  return new TextDecoder().decode(bytes);
 };
 
 /** Plans the immutable files for a publication snapshot. */

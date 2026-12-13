@@ -7,8 +7,6 @@ import {
   formatRemainingDuration,
   getIntentRemainingMs,
   getPublishActionAvailability,
-  hasUnpublishedChanges,
-  isPreviewStale,
 } from "./publication-view";
 
 const frontmatter: SerializedFrontmatter = {
@@ -63,28 +61,6 @@ describe("publication view model", () => {
     });
 
     expect(deriveRecordVisibility(draft)).toBe("unpublished_changes");
-    expect(hasUnpublishedChanges(draft)).toBe(true);
-  });
-
-  it("detects stale previews", () => {
-    const draft = record({
-      serverRevision: 6,
-      previewRevision: 5,
-      latestPublication: {
-        id: "pub-1",
-        draftId: "draft-1",
-        action: "create_pr",
-        stage: "preview_ready",
-        draftRevision: 5,
-        branchName: "studio/branch",
-        commitSha: null,
-        prNumber: 3,
-        previewUrl: "https://preview.example.com/",
-        updatedAt: "2026-12-11T00:00:00.000Z",
-      },
-    });
-
-    expect(isPreviewStale(draft)).toBe(true);
   });
 
   it("offers Update PR only when a PR exists", () => {

@@ -334,13 +334,13 @@ describe("publication flow", () => {
     );
   });
 
-  it("never writes to GitHub while creating an intent or listing posts", async () => {
+  it("never writes to GitHub while creating an intent or listing taxonomy", async () => {
     const fake = new FakeGitHubClient();
     const app = createTestApp(fake);
     const draft = await seedDraft(app);
 
     await createIntent(app, draft.id, "commit");
-    await apiRequest(app, "GET", "/api/posts");
+    await apiRequest(app, "GET", "/api/taxonomy");
 
     expect(fake.mutations).toEqual([]);
   });

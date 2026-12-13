@@ -92,12 +92,12 @@ describe("API security", () => {
     );
     expect(drafts.status).toBe(200);
 
-    const posts = await app.request(
-      "http://localhost/api/posts",
+    const taxonomy = await app.request(
+      "http://localhost/api/taxonomy",
       {},
       productionEnv(),
     );
-    expect(posts.status).toBe(200);
+    expect(taxonomy.status).toBe(200);
   });
 
   it("allows unauthenticated health checks with no private data", async () => {

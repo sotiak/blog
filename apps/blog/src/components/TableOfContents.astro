@@ -1,23 +1,68 @@
 ---
-import { buildToc } from "@lib/toc";
 import type { MarkdownHeading } from "astro";
-import TableOfContentsHeading from "./TableOfContentsHeading.astro";
+
+type TocHeading = MarkdownHeading & { subheadings: TocHeading[] };
 
 interface Props {
-  headings: MarkdownHeading[];
+  /** All headings of the post. Set only by the page. */
+  headings?: MarkdownHeading[];
+  /** One heading rendered by the recursive calls. */
+  heading?: TocHeading;
 }
 
-const { headings } = Astro.props;
-const toc = buildToc(headings);
+const { headings, heading } = Astro.props;
+
+/**
+ * Builds the nested table of contents for a post.
+ *
+ * @see https://kld.dev/building-table-of-contents/
+ */
+const buildToc = (items: MarkdownHeading[]): TocHeading[] => {
+  const toc: TocHeading[] = [];
+  const byDepth = new Map<number, TocHeading>();
+
+  for (const item of items) {
+    const node: TocHeading = { ...item, subheadings: [] };
+    byDepth.set(node.depth, node);
+
+    if (node.depth === 2) {
+      toc.push(node);
+    } else {
+      byDepth.get(node.depth - 1)?.subheadings.push(node);
+    }
+  }
+
+  return toc;
+};
+
+const toc = headings ? buildToc(headings) : [];
 ---
 
-<details class="ui-panel">
-  <summary class="ui-panel-summary">目次</summary>
-  <nav aria-label="目次">
-    <ul class="py-3">
-      {toc.map((heading) => (
-        <TableOfContentsHeading heading={heading} />
-      ))}
-    </ul>
-  </nav>
-</details>
+{heading ? (
+  <li class="list-inside list-disc px-6 py-1.5 text-sm">
+    <a
+      href={"#" + heading.slug}
+      class="text-link inline-block underline underline-offset-[3px]"
+    >
+      {heading.text}
+    </a>
+    {heading.subheadings.length > 0 && (
+      <ul class="translate-x-3">
+        {heading.subheadings.map((subheading) => (
+          <Astro.self heading={subheading} />
+        ))}
+      </ul>
+    )}
+  </li>
+) : (
+  <details class="ui-panel">
+    <summary class="ui-panel-summary">目次</summary>
+    <nav aria-label="目次">
+      <ul class="py-3">
+        {toc.map((topLevelHeading) => (
+          <Astro.self heading={topLevelHeading} />
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}

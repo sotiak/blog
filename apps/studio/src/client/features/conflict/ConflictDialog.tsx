@@ -1,7 +1,7 @@
 import { renderUnifiedDiff } from "../../../shared/diff";
-import { Dialog } from "../../components/Dialog";
 import { DiffView } from "../../components/DiffView";
 import { Button } from "../../components/ui/button";
+import { Dialog } from "../../components/ui/dialog";
 import type { ConflictRecord } from "../../storage/draft-model";
 
 /**

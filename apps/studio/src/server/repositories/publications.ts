@@ -96,33 +96,6 @@ export const listPublicationsByDraft = async (
   return results.map(mapPublicationRow);
 };
 
-/** Returns the latest publication for each draft id. */
-export const listLatestPublicationsByDraftIds = async (
-  db: D1Database,
-  draftIds: readonly string[],
-): Promise<Map<string, Publication>> => {
-  const latest = new Map<string, Publication>();
-  if (draftIds.length === 0) return latest;
-
-  const placeholders = draftIds.map((_, index) => `?${index + 1}`).join(", ");
-  const { results } = await db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE draft_id IN (${placeholders})
-       ORDER BY created_at DESC, id DESC`,
-    )
-    .bind(...draftIds)
-    .all<PublicationRow>();
-
-  for (const row of results) {
-    if (!latest.has(row.draft_id)) {
-      latest.set(row.draft_id, mapPublicationRow(row));
-    }
-  }
-
-  return latest;
-};
-
 /** Returns the latest publication for one draft. */
 export const getLatestPublicationForDraft = async (
   db: D1Database,

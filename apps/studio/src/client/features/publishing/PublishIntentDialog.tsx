@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { IntentResponse } from "../../../shared/contracts";
 import { visibilityLabels } from "../../../shared/contracts";
-import { Dialog } from "../../components/Dialog";
 import { DiffView } from "../../components/DiffView";
 import { Alert, Card, Checkbox, Table } from "../../components/ui";
 import { Button } from "../../components/ui/button";
+import { Dialog } from "../../components/ui/dialog";
 import {
   buildIntentWarnings,
   formatActionLabel,
@@ -299,14 +299,9 @@ export const PublishIntentDialog = ({
             onChange={setApproved}
             className="bg-surface-secondary rounded-lg p-3 text-sm"
           >
-            <Checkbox.Content>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              上記の内容（Public リポジトリへの反映
-              {preview.enablesAutoMerge ? "・自動マージ・本番デプロイ" : ""}
-              ）を確認し、承認します。
-            </Checkbox.Content>
+            上記の内容（Public リポジトリへの反映
+            {preview.enablesAutoMerge ? "・自動マージ・本番デプロイ" : ""}
+            ）を確認し、承認します。
           </Checkbox>
 
           {expired ? (

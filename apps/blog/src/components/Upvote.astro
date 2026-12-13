@@ -12,12 +12,12 @@ const { postId } = Astro.props;
       :host {
         display: block;
         width: fit-content;
-        --upvote-background: var(--color-surface-primary, #fafafa);
-        --upvote-background-hover: var(--color-surface-hover, #ededed);
-        --upvote-background-active: var(--color-surface-active, #dddddd);
-        --upvote-foreground: var(--color-foreground, #111111);
-        --upvote-border: var(--color-border-subtle, #d4d4d8);
-        --upvote-focus: var(--color-surface-inverse, #111111);
+        --upvote-background: var(--color-surface-primary);
+        --upvote-background-hover: var(--color-surface-hover);
+        --upvote-background-active: var(--color-surface-active);
+        --upvote-foreground: var(--color-foreground);
+        --upvote-border: var(--color-border-subtle);
+        --upvote-focus: var(--color-surface-inverse);
         --upvote-shadow: color-mix(
           in srgb,
           var(--upvote-focus) 14%,
@@ -97,9 +97,7 @@ const { postId } = Astro.props;
       <span class="icon" aria-hidden="true">
         👍
       </span>
-      <span class="count" aria-live="polite">
-        0
-      </span>
+      <span class="count">0</span>
       <span class="status" role="status" aria-live="polite"></span>
     </button>
   </template>

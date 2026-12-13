@@ -1,17 +1,20 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
-import { Dialog } from "./components/Dialog";
 import { PropertiesFab } from "./components/PropertiesFab";
 import { Spinner } from "./components/Status";
 import type { SaveState } from "./components/TopBar";
 import { TopBar } from "./components/TopBar";
 import { Alert, CloseButton } from "./components/ui";
 import { Button } from "./components/ui/button";
+import { Dialog } from "./components/ui/dialog";
 import { ConflictDialog } from "./features/conflict/ConflictDialog";
 import { DraftHeader } from "./features/editor/DraftHeader";
 import { EditorPane } from "./features/editor/EditorPane";
-import { useDraftSession } from "./features/editor/use-draft-session";
+import {
+  useDraftSession,
+  type ToastMessage,
+} from "./features/editor/use-draft-session";
 import { HomePage } from "./features/home/HomePage";
 import { HeaderPublishActions } from "./features/publishing/HeaderPublishActions";
 import { PublishIntentDialog } from "./features/publishing/PublishIntentDialog";
@@ -29,14 +32,8 @@ import { refreshDraftList, syncAllPendingDrafts } from "./sync/sync-service";
 import { useOnlineStatus } from "./sync/use-online-status";
 import { useSyncLifecycle } from "./sync/use-sync-lifecycle";
 
-/** Toast message shown after failures or notable state changes. */
-type Toast = {
-  tone: "info" | "success" | "warning" | "danger";
-  message: string;
-};
-
 const toastStatus: Readonly<
-  Record<Toast["tone"], "accent" | "success" | "warning" | "danger">
+  Record<ToastMessage["tone"], "accent" | "success" | "warning" | "danger">
 > = {
   info: "accent",
   success: "success",
@@ -60,7 +57,7 @@ export const App = () => {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [syncAllBusy, setSyncAllBusy] = useState(false);
   const [conflictDismissed, setConflictDismissed] = useState(false);
-  const [toast, setToast] = useState<Toast | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [creatingDraft, setCreatingDraft] = useState(false);
 
   const localDrafts = useLiveQuery(() => listLocalDrafts(), []);
@@ -276,7 +273,6 @@ export const App = () => {
           status="warning"
           className="flex-none rounded-none py-1.5 text-sm"
         >
-          <Alert.Indicator />
           <Alert.Content>
             <Alert.Description>
               オフラインです。変更は端末に保存され、公開操作は無効になります。
@@ -447,10 +443,9 @@ export const App = () => {
         <div className="fixed right-4 bottom-4 z-50 w-80">
           <Alert
             status={toastStatus[toast.tone]}
-            role="status"
+            role={toast.tone === "danger" ? "alert" : "status"}
             data-tone={toast.tone}
           >
-            <Alert.Indicator />
             <Alert.Content>
               <Alert.Description>{toast.message}</Alert.Description>
             </Alert.Content>

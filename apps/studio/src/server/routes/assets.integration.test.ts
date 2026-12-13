@@ -1,6 +1,5 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { cleanupOrphanedAssets } from "../services/assets";
 import {
   apiRequest,
   createPngFile,
@@ -123,26 +122,5 @@ describe("asset API", () => {
     );
     const response = await uploadFile(app, draft.id, tooLarge);
     expect(response.status).toBe(413);
-  });
-
-  it("cleans up orphaned private objects but keeps referenced ones", async () => {
-    const app = createTestApp(new FakeGitHubClient());
-    const draft = await seedDraft(app);
-
-    const uploaded = await uploadFile(app, draft.id, createPngFile("keep.png"));
-    const { asset } = await json<{ asset: { objectKey: string } }>(uploaded);
-
-    await env.ASSETS.put("drafts/orphaned/old.png", new Uint8Array([1, 2, 3]));
-
-    const result = await cleanupOrphanedAssets({
-      bucket: env.ASSETS,
-      db: env.DB,
-      minAgeMs: 0,
-    });
-
-    expect(result.scanned).toBeGreaterThanOrEqual(1);
-    expect(result.deleted).toBeGreaterThanOrEqual(1);
-    expect(await env.ASSETS.head("drafts/orphaned/old.png")).toBeNull();
-    expect(await env.ASSETS.head(asset.objectKey)).not.toBeNull();
   });
 });

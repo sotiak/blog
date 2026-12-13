@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildPostSource,
   parseFrontmatter,
-  parseFrontmatterJson,
   parsePostSource,
   serializeFrontmatter,
-  serializeFrontmatterJson,
-  splitPostSource,
   toSerializedFrontmatter,
   validateFrontmatter,
 } from "./frontmatter";
@@ -23,23 +20,13 @@ Body text.
 `;
 
 describe("frontmatter", () => {
-  it("splits frontmatter and keeps the body untouched", () => {
-    const split = splitPostSource(source);
-    expect(split?.body).toBe("Body text.\n");
-    expect(split?.rawFrontmatter).toContain("title: Example");
-  });
-
-  it("returns undefined when the frontmatter block is missing", () => {
-    expect(splitPostSource("# No frontmatter\n")).toBeUndefined();
-    expect(splitPostSource("---\nnot closed\n")).toBeUndefined();
-  });
-
-  it("parses a complete post source", () => {
+  it("parses a complete post source and keeps the body untouched", () => {
     const parsed = parsePostSource(source);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
 
     expect(parsed.value.body).toBe("Body text.\n");
+    expect(parsed.value.rawFrontmatter).toContain("title: Example");
     expect(parsed.value.frontmatter.title).toBe("Example");
     expect(parsed.value.frontmatter.created.toISOString()).toBe(
       "2026-12-11T00:00:00.000Z",
@@ -47,11 +34,17 @@ describe("frontmatter", () => {
     expect(parsed.value.frontmatter.categories).toEqual(["journal"]);
   });
 
-  it("reports missing frontmatter as an error result", () => {
-    const parsed = parsePostSource("just a body");
-    expect(parsed.ok).toBe(false);
-    if (parsed.ok) return;
-    expect(parsed.error).toContain("Missing frontmatter");
+  it("reports a missing or unclosed frontmatter block as an error", () => {
+    for (const invalidSource of [
+      "just a body",
+      "# No frontmatter\n",
+      "---\nnot closed\n",
+    ]) {
+      const parsed = parsePostSource(invalidSource);
+      expect(parsed.ok, invalidSource).toBe(false);
+      if (parsed.ok) continue;
+      expect(parsed.error).toContain("Missing frontmatter");
+    }
   });
 
   it("reports invalid YAML without throwing", () => {
@@ -123,20 +116,5 @@ describe("frontmatter", () => {
     if (!reparsed.ok) return;
     expect(reparsed.value.frontmatter).toEqual(parsed.value.frontmatter);
     expect(reparsed.value.body).toBe(parsed.value.body);
-  });
-
-  it("serializes and parses the D1 JSON representation", () => {
-    const parsed = parsePostSource(source);
-    if (!parsed.ok) throw new Error(parsed.error);
-
-    const json = serializeFrontmatterJson(parsed.value.frontmatter);
-    expect(JSON.parse(json).created).toBe("2026-12-11T00:00:00.000Z");
-
-    const reparsed = parseFrontmatterJson(json);
-    expect(reparsed.ok).toBe(true);
-    if (!reparsed.ok) return;
-    expect(reparsed.value).toEqual(parsed.value.frontmatter);
-    expect(parseFrontmatterJson("not json").ok).toBe(false);
-    expect(parseFrontmatterJson("[]").ok).toBe(false);
   });
 });

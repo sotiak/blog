@@ -9,11 +9,7 @@ import {
   draftSchema,
   healthResponseSchema,
   intentResponseSchema,
-  publicationListResponseSchema,
-  publicationResponseSchema,
   publicationStatusResponseSchema,
-  publishedPostListResponseSchema,
-  publishedPostResponseSchema,
   taxonomyResponseSchema,
   type ApiErrorCode,
   type ConfirmIntentRequest,
@@ -26,9 +22,8 @@ import {
 /**
  * Typed client for the Studio API.
  *
- * All responses are validated with the shared Zod contracts. Mutating
- * requests are sent with `credentials: "same-origin"` so Cloudflare Access
- * cookies are included, and no endpoint is retried automatically.
+ * All responses are validated with the shared Zod contracts, and no endpoint
+ * is retried automatically.
  */
 
 export class ApiClientError extends Error {
@@ -214,33 +209,5 @@ export const api = {
       `/api/publications/${publicationId}`,
     ),
 
-  listPublications: (draftId: string) =>
-    requestJson(
-      publicationListResponseSchema,
-      `/api/drafts/${draftId}/publications`,
-    ),
-
-  retryPublication: (publicationId: string) =>
-    requestJson(
-      publicationResponseSchema,
-      `/api/publications/${publicationId}/retry`,
-      { method: "POST" },
-    ),
-
-  cancelPublication: (publicationId: string) =>
-    requestJson(
-      publicationResponseSchema,
-      `/api/publications/${publicationId}/cancel`,
-      { method: "POST" },
-    ),
-
   getTaxonomy: () => requestJson(taxonomyResponseSchema, "/api/taxonomy"),
-
-  listPosts: () => requestJson(publishedPostListResponseSchema, "/api/posts"),
-
-  getPost: (dirName: string) =>
-    requestJson(
-      publishedPostResponseSchema,
-      `/api/posts/${encodeURIComponent(dirName)}`,
-    ),
 };

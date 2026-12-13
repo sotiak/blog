@@ -2,7 +2,6 @@
 export type SourceEditorProps = {
   value: string;
   onChange: (value: string) => void;
-  readOnly?: boolean;
 };
 
 /**
@@ -11,11 +10,7 @@ export type SourceEditorProps = {
  * The value is the raw body only (frontmatter has its own form). No automatic
  * formatting is applied, so the exact bytes the user sees are saved.
  */
-export const SourceEditor = ({
-  value,
-  onChange,
-  readOnly = false,
-}: SourceEditorProps) => (
+export const SourceEditor = ({ value, onChange }: SourceEditorProps) => (
   <div className="flex flex-col gap-1">
     <label className="sr-only" htmlFor="studio-source-editor">
       Markdown ソース
@@ -24,7 +19,6 @@ export const SourceEditor = ({
       id="studio-source-editor"
       className="text-foreground min-h-[60vh] w-full resize-none border-0 bg-transparent px-0 font-mono text-sm leading-relaxed outline-none"
       value={value}
-      readOnly={readOnly}
       spellCheck={false}
       autoCapitalize="off"
       autoCorrect="off"

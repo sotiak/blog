@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTENT_POSTS_DIR,
+  IMAGE_CONTENT_TYPES,
+  POST_IMAGE_CONTENT_TYPES,
   buildPostDirName,
   formatDateStamp,
   getExtension,
@@ -118,5 +120,15 @@ describe("post paths", () => {
     expect(getExtension("archive.tar.webp")).toBe(".webp");
     expect(getImageContentType("image.jpeg")).toBe("image/jpeg");
     expect(getImageContentType("image.svg")).toBeUndefined();
+  });
+
+  it("derives every extension mapping from the single MIME type list", () => {
+    for (const contentType of Object.values(POST_IMAGE_CONTENT_TYPES)) {
+      expect(IMAGE_CONTENT_TYPES).toContain(contentType);
+    }
+
+    expect(new Set(Object.values(POST_IMAGE_CONTENT_TYPES))).toEqual(
+      new Set(IMAGE_CONTENT_TYPES),
+    );
   });
 });

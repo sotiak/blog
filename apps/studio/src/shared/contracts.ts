@@ -1,9 +1,13 @@
-import { isValidPostDirName } from "@blog/content/paths";
 import {
-  MAX_TAXONOMY_ID_LENGTH,
-  isValidTaxonomyId,
-} from "@blog/content/taxonomy";
+  categoriesSchema,
+  serializedFrontmatterSchema as contentSerializedFrontmatterSchema,
+  IMAGE_CONTENT_TYPES,
+  type ImageContentType,
+} from "@blog/content";
+import { isValidPostDirName } from "@blog/content/paths";
 import { z } from "zod";
+
+export { IMAGE_CONTENT_TYPES, type ImageContentType };
 
 /**
  * API contracts shared by the Studio client and Worker.
@@ -34,17 +38,6 @@ export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 /** Publication intent lifetime (spec §11.3 requires an expiry). */
 export const INTENT_TTL_MS = 15 * 60 * 1000;
-
-/** Allowed image MIME types and their required file signature. */
-export const IMAGE_CONTENT_TYPES = [
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-  "image/avif",
-] as const;
-
-export type ImageContentType = (typeof IMAGE_CONTENT_TYPES)[number];
 
 // ---------------------------------------------------------------------------
 // Primitives
@@ -86,27 +79,6 @@ export const snapshotHashSchema = z
 // ---------------------------------------------------------------------------
 
 /**
- * Frontmatter as transported over the API and stored in D1.
- *
- * This mirrors `postSchema` but keeps `created` as an ISO string because JSON
- * has no Date transport type.
- */
-/**
- * URL-safe category/tag identifier.
- *
- * Values are author-defined (no curated allowlist) but become URL segments on
- * the public site, so whitespace and Unicode are rejected.
- */
-export const taxonomyIdSchema = z.string().superRefine((value, context) => {
-  if (!isValidTaxonomyId(value)) {
-    context.addIssue({
-      code: "custom",
-      message: `Category values must be 1-${MAX_TAXONOMY_ID_LENGTH} URL-safe characters.`,
-    });
-  }
-});
-
-/**
  * Legacy drafts stored a `tags` field. Strip it before validation so removing
  * tags from the model does not break existing local drafts.
  */
@@ -120,16 +92,15 @@ const stripLegacyTags = (value: unknown): unknown => {
   return record;
 };
 
+/**
+ * Frontmatter as transported over the API and stored in D1.
+ *
+ * `@blog/content` owns the field rules (lengths, ISO date, category rules), so
+ * Studio cannot accept a frontmatter the Astro build rejects.
+ */
 export const serializedFrontmatterSchema = z.preprocess(
   stripLegacyTags,
-  z.strictObject({
-    title: z.string().min(1).max(200),
-    description: z.string().max(2000),
-    created: isoDateTimeSchema,
-    draft: z.boolean(),
-    id: z.string().min(1).max(200),
-    categories: z.array(taxonomyIdSchema).min(1),
-  }),
+  contentSerializedFrontmatterSchema,
 );
 
 export type SerializedFrontmatter = z.infer<typeof serializedFrontmatterSchema>;
@@ -292,7 +263,7 @@ export const createDraftRequestSchema = z.object({
   title: z.string().trim().min(1).max(200),
   slug: postSlugSchema,
   description: z.string().max(2000).default(""),
-  categories: z.array(taxonomyIdSchema).min(1).default(["tech"]),
+  categories: categoriesSchema.default(["tech"]),
   markdown: z.string().default(""),
 });
 
@@ -585,23 +556,6 @@ export const publishedPostSummarySchema = z.object({
 });
 
 export type PublishedPostSummary = z.infer<typeof publishedPostSummarySchema>;
-
-export const publishedPostSchema = publishedPostSummarySchema.extend({
-  markdown: z.string(),
-  /** Parsed frontmatter, or null when the file is not a valid post. */
-  frontmatter: serializedFrontmatterSchema.nullable(),
-  warnings: z.array(z.string()),
-});
-
-export type PublishedPost = z.infer<typeof publishedPostSchema>;
-
-export const publishedPostListResponseSchema = z.object({
-  posts: z.array(publishedPostSummarySchema),
-});
-
-export const publishedPostResponseSchema = z.object({
-  post: publishedPostSchema,
-});
 
 // ---------------------------------------------------------------------------
 // Errors

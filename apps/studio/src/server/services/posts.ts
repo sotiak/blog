@@ -5,12 +5,8 @@ import {
   parsePostSource,
   toSerializedFrontmatter,
 } from "@blog/content";
-import {
-  BASE_BRANCH,
-  type PublishedPost,
-  type PublishedPostSummary,
-} from "../../shared/contracts";
-import { notFound } from "../lib/errors";
+import { BASE_BRANCH, type PublishedPostSummary } from "../../shared/contracts";
+import { decodeBase64Text } from "../lib/text";
 import type { GitHubClient, GitHubRepository } from "./github/types";
 
 /**
@@ -29,16 +25,6 @@ type CacheEntry = {
 };
 
 const listCache = new Map<string, CacheEntry>();
-
-const decodeBase64Text = (base64: string): string => {
-  const binary = atob(base64.replace(/\s+/g, ""));
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-
-  return new TextDecoder().decode(bytes);
-};
 
 const repositoryHtmlBase = (
   repository: GitHubRepository,
@@ -149,62 +135,6 @@ export const listPublishedPosts = async (input: {
   });
 
   return summaries;
-};
-
-/** Loads one published post by its directory name. */
-export const getPublishedPost = async (input: {
-  github: GitHubClient;
-  repository: GitHubRepository;
-  dirName: string;
-  ref?: string;
-}): Promise<PublishedPost> => {
-  if (!isValidPostDirName(input.dirName)) {
-    throw notFound("Post not found.");
-  }
-
-  const ref = input.ref ?? BASE_BRANCH;
-  const path = getPostIndexPath(input.dirName);
-  const file = await input.github.getFile(path, ref);
-  if (!file) {
-    throw notFound("Post not found.");
-  }
-
-  const markdown = decodeBase64Text(file.contentBase64);
-  const parsed = parsePostSource(markdown);
-
-  if (!parsed.ok) {
-    return {
-      path,
-      dirName: input.dirName,
-      title: input.dirName,
-      description: "",
-      created: null,
-      categories: [],
-      draft: true,
-      sha: file.sha,
-      htmlUrl: `${repositoryHtmlBase(input.repository, ref)}/${path}`,
-      markdown,
-      frontmatter: null,
-      warnings: [parsed.error],
-    };
-  }
-
-  const frontmatter = toSerializedFrontmatter(parsed.value.frontmatter);
-
-  return {
-    path,
-    dirName: input.dirName,
-    title: frontmatter.title,
-    description: frontmatter.description,
-    created: frontmatter.created,
-    categories: frontmatter.categories,
-    draft: frontmatter.draft,
-    sha: file.sha,
-    htmlUrl: `${repositoryHtmlBase(input.repository, ref)}/${path}`,
-    markdown: parsed.value.body,
-    frontmatter,
-    warnings: [],
-  };
 };
 
 /** Clears the in-memory published post cache (tests). */

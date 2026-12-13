@@ -435,7 +435,6 @@ test("shows the centered properties modal on compact screens", async ({
   // Centered dialog: equal-ish top/bottom viewport margins.
   expect(Math.abs(box!.y - (844 - box!.y - box!.height))).toBeLessThan(40);
   await expect(dialog.getByRole("heading", { name: "Category" })).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: "Tags" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "完了" })).toBeVisible();
   await dialog.getByRole("button", { name: "閉じる" }).click();
   await expect(dialog).toBeHidden();
@@ -506,7 +505,7 @@ test("shows grouped context-menu sections and a Callout submenu", async ({
   await waitForServerMarkdown(request, draftId, "[!WARNING]");
 });
 
-test("shows the desktop property zone with Category/Tags and header Git actions", async ({
+test("shows the desktop property zone with Category and header Git actions", async ({
   page,
 }) => {
   await createDraft(page, { title: "Labels 記事", slug: "labels-post" });
@@ -514,7 +513,6 @@ test("shows the desktop property zone with Category/Tags and header Git actions"
   const aside = page.locator('aside[aria-label="プロパティ"]');
   await expect(aside).toBeVisible();
   await expect(aside.getByRole("heading", { name: "Category" })).toBeVisible();
-  await expect(aside.getByRole("heading", { name: "Tags" })).toBeVisible();
   await expect(aside.getByRole("heading", { name: "ラベル" })).toHaveCount(0);
   await expect(aside.getByText("Tech", { exact: true }).first()).toBeVisible();
 
@@ -525,18 +523,6 @@ test("shows the desktop property zone with Category/Tags and header Git actions"
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(aside.getByText("Tech", { exact: true })).toHaveCount(1);
-
-  // Tags are shown once and added from the "+" search popover.
-  await aside.getByRole("button", { name: /Tagsを変更|タグを追加/ }).click();
-  const tagSearch = page.getByRole("textbox", { name: "Tagsを検索" });
-  await expect(tagSearch).toBeVisible();
-  await tagSearch.fill("TypeScript");
-  const tagOption = page.getByRole("option", { name: /TypeScript/ });
-  await expect(tagOption).toBeVisible();
-  await tagOption.click();
-  await expect(aside.getByText("TypeScript", { exact: true })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(tagSearch).toHaveCount(0);
 
   for (const label of ["Commit", "Draft PR 作成", "PR 更新", "Publish"]) {
     await expect(

@@ -1,9 +1,7 @@
 /* Local component primitives (Base UI + CSS Modules). No component library. */
-import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import {
   Children,
-  Fragment,
   type CSSProperties,
   type ReactElement,
   type ReactNode,
@@ -127,7 +125,6 @@ export const Alert = ({
     {children}
   </div>
 );
-Alert.Indicator = () => null;
 Alert.Content = ({
   children,
   className,
@@ -151,38 +148,6 @@ export const Spinner = ({ label }: { label?: string }) => (
     role="status"
     aria-label={label ?? "読み込み中"}
     className={styles.spinner}
-  />
-);
-export const ProgressBar = ({
-  children,
-  value,
-  ...rest
-}: {
-  children?: ReactNode;
-  value?: number;
-  [key: string]: unknown;
-}) => (
-  <div
-    className={styles.progress}
-    role="progressbar"
-    aria-valuenow={value}
-    aria-valuemin={0}
-    aria-valuemax={100}
-    {...rest}
-  >
-    {children}
-  </div>
-);
-ProgressBar.Track = ({ children }: { children?: ReactNode }) => (
-  <div className={styles.progressTrack}>{children}</div>
-);
-ProgressBar.Fill = () => (
-  <div className={styles.progressFill} style={{ width: "100%" }} />
-);
-export const Separator = ({ className }: { className?: string }) => (
-  <div
-    role="separator"
-    className={mergeClassName(styles.separator, className)}
   />
 );
 
@@ -249,13 +214,7 @@ export const Checkbox = ({
     <span>{children}</span>
   </label>
 );
-Checkbox.Content = ({ children }: { children?: ReactNode }) => <>{children}</>;
-Checkbox.Control = ({ children }: { children?: ReactNode }) => <>{children}</>;
-Checkbox.Indicator = () => null;
 
-const TableContext = ({ children }: { children?: ReactNode }) => (
-  <>{children}</>
-);
 export const Table = ({
   children,
   className,
@@ -270,13 +229,17 @@ Table.ScrollContainer = ({ children }: { children?: ReactNode }) => (
 );
 Table.Content = ({
   children,
+  className,
   ["aria-label"]: ariaLabel,
 }: {
   children?: ReactNode;
   "aria-label"?: string;
   className?: string;
 }) => (
-  <table className={styles.table} aria-label={ariaLabel}>
+  <table
+    className={mergeClassName(styles.table, className)}
+    aria-label={ariaLabel}
+  >
     {children}
   </table>
 );
@@ -309,8 +272,6 @@ Table.Cell = ({
   children?: ReactNode;
   className?: string;
 }) => <td className={className}>{children}</td>;
-void TableContext;
-
 export const Link = ({
   children,
   className,
@@ -430,97 +391,3 @@ Tooltip.Content = ({
     {shortcut ? <kbd className={styles.tooltipKbd}>{shortcut}</kbd> : null}
   </span>
 );
-
-export const Popover = ({
-  children,
-  isOpen,
-  onOpenChange,
-}: {
-  children?: ReactNode;
-  isOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}) => (
-  <BasePopover.Root open={isOpen} onOpenChange={onOpenChange}>
-    {children}
-  </BasePopover.Root>
-);
-Popover.Trigger = ({
-  children,
-  className,
-  ...rest
-}: {
-  children?: ReactNode;
-  className?: string;
-  [key: string]: unknown;
-}) => (
-  <BasePopover.Trigger
-    render={<div className={className} />}
-    {...(rest as object)}
-  >
-    {children}
-  </BasePopover.Trigger>
-);
-const parsePlacement = (placement?: string) => {
-  const [side = "bottom", align = "start"] = (
-    placement ?? "bottom start"
-  ).split(" ");
-  return {
-    side: side as "top" | "bottom" | "left" | "right",
-    align: align as "start" | "center" | "end",
-  };
-};
-Popover.Content = ({
-  children,
-  className,
-  placement,
-  offset,
-  ...rest
-}: {
-  children?: ReactNode;
-  className?: string;
-  placement?: string;
-  offset?: number;
-  [key: string]: unknown;
-}) => {
-  const { side, align } = parsePlacement(placement);
-  return (
-    <BasePopover.Portal>
-      <BasePopover.Positioner
-        side={side}
-        align={align}
-        sideOffset={offset ?? 4}
-      >
-        <BasePopover.Popup
-          className={mergeClassName(styles.popover, className)}
-          {...(rest as object)}
-        >
-          {children}
-        </BasePopover.Popup>
-      </BasePopover.Positioner>
-    </BasePopover.Portal>
-  );
-};
-Popover.Dialog = ({
-  children,
-  className,
-}: {
-  children?: ReactNode;
-  className?: string;
-  ["aria-label"]?: string;
-}) => <div className={className}>{children}</div>;
-
-export const useOverlayState = ({
-  isOpen,
-  onOpenChange,
-}: {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-}) => ({
-  isOpen,
-  setOpen: onOpenChange,
-  open: () => onOpenChange(true),
-  close: () => onOpenChange(false),
-  toggle: () => onOpenChange(!isOpen),
-});
-
-export const FragmentWrapper = Fragment;
