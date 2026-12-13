@@ -8,17 +8,13 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev:web": "pnpm --filter @blog/web dev",
     "dev:studio": "pnpm --filter @blog/studio dev",
-    "build": "pnpm run build:web && pnpm run build:studio",
-    "build:web": "pnpm --filter @blog/web build",
+    "build": "pnpm run build:blog && pnpm run build:studio",
     "build:studio": "pnpm --filter @blog/studio build",
-    "deploy:web": "pnpm --filter @blog/web run deploy",
     "deploy:studio": "pnpm --filter @blog/studio run deploy",
-    "check": "pnpm run lint && pnpm run typecheck && pnpm run check:web && pnpm run check:textlint",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run check:blog && pnpm run check:textlint",
     "lint": "eslint .",
     "typecheck": "pnpm -r --if-present run typecheck && tsc -p scripts --noEmit",
-    "check:web": "pnpm --filter @blog/web run check",
     "check:textlint": "textlint \"content/posts/**/*.md\"",
     "textlint": "textlint \"content/posts/**/*.md\"",
     "textlint:checkstyle": "textlint \"content/posts/**/*.md\" -f checkstyle",
@@ -29,7 +25,11 @@
     "fmt": "prettier --write .",
     "jobs:typegen": "pnpm -r --if-present run typegen",
     "db:migrate:studio": "tsx scripts/migrate-local.ts",
-    "dev:studio:reset": "tsx scripts/reset-studio-dev.ts"
+    "dev:studio:reset": "tsx scripts/reset-studio-dev.ts",
+    "dev:blog": "pnpm --filter @blog/web dev",
+    "build:blog": "pnpm --filter @blog/web build",
+    "deploy:blog": "pnpm --filter @blog/web run deploy",
+    "check:blog": "pnpm --filter @blog/web run check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

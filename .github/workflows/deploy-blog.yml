@@ -1,4 +1,4 @@
-name: Deploy Web
+name: Deploy Blog
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-web-${{ github.workflow }}-${{ github.ref }}
+  group: deploy-blog-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -17,7 +17,7 @@ env:
 
 jobs:
   deploy:
-    name: Deploy blog.736b.moe
+    name: Deploy Blog
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,8 +41,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Deploy web
-        run: pnpm run deploy:web
+      - name: Deploy blog
+        run: pnpm run deploy:blog
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

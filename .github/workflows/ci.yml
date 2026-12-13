@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      web: ${{ steps.filter.outputs.web }}
+      blog: ${{ steps.filter.outputs.blog }}
       studio: ${{ steps.filter.outputs.studio }}
       content: ${{ steps.filter.outputs.content }}
     steps:
@@ -38,12 +38,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          web=false
+          blog=false
           studio=false
           content=false
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            web=true
+            blog=true
             studio=true
             content=true
           else
@@ -58,7 +58,7 @@ jobs:
                 package.json | pnpm-lock.yaml | pnpm-workspace.yaml | \
                 tsconfig.base.json | eslint.config.ts | flake.nix | flake.lock | \
                 .github/workflows/*)
-                  web=true
+                  blog=true
                   ;;
               esac
 
@@ -81,7 +81,7 @@ jobs:
             done <<< "$changed"
           fi
 
-          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "blog=$blog" >> "$GITHUB_OUTPUT"
           echo "studio=$studio" >> "$GITHUB_OUTPUT"
           echo "content=$content" >> "$GITHUB_OUTPUT"
 
@@ -120,10 +120,10 @@ jobs:
       - name: Unit and integration tests
         run: pnpm run test
 
-  web:
-    name: Web Build
+  blog:
+    name: Blog Build
     needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.blog == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -147,8 +147,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build web
-        run: pnpm run build:web
+      - name: Build blog
+        run: pnpm run build:blog
 
       - name: Install Playwright browser
         run: pnpm --filter @blog/web exec playwright install --with-deps chromium
@@ -260,7 +260,7 @@ jobs:
     needs:
       - changes
       - checks
-      - web
+      - blog
       - studio
       - content
       - audit
