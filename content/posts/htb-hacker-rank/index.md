@@ -4,7 +4,7 @@ created: "2023-04-05T21:10:09+09:00"
 draft: false
 description: ""
 id: 01GX8N6278H7Y4EA8T4ZB89JMR
-category: journal
+category: tech
 ---
 
 Hack The Boxを始めてからとりあえずの目標にしていた[Hackerランクに（3ヶ月ほど前に）到達した](https://twitter.com/shiomiyan/status/16128302030589829150)ので、やったこととか感想などを忘れないうちに（3ヶ月立ってしまったが）まとめてみる。
