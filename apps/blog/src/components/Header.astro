@@ -1,0 +1,19 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+---
+
+<header class="mx-auto max-w-[45.5rem] px-3 pt-10">
+  <div class="flex justify-center">
+    <a href="/" class="block" aria-label="ホームに戻る">
+      <Image
+        src={logo}
+        alt="pixelized me"
+        width={228}
+        height={246}
+        class="block [image-rendering:pixelated]"
+        loading="eager"
+      />
+    </a>
+  </div>
+</header>
