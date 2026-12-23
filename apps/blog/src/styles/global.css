@@ -51,6 +51,7 @@
 
   --duration-fast: 120ms;
   --duration-normal: 200ms;
+  --duration-slow: 300ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
   --color-background: oklch(98.24% 0.004 250);
@@ -254,13 +255,24 @@ article a {
   text-decoration-thickness: from-font;
   text-underline-offset: var(--component-link-underline-offset);
   transition:
-    color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
+    color var(--duration-slow) var(--ease-standard),
+    background-color var(--duration-slow) var(--ease-standard);
 }
 
 article a:hover,
 article a:focus-visible {
   text-decoration-color: transparent;
+}
+
+/*
+ * Inline code backgrounds hide the link underline, so redraw it in the code
+ * text color.
+ */
+:is(article a, .text-link) :is(code, kbd, samp) {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: from-font;
+  text-underline-offset: var(--component-link-underline-offset);
 }
 
 article strong {
@@ -280,11 +292,13 @@ article :not(pre) > code {
   border-radius: 0;
   color: var(--color-background);
   font-size: 0.8em;
-  padding: 0 5px;
+  padding: 0.2em;
+  /* Center the smaller mono box against CJK glyphs. */
+  vertical-align: 0.15em;
   transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+    background-color var(--duration-slow) var(--ease-standard),
+    border-color var(--duration-slow) var(--ease-standard),
+    color var(--duration-slow) var(--ease-standard);
 }
 
 article pre {
@@ -355,8 +369,8 @@ article hr {
   text-decoration-thickness: from-font;
   text-underline-offset: var(--component-link-underline-offset);
   transition:
-    color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
+    color var(--duration-slow) var(--ease-standard),
+    background-color var(--duration-slow) var(--ease-standard);
 }
 
 :is(article a, .text-link) {
@@ -378,17 +392,6 @@ article hr {
   background-color: var(--color-background);
   border-color: var(--color-surface-inverse);
   color: var(--color-surface-inverse);
-}
-
-/*
- * When the link is only inline code, drop the link background so the code
- * block's inverted frame is the only one.
- */
-:is(article a, .text-link):hover:has(> :is(code, kbd, samp):only-child),
-:is(article a, .text-link):focus-visible:has(
-    > :is(code, kbd, samp):only-child
-  ) {
-  background-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
