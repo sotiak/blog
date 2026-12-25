@@ -53,47 +53,86 @@
   --duration-normal: 200ms;
   --duration-slow: 300ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-view-transition: 500ms;
 
-  --color-background: oklch(98.24% 0.004 250);
-  --color-foreground: oklch(0% 0 0);
+  --color-background: light-dark(oklch(98.24% 0.004 250), oklch(18.22% 0 0));
+  --color-foreground: light-dark(oklch(0% 0 0), oklch(100% 0 0));
   --color-foreground-body: var(--color-foreground);
-  --color-foreground-muted: var(--color-neutral-700);
+  --color-foreground-muted: light-dark(
+    var(--color-neutral-700),
+    var(--color-neutral-400)
+  );
   --color-surface-primary: var(--color-background);
-  --color-surface-muted: var(--color-neutral-100);
-  --color-surface-hover: var(--color-neutral-200);
-  --color-surface-active: var(--color-neutral-300);
-  --color-surface-inverse: var(--color-neutral-950);
-  --color-border-subtle: var(--color-neutral-300);
+  --color-surface-muted: light-dark(
+    var(--color-neutral-100),
+    var(--color-neutral-900)
+  );
+  --color-surface-hover: light-dark(
+    var(--color-neutral-200),
+    var(--color-neutral-800)
+  );
+  --color-surface-active: light-dark(
+    var(--color-neutral-300),
+    var(--color-neutral-700)
+  );
+  --color-surface-inverse: light-dark(
+    var(--color-neutral-950),
+    var(--color-neutral-50)
+  );
+  --color-border-subtle: light-dark(
+    var(--color-neutral-300),
+    var(--color-neutral-700)
+  );
   --color-link: var(--color-foreground);
-  --color-link-visited: oklch(39.8% 0.192 304.95);
+  --color-link-visited: light-dark(
+    oklch(39.8% 0.192 304.95),
+    oklch(76% 0.12 304.95)
+  );
   --color-link-hover: var(--color-surface-inverse);
   --color-link-hover-foreground: var(--color-surface-primary);
-  --color-focus-ring: var(--color-blue-700);
+  --color-focus-ring: light-dark(var(--color-blue-700), var(--color-blue-600));
 
   --component-link-underline-offset: var(--spacing-link-underline-offset);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: oklch(18.22% 0 0);
-    --color-foreground: oklch(100% 0 0);
-    --color-foreground-muted: var(--color-neutral-400);
-    --color-surface-muted: var(--color-neutral-900);
-    --color-surface-hover: var(--color-neutral-800);
-    --color-surface-active: var(--color-neutral-700);
-    --color-surface-inverse: var(--color-neutral-50);
-    --color-border-subtle: var(--color-neutral-700);
-    --color-link: var(--color-foreground);
-    --color-link-visited: oklch(76% 0.12 304.95);
-    --color-link-hover: var(--color-surface-inverse);
-    --color-link-hover-foreground: var(--color-surface-primary);
-    --color-focus-ring: var(--color-blue-600);
-  }
 }
 
 html {
   overflow-y: scroll;
   color-scheme: light dark;
+}
+
+/*
+ * The color-scheme meta is the source of truth for the resolved scheme.
+ * Map its explicit values back to CSS so light-dark() and native UI follow
+ * the user's override as well as the system preference.
+ */
+html:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+html:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+/*
+ * The theme switch shows the resolved scheme without waiting for JS:
+ * the thumb follows the same meta-driven state as color-scheme.
+ */
+:root {
+  --theme-switch-thumb-translate: 0rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --theme-switch-thumb-translate: 1rem;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  --theme-switch-thumb-translate: 0rem;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --theme-switch-thumb-translate: 1rem;
 }
 
 html,
@@ -114,21 +153,6 @@ body {
  */
 :is(time, pre) {
   text-autospace: no-autospace;
-}
-
-.skip-link {
-  background-color: var(--color-surface-primary);
-  color: var(--color-foreground);
-  left: 1rem;
-  padding: 0.5rem 0.75rem;
-  position: fixed;
-  top: 1rem;
-  transform: translateY(-200%);
-  z-index: 100;
-}
-
-.skip-link:focus-visible {
-  transform: translateY(0);
 }
 
 :is(a, button, summary, [tabindex]):focus-visible {
@@ -302,21 +326,20 @@ article :not(pre) > code {
 }
 
 article pre {
-  background-color: var(--shiki-light-bg, var(--color-surface-inverse));
+  background-color: light-dark(
+    var(--shiki-light-bg, var(--color-surface-inverse)),
+    var(--shiki-dark-bg, var(--color-surface-inverse))
+  );
   border: 0;
   border-radius: 0;
-  color: var(--shiki-light, var(--color-background));
+  color: light-dark(
+    var(--shiki-light, var(--color-background)),
+    var(--shiki-dark, var(--color-background))
+  );
   font-size: 0.8em;
   line-height: 1.5;
   overflow-x: auto;
   padding: 1em;
-}
-
-@media (prefers-color-scheme: dark) {
-  article pre {
-    background-color: var(--shiki-dark-bg, var(--color-surface-inverse));
-    color: var(--shiki-dark, var(--color-background));
-  }
 }
 
 article pre code {
@@ -394,12 +417,33 @@ article hr {
   color: var(--color-surface-inverse);
 }
 
+/*
+ * Post titles morph between the entry list and the post header. Keep the
+ * group timing on the title snapshot pair; the root page transition keeps
+ * the browser default.
+ */
+::view-transition-group(*) {
+  animation-duration: var(--duration-view-transition);
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-group(root) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-standard);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

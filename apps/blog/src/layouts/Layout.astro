@@ -21,15 +21,13 @@ const { title, description = SITE.DESCRIPTION } = Astro.props;
     <ClientRouter />
   </head>
   <body>
-    <a class="skip-link" href="#content">
-      本文へ移動
-    </a>
     <Header />
     <main id="content" tabindex="-1">
       <slot />
     </main>
     <Footer />
     <script>
+      import "../scripts/theme";
       import "../scripts/upvote";
     </script>
   </body>

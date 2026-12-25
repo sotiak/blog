@@ -1,0 +1,64 @@
+<button
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label="ダークテーマ"
+  class="theme-switch"
+  data-theme-toggle
+>
+  <span class="theme-switch-track" aria-hidden="true">
+    <span class="theme-switch-thumb"></span>
+  </span>
+</button>
+
+<style>
+  .theme-switch {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0.125rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+  }
+
+  .theme-switch-track {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 0.125rem;
+    border: 1px solid var(--color-foreground);
+    background-color: light-dark(
+      var(--color-background),
+      var(--color-foreground)
+    );
+    transition: background-color 150ms ease;
+  }
+
+  .theme-switch-thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    background-color: light-dark(
+      var(--color-foreground),
+      var(--color-background)
+    );
+    translate: var(--theme-switch-thumb-translate, 0) 0;
+    transition:
+      translate 150ms ease,
+      background-color 150ms ease;
+  }
+
+  @media (forced-colors: active) {
+    .theme-switch-track {
+      border-color: CanvasText;
+    }
+
+    .theme-switch-thumb {
+      background-color: CanvasText;
+    }
+  }
+</style>

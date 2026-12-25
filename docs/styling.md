@@ -21,6 +21,12 @@
 - Article headings use `text-wrap: balance` and body paragraphs/lists use `text-wrap: pretty`; both fall back to normal wrapping in unsupported browsers.
 - Post pages constrain the reading measure in `apps/blog/src/pages/posts/[...slug].astro`. Keep new article blocks on the same vertical rhythm.
 
+## View transitions
+
+- Entry card titles and dates share `view-transition-name` values with their post detail heading and date, using `getPostTitleTransitionName()` and `getPostDateTransitionName()` in `apps/blog/src/lib/posts.ts`. The title and date morph between the list and the post header during client-side navigation.
+- Title and date elements use `width: fit-content` so the browser keeps each text snapshot's aspect ratio stable while it scales.
+- `global.css` sets the view transition group timing with `--duration-view-transition` and `--ease-standard`; the root cross-fade keeps `--duration-slow` and `--ease-standard`. Reduced motion disables the view transition animations.
+
 ## Shape
 
 - The interface is angular. The radius tokens (`--radius-panel`, `--radius-content`) are `0`; keep new surfaces square.
@@ -28,8 +34,9 @@
 
 ## Dark mode
 
-- Colors switch automatically from `prefers-color-scheme`; `html` declares `color-scheme: light dark` and `global.css` overrides the semantic tokens in the dark media query. Use semantic tokens in new styles instead of fixed colors.
-- `Head.astro` declares `<meta name="color-scheme" content="light dark">` so the browser picks the canvas before CSS loads.
+- Semantic tokens in `global.css` use `light-dark()` pairs. `html` declares `color-scheme: light dark`, and the `color-scheme` meta is the source of truth for the resolved scheme: `light dark` follows the system preference, while `light` or `dark` pins the override. `global.css` maps those meta values back to the CSS `color-scheme` property with `:has()`. Use semantic tokens in new styles instead of fixed colors or new `prefers-color-scheme` branches.
+- `Head.astro` declares `<meta name="color-scheme" content="light dark">` and immediately applies a stored override from `localStorage` before paint. The value is also kept in sync across tabs and client-side navigations by `apps/blog/src/scripts/theme.ts`.
+- `Header.astro` renders `ThemeSwitch.astro` at the bottom right of the site header. It is a two-state switch over the resolved scheme: toggling stores the opposite literal scheme, and removes the stored value when the target matches the current system preference. The switch's visual state follows the meta-driven color scheme in CSS, so it renders correctly before the script runs.
 - Inline code uses the same inverse tokens, so it becomes a light block in dark mode and its link-hover inversion flips back automatically.
 - The Pagefind variables in `search.astro` and the `Upvote.astro` Shadow DOM read the semantic tokens; keep them token-based when adding elements.
 - In Forced Colors Mode, code and panels get explicit `CanvasText` borders so boundaries remain visible when author colors are removed.

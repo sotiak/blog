@@ -1,5 +1,10 @@
 ---
-import { getPostHref, type Post } from "@lib/posts";
+import {
+  getPostDateTransitionName,
+  getPostHref,
+  getPostTitleTransitionName,
+  type Post,
+} from "@lib/posts";
 
 interface Props {
   entry: Post;
@@ -15,13 +20,22 @@ const created = entry.data.created.toLocaleDateString("ja-JP", {
   day: "numeric",
 });
 const href = getPostHref(entry);
+const titleTransitionName = getPostTitleTransitionName(entry);
+const dateTransitionName = getPostDateTransitionName(entry);
 ---
 
 <div class="space-y-1">
-  <time datetime={isoDateTime} class="text-foreground-body block text-sm">
+  <time
+    datetime={isoDateTime}
+    class="text-foreground-body block w-fit max-w-full text-sm"
+    style={`view-transition-name: ${dateTransitionName}`}
+  >
     {created}
   </time>
-  <h2 class="text-lg leading-snug font-semibold tracking-tight">
+  <h2
+    class="w-fit max-w-full text-lg leading-snug font-semibold tracking-tight"
+    style={`view-transition-name: ${titleTransitionName}`}
+  >
     <a href={href} class="text-link">
       {entry.data.title}
     </a>

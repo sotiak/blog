@@ -24,9 +24,6 @@ test.describe("site structure", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", "ja");
       await expect(page.locator("main#content")).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-      await expect(
-        page.getByRole("link", { name: "本文へ移動" }),
-      ).toHaveAttribute("href", "#content");
     });
   }
 

@@ -3,7 +3,12 @@ import Container from "@components/Container.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 import Upvote from "@components/Upvote.astro";
 import Layout from "@layouts/Layout.astro";
-import { getPublishedPosts, type Post } from "@lib/posts";
+import {
+  getPostDateTransitionName,
+  getPostTitleTransitionName,
+  getPublishedPosts,
+  type Post,
+} from "@lib/posts";
 import { render } from "astro:content";
 
 export const prerender = true;
@@ -23,20 +28,29 @@ interface Props {
 const { post } = Astro.props;
 const { created, title, description, id } = post.data;
 const { Content, headings } = await render(post);
+const titleTransitionName = getPostTitleTransitionName(post);
+const dateTransitionName = getPostDateTransitionName(post);
 ---
 
 <Layout title={title} description={description}>
   <Container>
     <div class="mx-auto mt-10 flex w-full max-w-[44rem] flex-col gap-10">
       <div class="space-y-2">
-        <time datetime={created.toISOString()} class="block text-sm">
+        <time
+          datetime={created.toISOString()}
+          class="block w-fit max-w-full text-sm"
+          style={`view-transition-name: ${dateTransitionName}`}
+        >
           {created.toLocaleDateString("ja-JP", {
             month: "long",
             day: "2-digit",
             year: "numeric",
           })}
         </time>
-        <h1 class="text-foreground text-3xl leading-tight font-semibold tracking-tight">
+        <h1
+          class="text-foreground w-fit max-w-full text-3xl leading-tight font-semibold tracking-tight"
+          style={`view-transition-name: ${titleTransitionName}`}
+        >
           {title}
         </h1>
       </div>
