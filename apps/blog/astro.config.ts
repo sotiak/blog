@@ -1,10 +1,10 @@
 import cloudflare from "@astrojs/cloudflare";
-import { unified } from "@astrojs/markdown-remark";
+import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
-import rehypeExternalLinks from "rehype-external-links";
 import createPagefindIndex from "./src/integrations/create-pagefind-index";
+import { externalLinksPlugin } from "./src/lib/markdown/external-links";
 
 // Match the flat inverse code surface in `global.css` and skip token colors.
 // The light/dark pair flips the code surface with the color scheme.
@@ -35,48 +35,46 @@ export default defineConfig({
   adapter: cloudflare(),
   fonts: [
     {
-      provider: fontProviders.local(),
-      name: "Recursive Mono",
+      provider: fontProviders.npm({ remote: false }),
+      name: "Noto Sans Variable",
+      cssVariable: "--font-noto-sans",
+      weights: ["100 900"],
+      styles: ["normal"],
+      subsets: ["latin", "latin-ext"],
+      fallbacks: [],
+    },
+    {
+      provider: fontProviders.npm({ remote: false }),
+      name: "Noto Sans JP Variable",
+      cssVariable: "--font-noto-sans-jp",
+      weights: ["100 900"],
+      styles: ["normal"],
+      subsets: ["japanese", "latin"],
+      fallbacks: [],
+    },
+    {
+      provider: fontProviders.npm({ remote: false }),
+      name: "Recursive Variable",
       cssVariable: "--font-recursive",
+      weights: ["300 1000"],
+      styles: ["normal"],
+      subsets: ["latin", "latin-ext", "vietnamese", "extra"],
+      variationSettings: "'MONO' 1",
+      fallbacks: [],
       options: {
-        variants: [
-          {
-            weight: 400,
-            style: "normal",
-            src: [
-              "./src/assets/fonts/recursive/RecursiveMonoLnrSt-Regular.woff2",
-            ],
-          },
-          {
-            weight: 500,
-            style: "normal",
-            src: [
-              "./src/assets/fonts/recursive/RecursiveMonoLnrSt-Medium.woff2",
-            ],
-          },
-          {
-            weight: 700,
-            style: "normal",
-            src: ["./src/assets/fonts/recursive/RecursiveMonoLnrSt-Bold.woff2"],
-          },
-        ],
+        package: "@fontsource-variable/recursive",
+        file: "mono.css",
       },
-      fallbacks: [
-        "ui-monospace",
-        "SFMono-Regular",
-        "Menlo",
-        "Consolas",
-        "Hiragino Sans",
-        "Noto Sans JP",
-        "Yu Gothic",
-        "monospace",
-      ],
     },
   ],
   build: {
     format: "file",
   },
-  output: "server",
+  image: {
+    layout: "constrained",
+    responsiveStyles: true,
+  },
+  output: "static",
   session: false,
   integrations: [sitemap(), createPagefindIndex()],
   markdown: {
@@ -84,13 +82,8 @@ export default defineConfig({
       themes: codeThemes,
       defaultColor: false,
     },
-    processor: unified({
-      rehypePlugins: [
-        [
-          rehypeExternalLinks,
-          { target: "_blank", rel: ["noopener", "noreferrer"] },
-        ],
-      ],
+    processor: satteri({
+      hastPlugins: [externalLinksPlugin],
     }),
   },
   vite: {

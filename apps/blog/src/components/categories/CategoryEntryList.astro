@@ -1,0 +1,21 @@
+---
+import EntryList from "@components/EntryList.astro";
+import CategoryFilter from "@components/categories/CategoryFilter.astro";
+import type { CategorySummary } from "@lib/categories";
+import type { Post } from "@lib/posts";
+
+interface Props {
+  entries: Post[];
+  categories: Pick<CategorySummary, "id" | "label">[];
+  heading?: string;
+}
+
+const { entries, categories, heading = "Latest posts" } = Astro.props;
+---
+
+<EntryList entries={entries} withCategoryTabs>
+  <div slot="header">
+    <h1 class="sr-only">{heading}</h1>
+    <CategoryFilter categories={categories} />
+  </div>
+</EntryList>

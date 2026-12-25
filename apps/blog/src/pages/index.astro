@@ -1,22 +1,14 @@
 ---
-import EntryList from "@components/EntryList.astro";
-import CategoryFilter from "@components/categories/CategoryFilter.astro";
+import CategoryEntryList from "@components/categories/CategoryEntryList.astro";
 import { SITE } from "@constants";
 import Layout from "@layouts/Layout.astro";
 import { getPublishedPosts } from "@lib/posts";
 import { getCategorySummaries } from "@lib/categories";
-
-export const prerender = true;
 
 const posts = await getPublishedPosts();
 const categories = await getCategorySummaries();
 ---
 
 <Layout title={SITE.TITLE} description={SITE.DESCRIPTION}>
-  <EntryList entries={posts} withCategoryTabs>
-    <div slot="header">
-      <h1 class="sr-only">Latest posts</h1>
-      <CategoryFilter categories={categories} />
-    </div>
-  </EntryList>
+  <CategoryEntryList entries={posts} categories={categories} />
 </Layout>

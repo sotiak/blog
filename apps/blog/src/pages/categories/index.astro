@@ -3,8 +3,6 @@ import Container from "@components/Container.astro";
 import Layout from "@layouts/Layout.astro";
 import { getCategorySummaries } from "@lib/categories";
 
-export const prerender = true;
-
 const items = await getCategorySummaries();
 ---
 

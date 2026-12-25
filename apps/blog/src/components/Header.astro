@@ -1,26 +1,30 @@
 ---
 import { Image } from "astro:assets";
+import Container from "@components/Container.astro";
 import ThemeSwitch from "@components/ThemeSwitch.astro";
 import logo from "../assets/logo.png";
 ---
 
-<header class="mx-auto w-full max-w-[45.5rem] px-3 pt-10">
-  <div class="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-end gap-2">
-    <div aria-hidden="true"></div>
-    <div class="flex justify-center">
-      <a href="/" class="block" aria-label="ホームに戻る">
-        <Image
-          src={logo}
-          alt="pixelized me"
-          width={228}
-          height={246}
-          class="block h-auto max-w-full [image-rendering:pixelated]"
-          loading="eager"
-        />
-      </a>
+<header>
+  <Container class="pt-10">
+    <div class="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-end gap-2">
+      <div aria-hidden="true"></div>
+      <div class="flex justify-center">
+        <a href="/" class="block" aria-label="ホームに戻る">
+          <Image
+            src={logo}
+            alt="pixelized me"
+            width={228}
+            height={246}
+            layout="fixed"
+            class="block h-auto max-w-full [image-rendering:pixelated]"
+            loading="eager"
+          />
+        </a>
+      </div>
+      <div class="flex justify-end">
+        <ThemeSwitch />
+      </div>
     </div>
-    <div class="flex justify-end">
-      <ThemeSwitch />
-    </div>
-  </div>
+  </Container>
 </header>

@@ -17,7 +17,6 @@ export default defineConfig({
     },
     domains: ["blog.736b.moe"],
     env: {
-      FUNCTIONS_CORS_ORIGIN: bindings.text("https://blog.736b.moe"),
       BLOG_736B_MOE_UPVOTE_COUNTER: bindings.kv({
         id: "1839db5b272840018387728603b94304",
       }),

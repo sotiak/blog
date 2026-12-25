@@ -1,0 +1,60 @@
+---
+import {
+  getPostDateTransitionName,
+  getPostHref,
+  getPostTitleTransitionName,
+  type Post,
+} from "@lib/posts";
+
+interface Props {
+  post: Post;
+  headingLevel?: 1 | 2;
+  linked?: boolean;
+  variant?: "card" | "detail";
+}
+
+const {
+  post,
+  headingLevel = 2,
+  linked = false,
+  variant = "card",
+} = Astro.props;
+const Heading = headingLevel === 1 ? "h1" : "h2";
+const { created, title } = post.data;
+const createdIso = created.toISOString();
+const formattedDate = created.toLocaleDateString("ja-JP", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const href = getPostHref(post);
+const titleTransitionName = getPostTitleTransitionName(post);
+const dateTransitionName = getPostDateTransitionName(post);
+const dateClass =
+  variant === "card"
+    ? "text-foreground-body block w-fit max-w-full text-sm"
+    : "block w-fit max-w-full text-sm";
+const titleClass =
+  variant === "card"
+    ? "w-fit max-w-full text-lg leading-snug font-semibold tracking-tight"
+    : "text-foreground w-fit max-w-full text-3xl leading-tight font-semibold tracking-tight";
+---
+
+<div class={variant === "card" ? "space-y-1" : "space-y-2"}>
+  <time
+    datetime={createdIso}
+    class={dateClass}
+    transition:name={dateTransitionName}
+  >
+    {formattedDate}
+  </time>
+  <Heading class={titleClass} transition:name={titleTransitionName}>
+    {linked ? (
+      <a href={href} class="text-link">
+        {title}
+      </a>
+    ) : (
+      title
+    )}
+  </Heading>
+</div>

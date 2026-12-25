@@ -4,101 +4,104 @@ interface Props {
 }
 
 const { postId } = Astro.props;
+
+// The page fills the count slot with a server island for the current upvotes.
 ---
 
 <upvote-button data-post-id={postId}>
-  <template shadowrootmode="open">
-    <style>
-      :host {
-        display: block;
-        width: fit-content;
-        --upvote-background: var(--color-surface-primary);
-        --upvote-background-hover: var(--color-surface-hover);
-        --upvote-background-active: var(--color-surface-active);
-        --upvote-foreground: var(--color-foreground);
-        --upvote-border: var(--color-border-subtle);
-        --upvote-focus: var(--color-surface-inverse);
-        --upvote-shadow: color-mix(
-          in srgb,
-          var(--upvote-focus) 14%,
-          transparent
-        );
-      }
-
-      button {
-        align-items: center;
-        background: var(--upvote-background);
-        border: 1px solid var(--upvote-border);
-        border-radius: 0;
-        color: var(--upvote-foreground);
-        cursor: pointer;
-        display: inline-flex;
-        gap: 0.3rem;
-        justify-content: center;
-        line-height: 1;
-        min-height: 1.5rem;
-        padding: 0.125rem 0.5rem;
-        transition:
-          background-color 120ms ease,
-          border-color 120ms ease,
-          box-shadow 120ms ease,
-          transform 120ms ease;
-        font: 500 0.75rem/1
-          var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace);
-      }
-
-      button:hover {
-        background: var(--upvote-background-hover);
-      }
-
-      button:active {
-        background: var(--upvote-background-active);
-        transform: translateY(1px);
-      }
-
-      button:focus-visible {
-        outline: 3px solid var(--upvote-focus);
-        outline-offset: 3px;
-        box-shadow: 0 0 0 5px var(--upvote-background);
-        border-color: var(--upvote-focus);
-      }
-
-      button:disabled {
-        cursor: wait;
-        opacity: 0.65;
-        transform: none;
-      }
-
-      .count {
-        border-left: 1px solid var(--upvote-border);
-        margin-left: 0.1rem;
-        min-width: 2ch;
-        padding-left: 0.4rem;
-        text-align: right;
-      }
-
-      .status {
-        block-size: 1px;
-        clip: rect(0 0 0 0);
-        clip-path: inset(50%);
-        overflow: hidden;
-        position: absolute;
-        white-space: nowrap;
-        width: 1px;
-      }
-
-      .icon {
-        flex: none;
-        font-size: 12px;
-        line-height: 1;
-      }
-    </style>
-    <button class="upvote-button" type="button" aria-label="Upvote">
-      <span class="icon" aria-hidden="true">
-        👍
-      </span>
-      <span class="count">0</span>
-      <span class="status" role="status" aria-live="polite"></span>
-    </button>
-  </template>
+  <button class="upvote-button" type="button" aria-label="Upvote">
+    <span class="icon" aria-hidden="true">
+      👍
+    </span>
+    <span class="count">
+      <slot name="count">0</slot>
+    </span>
+    <span class="status" role="status" aria-live="polite"></span>
+  </button>
 </upvote-button>
+
+<style>
+  upvote-button {
+    display: block;
+    width: fit-content;
+    --upvote-background: var(--color-surface-primary);
+    --upvote-background-hover: var(--color-surface-hover);
+    --upvote-background-active: var(--color-surface-active);
+    --upvote-foreground: var(--color-foreground);
+    --upvote-border: var(--color-border-subtle);
+    --upvote-focus: var(--color-surface-inverse);
+  }
+
+  .upvote-button {
+    align-items: center;
+    background: var(--upvote-background);
+    border: 1px solid var(--upvote-border);
+    border-radius: 0;
+    color: var(--upvote-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    gap: 0.3rem;
+    justify-content: center;
+    line-height: 1;
+    min-height: 1.5rem;
+    padding: 0.125rem 0.5rem;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      box-shadow 120ms ease,
+      transform 120ms ease;
+    font: 500 0.75rem/1
+      var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace);
+    font-variation-settings: var(--font-mono-variation-settings, "MONO" 1);
+  }
+
+  .upvote-button:hover {
+    background: var(--upvote-background-hover);
+  }
+
+  .upvote-button:active {
+    background: var(--upvote-background-active);
+    transform: translateY(1px);
+  }
+
+  .upvote-button:focus-visible {
+    outline: 3px solid var(--upvote-focus);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px var(--upvote-background);
+    border-color: var(--upvote-focus);
+  }
+
+  .upvote-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+    transform: none;
+  }
+
+  .count {
+    border-left: 1px solid var(--upvote-border);
+    margin-left: 0.1rem;
+    min-width: 2ch;
+    padding-left: 0.4rem;
+    text-align: right;
+  }
+
+  .status {
+    block-size: 1px;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  .icon {
+    flex: none;
+    font-size: 12px;
+    line-height: 1;
+  }
+</style>
+
+<script>
+  import "../scripts/upvote";
+</script>

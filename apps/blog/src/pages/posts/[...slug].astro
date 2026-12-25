@@ -1,64 +1,42 @@
 ---
 import Container from "@components/Container.astro";
+import PostHeader from "@components/PostHeader.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 import Upvote from "@components/Upvote.astro";
+import UpvoteCount from "@components/UpvoteCount.astro";
 import Layout from "@layouts/Layout.astro";
-import {
-  getPostDateTransitionName,
-  getPostTitleTransitionName,
-  getPublishedPosts,
-  type Post,
-} from "@lib/posts";
+import { getPublishedPosts } from "@lib/posts";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 
-export const prerender = true;
-
-export const getStaticPaths = async () => {
+export const getStaticPaths = (async () => {
   const posts = await getPublishedPosts();
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
   }));
-};
+}) satisfies GetStaticPaths;
 
-interface Props {
-  post: Post;
-}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { post } = Astro.props;
-const { created, title, description, id } = post.data;
+const { title, description, id } = post.data;
 const { Content, headings } = await render(post);
-const titleTransitionName = getPostTitleTransitionName(post);
-const dateTransitionName = getPostDateTransitionName(post);
 ---
 
 <Layout title={title} description={description}>
   <Container>
     <div class="mx-auto mt-10 flex w-full max-w-[44rem] flex-col gap-10">
-      <div class="space-y-2">
-        <time
-          datetime={created.toISOString()}
-          class="block w-fit max-w-full text-sm"
-          style={`view-transition-name: ${dateTransitionName}`}
-        >
-          {created.toLocaleDateString("ja-JP", {
-            month: "long",
-            day: "2-digit",
-            year: "numeric",
-          })}
-        </time>
-        <h1
-          class="text-foreground w-fit max-w-full text-3xl leading-tight font-semibold tracking-tight"
-          style={`view-transition-name: ${titleTransitionName}`}
-        >
-          {title}
-        </h1>
-      </div>
+      <PostHeader post={post} headingLevel={1} variant="detail" />
       {headings.length > 0 && <TableOfContents headings={headings} />}
       <article class="break-words">
         <Content />
       </article>
-      <Upvote postId={id} />
+      <Upvote postId={id}>
+        <UpvoteCount slot="count" postId={id} server:defer>
+          <span slot="fallback">0</span>
+        </UpvoteCount>
+      </Upvote>
     </div>
   </Container>
 </Layout>

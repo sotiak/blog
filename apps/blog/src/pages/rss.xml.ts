@@ -4,8 +4,6 @@ import { SITE } from "@constants";
 import { getPublishedPosts } from "@lib/posts";
 import type { APIContext } from "astro";
 
-export const prerender = true;
-
 export const GET = async (context: APIContext) => {
   const posts = await getPublishedPosts();
 

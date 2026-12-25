@@ -2,15 +2,16 @@
 import EntryList from "@components/EntryList.astro";
 import Layout from "@layouts/Layout.astro";
 import { getCategoryEntries, getCategorySummaries } from "@lib/categories";
+import type { GetStaticPaths, InferGetStaticParamsType } from "astro";
 
-export const prerender = true;
-
-export const getStaticPaths = async () => {
+export const getStaticPaths = (async () => {
   const categories = await getCategorySummaries();
   return categories.map(({ id }) => ({ params: { slug: id } }));
-};
+}) satisfies GetStaticPaths;
 
-const { slug } = Astro.params as { slug: string };
+type Params = InferGetStaticParamsType<typeof getStaticPaths>;
+
+const { slug } = Astro.params as Params;
 const { label, posts } = await getCategoryEntries(slug);
 ---
 

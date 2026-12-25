@@ -1,6 +1,4 @@
 ---
-import "@fontsource-variable/noto-sans";
-import "@fontsource-variable/noto-sans-jp";
 import { Font } from "astro:assets";
 
 interface Props {
@@ -46,6 +44,8 @@ const imageUrl = new URL("/ogp.png", Astro.url);
 <link rel="canonical" href={canonicalUrl} />
 
 <!-- Fonts -->
+<Font cssVariable="--font-noto-sans" preload={[{ subset: "latin" }]} />
+<Font cssVariable="--font-noto-sans-jp" />
 <Font cssVariable="--font-recursive" />
 
 <!-- Primary Meta Tags -->

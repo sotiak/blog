@@ -2,22 +2,6 @@
 
 /* Keep tokens close so new styles extend the system before adding one-offs. */
 @theme {
-  /*
-   * Noto Sans covers Latin UI/body text; Noto Sans JP Variable covers Japanese
-   * with the same Source Han Sans design. Both are self-hosted through
-   * Fontsource. Code uses Recursive Mono.
-   */
-  --font-sans:
-    "Noto Sans Variable", "Noto Sans JP Variable", "Hiragino Sans",
-    "Noto Sans JP", system-ui, sans-serif;
-  --font-mono: var(
-    --font-recursive,
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    monospace
-  );
   --font-weight-medium: 510;
   --font-weight-semibold: 590;
 
@@ -95,6 +79,21 @@
   --component-link-underline-offset: var(--spacing-link-underline-offset);
 }
 
+/*
+ * Noto Sans covers Latin UI/body text; Noto Sans JP covers Japanese with the
+ * same Source Han Sans design. Both are self-hosted through the Fonts API.
+ * Code uses Recursive Mono Linear with the MONO axis enabled.
+ */
+@theme inline {
+  --font-sans:
+    var(--font-noto-sans), var(--font-noto-sans-jp), "Hiragino Sans",
+    "Noto Sans JP", system-ui, sans-serif;
+  --font-mono:
+    var(--font-recursive), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace, var(--font-noto-sans-jp), "Hiragino Sans", "Noto Sans JP",
+    "Yu Gothic";
+}
+
 html {
   overflow-y: scroll;
   color-scheme: light dark;
@@ -119,6 +118,7 @@ html:has(> head > meta[name="color-scheme"][content="dark"]) {
  */
 :root {
   --theme-switch-thumb-translate: 0rem;
+  --font-mono-variation-settings: "MONO" 1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -307,6 +307,7 @@ article :is(code, pre, kbd, samp) {
   font-family: var(--font-mono);
   font-feature-settings: normal;
   font-variant-ligatures: none;
+  font-variation-settings: var(--font-mono-variation-settings);
   letter-spacing: normal;
 }
 

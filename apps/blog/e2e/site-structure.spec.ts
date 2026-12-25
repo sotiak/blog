@@ -154,12 +154,64 @@ test.describe("site structure", () => {
     await expect(page.locator("article")).not.toBeEmpty();
   });
 
+  test("uses the same date text in the entry list and post header", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const entry = page.locator("#entry-list li").first();
+    const listDate = await entry.locator("time").textContent();
+    await entry.locator("a").click();
+
+    await expect(page.locator("main time").first()).toHaveText(listDate ?? "");
+  });
+
+  test("code blocks enable the Recursive MONO axis", async ({ page }) => {
+    await page.goto("/posts/20250408-cloudflare-pages-like-button");
+
+    const pre = page.locator("article pre").first();
+    await expect(pre).toBeVisible();
+
+    const fontFamily = await pre.evaluate(
+      (element) => getComputedStyle(element).fontFamily,
+    );
+    const variationSettings = await pre.evaluate(
+      (element) => getComputedStyle(element).fontVariationSettings,
+    );
+    const widths = await pre.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const probe = document.createElement("span");
+      probe.style.position = "absolute";
+      probe.style.fontFamily = style.fontFamily;
+      probe.style.fontSize = style.fontSize;
+      probe.style.fontWeight = style.fontWeight;
+      probe.style.fontVariationSettings = style.fontVariationSettings;
+      probe.style.whiteSpace = "pre";
+      document.body.appendChild(probe);
+
+      const measure = (text: string) => {
+        probe.textContent = text;
+        return probe.getBoundingClientRect().width;
+      };
+      const result = { box: measure("│"), ascii: measure("a") };
+      probe.remove();
+      return result;
+    });
+
+    expect(fontFamily).toContain("Recursive Variable");
+    expect(variationSettings).toContain("MONO");
+    expect(variationSettings).toContain("1");
+    expect(Math.abs(widths.box - widths.ascii)).toBeLessThan(
+      widths.ascii * 0.05,
+    );
+  });
+
   test("upvote button loads and records a click", async ({ page }) => {
     await page.goto("/");
 
     const loaded = page.waitForResponse(
       (response) =>
-        response.url().includes("/api/upvote?") &&
+        response.url().includes("/_server-islands/UpvoteCount") &&
         response.request().method() === "GET",
     );
     await page.locator("#entry-list a").first().click();
@@ -181,7 +233,7 @@ test.describe("site structure", () => {
 
     const firstLoaded = page.waitForResponse(
       (response) =>
-        response.url().includes("/api/upvote?") &&
+        response.url().includes("/_server-islands/UpvoteCount") &&
         response.request().method() === "GET",
     );
     await page.locator("#entry-list a").first().click();
@@ -192,7 +244,7 @@ test.describe("site structure", () => {
 
     const secondLoaded = page.waitForResponse(
       (response) =>
-        response.url().includes("/api/upvote?") &&
+        response.url().includes("/_server-islands/UpvoteCount") &&
         response.request().method() === "GET",
     );
     await page.locator("#entry-list a").nth(1).click();
@@ -204,29 +256,10 @@ test.describe("site structure", () => {
       .toBeGreaterThan(0);
   });
 
-  test("serves the RSS feed and records upvotes through the API", async ({
-    page,
-    request,
-  }) => {
+  test("serves the RSS feed", async ({ request }) => {
     const rss = await request.get("/rss.xml");
     expect(rss.status()).toBe(200);
     expect(await rss.text()).toContain("<rss");
-
-    await page.goto("/");
-    const firstPost = page.locator("#entry-list a").first();
-    await firstPost.click();
-    const postId = await page
-      .locator("upvote-button")
-      .getAttribute("data-post-id");
-    expect(postId).toBeTruthy();
-
-    const upvote = await request.post("/api/upvote", {
-      data: { post_id: postId },
-    });
-    expect(upvote.status()).toBe(200);
-    const body = (await upvote.json()) as { post_id: string; upvotes: number };
-    expect(body.post_id).toBe(postId);
-    expect(body.upvotes).toBeGreaterThan(0);
   });
 
   test("category pages list entries", async ({ page }) => {
